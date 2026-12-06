@@ -29,17 +29,30 @@ class KsBlock extends StatelessWidget {
       items.add(
         Padding(
           padding: EdgeInsets.only(bottom: t.stackS),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(title!, style: t.h2),
+          // 링크(KsBlockLink)는 줄 너비의 반까지만 쓰고 그 안에서 줄을 바꾼다(큰 글자 배율).
+          // 평소에는 글 길이만큼만 차지해 제목 자리는 그대로다.
+          child: LayoutBuilder(
+            builder: (context, c) => Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title!, style: t.h2),
+                  ),
                 ),
-              ),
-              if (action != null) ...[SizedBox(width: t.stackS), action!],
-            ],
+                if (action != null) ...[
+                  SizedBox(width: t.stackS),
+                  if (action is KsBlockLink)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: c.maxWidth / 2),
+                      child: action,
+                    )
+                  else
+                    action!,
+                ],
+              ],
+            ),
           ),
         ),
       );
@@ -91,7 +104,10 @@ class KsBlockLink extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: t.sub.copyWith(color: color)),
+              // 큰 글자 배율에서 넘치지 않게 줄을 바꾼다(받은 너비 안에서).
+              Flexible(
+                child: Text(label, style: t.sub.copyWith(color: color)),
+              ),
               if (trailing != null)
                 IconTheme.merge(
                   data: IconThemeData(color: color, size: 20),
