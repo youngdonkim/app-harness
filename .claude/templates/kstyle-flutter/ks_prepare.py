@@ -532,9 +532,11 @@ def main(argv=None) -> int:
     allow_md = ks / "port" / "allow.md"
     if allow_md.exists():
         for line in allow_md.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"^\s*[-*]\s*`?([\w.\-]+)`?\s*·\s*(.+?)\s*:\s*\S", line)
+            # `- <화면 id> · <글자>: 이유` — 글자와 이유는 「쌍점+공백」으로 가른다(글자 속 「9:00」 같은 쌍점은 그대로).
+            # 글자 속에 「쌍점+공백」까지 있으면 글자를 백틱으로 감싼다. 「」는 글자의 일부로 본다(벗기지 않는다).
+            m = re.match(r"^\s*[-*]\s*`?([\w.\-]+)`?\s*·\s*(`[^`]+`|.+?)\s*:\s+\S", line)
             if m:
-                allow.setdefault(m.group(1), set()).add(norm(m.group(2)).strip("「」`"))
+                allow.setdefault(m.group(1), set()).add(norm(m.group(2).strip("`")))
     allowed_hits = 0
     inv = []
     for s in screens:
