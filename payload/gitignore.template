@@ -68,3 +68,11 @@ test/goldens/failures/
 # --- 목업 캔버스 「단계」 보기용 지난 단계 그림(stage-shots.sh가 이름표의 코드로 찍는다) ---
 # 이름표(stage/* 태그)가 GitHub에 있어 언제든 다시 찍을 수 있으니 올리지 않는다.
 .canvas-stages/
+
+# --- 2단계 K-스타일 (kstyle-run.mjs setup도 같은 세 줄을 넣는다 — 있으면 건너뜀) ---
+# K-스타일 작업 자리 — 기록은 mvp/kstyle/out/ (kstyle-run.mjs import)
+/out/
+# 이 컴퓨터만의 Claude Code 설정 (K-스타일 플러그인 로컬 등록)
+/.claude/settings.local.json
+# K-스타일 마켓플레이스 등록 파일 — 프로젝트마다 kstyle-run.mjs setup이 만든다
+/.claude/vendor/.claude-plugin/

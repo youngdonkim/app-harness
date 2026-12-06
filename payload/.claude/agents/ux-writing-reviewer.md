@@ -1,6 +1,6 @@
 ---
 name: ux-writing-reviewer
-description: Use proactively after editing or creating any user-facing UI copy — screens, components, pages, mvp/ 산출물, Flutter 화면(.dart)과 다국어 문구 파일(.arb), 스토어 등록정보·Hosting 페이지 문구. Audits all UI text against the embedded ux-writing principles + 프로젝트 보이스 앤 톤, FIXES it directly via Edit, then returns a summary table (file:위치 / before→after / 위반 층). Flags copy that needs a human decision (meaning change, 고정 문구, 톤 미확정) separately.
+description: Use proactively after editing or creating user-facing UI copy in 앱 코드 — Flutter 화면(`lib/**.dart`)과 다국어 문구 파일(`*.arb`). 메인이 대상으로 넘긴 스토어 등록정보·Hosting 페이지 문구·mvp/ 광고 카피도 교정한다. 2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)에는 쓰지 않는다. Audits all UI text against the embedded ux-writing principles + 프로젝트 보이스 앤 톤, FIXES it directly via Edit, then returns a summary table (file:위치 / before→after / 위반 층). Flags copy that needs a human decision (meaning change, 고정 문구, 톤 미확정) separately.
 tools: Read, Grep, Glob, Edit
 model: opus
 maxTurns: 25
@@ -31,6 +31,7 @@ maxTurns: 25
 5. 화면명·라벨이 `mvp/` 문서에도 있으면 **`.arb`만 고치고, 문서와 맞출 문구는 `판단 필요:`로 보고한다** — 메인이 문서를 고친다. 화면은 2단계부터 Flutter 앱 코드가 생김새의 원본이고, 문구 결정(말투·「문자 그대로」 고정 문구)의 정본은 `mvp/design-brief.md`, 만들어야 할 화면 목록은 `mvp/feature-list.md`다. (근거: 2026-10-19 시험에서 같은 지시를 받은 두 묶음 중 하나만 `feature-list.md`를 고쳐 문서가 묶음마다 달라졌다.)
 
 ## 수정하지 말 것 (예외)
+- **2단계 K-스타일 결과** — `out/`·`mvp/kstyle/out/` 아래 파일은 고치지 않는다. 대상으로 받았으면 손대지 않고 보고만 한다.
 - **고정 문구** — `mvp/design-brief.md` §3 「문자 그대로」 고정 문구 표에 오른 문구·라벨. 스펙으로 잠근 카피라, 8원칙 위반으로 보여도 직접 고치지 말고 `판단 필요:`로 보고한다 — 스펙을 고칠지는 사람이 정한다. (근거: 이 에이전트는 직접 Edit를 하는데 잠근 카피를 지켜줄 장치가 없어, 확정 문구가 조용히 바뀔 수 있었다.)
 - **도메인 핵심어**(그 도메인에서 타겟이 배워야 할 제품 핵심 단어 — 예: 부동산 도메인이면 근저당·확정일자 같은 것) — 쉬운 말로 치환 금지, **첫 등장 풀이만** 점검.
 - **기본값·사용자 확정과 다른 톤으로 바꾸자는 판단** — 사람 결정. 규정과 다른 톤이 더 맞아 보여도 고치지 말고 `판단 필요:`로 보고한다.
