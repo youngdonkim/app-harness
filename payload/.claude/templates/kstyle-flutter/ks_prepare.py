@@ -434,7 +434,7 @@ def main(argv=None) -> int:
             die("--init: pubspec.yaml의 name을 못 읽었습니다 — 3-0 바닥 깔기를 먼저 합니다")
         for t in sorted(HERE.rglob("*.template")):
             rel = t.relative_to(HERE)
-            if rel.parts[0] not in ("lib", "test"):
+            if rel.parts[0] not in ("lib", "test") and rel.name != "dart_test.yaml.template":
                 continue
             dst = root / str(rel)[: -len(".template")]
             if dst.exists():
