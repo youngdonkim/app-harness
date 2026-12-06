@@ -1,0 +1,15 @@
+import 'ks_tokens.g.dart';
+
+/// 사람이 고친 토큰 값 — 프로젝트 소유 파일. `ks_tokens.g.dart`를 다시 만들어도 여기 적은 값이 이긴다.
+///
+/// 생성 파일(K-스타일 tokens.css 그대로)은 손으로 고치지 않는다. 3단계에서 사람이 색·크기를 바꾸자고 하면
+/// 이 함수의 `copyWith`에 그 필드만 적고, 줄 끝 주석에 이유와 날짜를 남긴다. [large]는 큰 글자 화면
+/// (`.text-large`) 한 벌에만 적용할 값을 가를 때 쓴다.
+///
+/// 예:
+/// ```dart
+/// KsTokens ksOverride(KsTokens t, {required bool large}) => t.copyWith(
+///   cBrand: const Color(0xFF2B6BED), // 사람이 정한 주 색 — 2026-01-20
+/// );
+/// ```
+KsTokens ksOverride(KsTokens t, {required bool large}) => t.copyWith();

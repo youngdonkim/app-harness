@@ -1,0 +1,114 @@
+// 구조 덮임 테스트 — K-스타일 원본 화면에 있던 글자·버튼·입력칸·그림이 옮긴 Flutter 화면에 빠짐없이 있는가.
+//
+// 원본 목록은 ks_prepare.py가 화면 HTML에서 뽑은 test/kstyle/ks_inventory.g.dart(손으로 고치지 않는다).
+// 화면마다 ROUTES.md의 여는 주소로 앱을 열고(375 폭, 아주 긴 화면 — 아래쪽까지 한 번에 그려지게) 빠진 수를 센다.
+// 빠진 것이 0이어야 통과다. 생김새(색·간격)는 보지 않는다 — 그것은 나란히 그림을 사람이 본다.
+//
+// - 글자: 원본의 글자 묶음이 화면 글자 안에 있나(띄어쓰기는 보지 않음). 묶음 통째로 없으면 굵게·색으로 끊긴 조각마다 찾는다.
+// - 버튼: 원본의 누르는 것마다 그 이름(aria-label·첫 글자·그림 alt)이 앱의 누르는 것(버튼·링크) 안에 있나.
+//   이름 없는 버튼은 남는 누르는 것의 수로만 센다.
+// - 입력칸: 원본 수 ≤ 앱의 입력칸 수.   - 그림: 원본 `<img>` 수 ≤ 앱의 KsPhoto + KsArt 수.
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:<앱>/shared/kstyle/ks.dart';
+
+import 'ks_inventory.g.dart';
+import 'ks_test_app.dart';
+
+String _strip(String s) => s.replaceAll(RegExp(r'\s+'), '');
+
+String _label(SemanticsNode n) {
+  final b = StringBuffer()
+    ..write(n.label)
+    ..write(n.tooltip)
+    ..write(n.value);
+  n.visitChildren((c) {
+    b.write(_label(c));
+    return true;
+  });
+  return b.toString();
+}
+
+List<String> ksMissing(WidgetTester tester, KsInvScreen s) {
+  final out = <String>[];
+
+  final shown = _strip(
+    tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((w) => w.text.toPlainText())
+        .join(),
+  );
+  for (final t in s.texts) {
+    if (shown.contains(_strip(t.full))) continue;
+    if (t.parts.every((p) => shown.contains(_strip(p)))) continue;
+    out.add('글자: ${t.full}');
+  }
+
+  final taps = [
+    for (final n
+        in find.semantics
+            .byPredicate(
+              (n) =>
+                  n.getSemanticsData().hasAction(SemanticsAction.tap) ||
+                  n.flagsCollection.isButton ||
+                  n.flagsCollection.isLink,
+            )
+            .evaluate())
+      _strip(_label(n)),
+  ];
+  var unnamed = 0, matched = 0;
+  for (final b in s.buttons) {
+    if (b.isEmpty) {
+      unnamed++;
+    } else if (taps.any((l) => l.contains(_strip(b)))) {
+      matched++;
+    } else {
+      out.add('버튼: $b');
+    }
+  }
+  final spare = taps.length - matched;
+  if (unnamed > spare) {
+    out.add('이름 없는 버튼 ${unnamed - spare}개');
+  }
+
+  final inputs = find.byType(EditableText).evaluate().length;
+  if (inputs < s.inputs.length) {
+    out.add(
+      '입력칸 ${s.inputs.length - inputs}개(원본 ${s.inputs.join(', ')} · 앱 $inputs)',
+    );
+  }
+
+  final images =
+      find.byType(KsPhoto).evaluate().length +
+      find.byType(KsArt).evaluate().length;
+  if (images < s.images.length) {
+    out.add(
+      '그림 ${s.images.length - images}개(원본 ${s.images.length} · 앱 $images)',
+    );
+  }
+  return out;
+}
+
+void main() {
+  setUp(ksTestSetUp);
+
+  for (final s in ksInventory) {
+    testWidgets('구조 덮임 — ${s.id}', (tester) async {
+      tester.view.physicalSize = const Size(375, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(ksTestApp(s.location));
+      await ksSettle(tester);
+      final missing = ksMissing(tester, s);
+      semantics.dispose();
+      expect(
+        missing,
+        isEmpty,
+        reason:
+            '${s.id} (${s.location}) — 원본에 있는데 앱에 없는 것 ${missing.length}개:\n${missing.join('\n')}',
+      );
+    });
+  }
+}

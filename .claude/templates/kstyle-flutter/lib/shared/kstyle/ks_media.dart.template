@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../core/design/kstyle/ks_theme.dart';
+import 'ks_assets.g.dart';
+import 'ks_icons.g.dart';
+
+/// 실서비스 빌드인가 — 빌드 명령의 `--flavor prod`가 정한다(Flutter가 빌드 때 박는 값이라 provider가 없어도 읽힌다).
+const bool _prodBuild = appFlavor == 'prod';
+
+/// 그림 경로 — 원본 HTML의 `src="../assets/photos/a.jpg"`에서 `assets/` 뒤(`photos/a.jpg`)를 그대로 넘긴다.
+/// 저작권을 확인하지 않은 사진(`ksDevOnlyAssets`)은 개발용 빌드에만 실려 있고, 실서비스 빌드에서는 null — 자리 그림을 그린다.
+String? _resolve(String src) {
+  if (ksDevOnlyAssets.contains(src)) {
+    return _prodBuild ? null : 'assets/kstyle_dev/$src';
+  }
+  return 'assets/kstyle/$src';
+}
+
+Widget _asset(
+  String path, {
+  BoxFit fit = BoxFit.cover,
+  double? width,
+  double? height,
+  required Widget fallback,
+}) {
+  if (path.endsWith('.svg')) {
+    return SvgPicture.asset(
+      path,
+      fit: fit,
+      width: width,
+      height: height,
+      placeholderBuilder: (_) => fallback,
+    );
+  }
+  return Image.asset(
+    path,
+    fit: fit,
+    width: width,
+    height: height,
+    errorBuilder: (_, _, _) => fallback,
+  );
+}
+
+enum KsRatio { r4x3, r3x4, r1x1, r16x9 }
+
+/// `.photo`(비율 상자 — 기본 4:3, `is-3x4`·`is-1x1`·`is-16x9`)와 `.thumb`(목록 행 왼쪽 56, `is-l` 72).
+///
+/// [alt]는 원본 `alt` 그대로(꾸밈 그림이면 빈 글자). 실서비스 빌드에서 개발용 전용 사진이면 같은 크기의 자리 그림
+/// (바탕색 + 그림 아이콘)을 그린다 — 화면 모양은 그대로이고 사진만 빠진다. 그림 파일을 못 읽어도 자리 그림이다.
+class KsPhoto extends StatelessWidget {
+  const KsPhoto(
+    this.src, {
+    super.key,
+    this.alt = '',
+    this.ratio = KsRatio.r4x3,
+    this.radius,
+  }) : thumb = null;
+
+  /// `.thumb` — [large]면 `thumb is-l`(72).
+  const KsPhoto.thumb(
+    this.src, {
+    super.key,
+    this.alt = '',
+    bool large = false,
+    this.radius,
+  }) : thumb = large ? 72 : 56,
+       ratio = KsRatio.r1x1;
+
+  final String src;
+  final String alt;
+  final KsRatio ratio;
+  final double? thumb;
+
+  /// 둥글기. 없으면 사진 `--r-m`, 썸네일 `--r-s`. 사진 모음(`.photo-grid`) 칸은 0.
+  final double? radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    final path = _resolve(src);
+    final placeholder = ColoredBox(
+      color: t.cBg,
+      child: Center(
+        child: Icon(Icons.image_outlined, color: t.cText3, size: t.icon),
+      ),
+    );
+    final img = path == null
+        ? placeholder
+        : _asset(path, fallback: placeholder);
+    final r = radius ?? (thumb != null ? t.rS : t.rM);
+    final box = ClipRRect(
+      borderRadius: BorderRadius.circular(r),
+      child: ColoredBox(
+        color: t.cBg,
+        child: SizedBox.expand(child: img),
+      ),
+    );
+    final sized = thumb != null
+        ? SizedBox.square(dimension: thumb, child: box)
+        : AspectRatio(
+            aspectRatio: switch (ratio) {
+              KsRatio.r4x3 => 4 / 3,
+              KsRatio.r3x4 => 3 / 4,
+              KsRatio.r1x1 => 1,
+              KsRatio.r16x9 => 16 / 9,
+            },
+            child: box,
+          );
+    return Semantics(
+      image: true,
+      label: alt.isEmpty ? null : alt,
+      excludeSemantics: true,
+      child: sized,
+    );
+  }
+}
+
+/// 꾸밈 그림 — 원본 `.row-art`·`.avatar`·`.info` 안의 `<img>`(K-스타일 일러스트 등). 크기만 정하고 그대로 그린다.
+class KsArt extends StatelessWidget {
+  const KsArt(this.src, {super.key, this.size = 36, this.alt = ''});
+
+  final String src;
+  final double size;
+  final String alt;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = _resolve(src);
+    final fallback = SizedBox.square(dimension: size);
+    return Semantics(
+      image: alt.isNotEmpty,
+      label: alt.isEmpty ? null : alt,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: path == null
+            ? fallback
+            : _asset(
+                path,
+                fit: BoxFit.contain,
+                width: size,
+                height: size,
+                fallback: fallback,
+              ),
+      ),
+    );
+  }
+}
+
+/// 선 아이콘 — 원본 HTML의 인라인 `<svg>`를 `ks_prepare.py`가 모은 것(`ks_icons.g.dart`, 어디 쓰였는지는 brief.md).
+/// 색은 원본처럼 `currentColor` — 둘레 아이콘 색·글자색을 따른다. [color]로 덮을 수 있다.
+class KsIcon extends StatelessWidget {
+  const KsIcon(this.id, {super.key, this.size, this.color});
+
+  final String id;
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final svg = ksIcons[id];
+    final s = size ?? IconTheme.of(context).size ?? context.ks.icon;
+    if (svg == null) return SizedBox.square(dimension: s);
+    final c =
+        color ??
+        IconTheme.of(context).color ??
+        DefaultTextStyle.of(context).style.color ??
+        context.ks.cText1;
+    return ExcludeSemantics(
+      child: SvgPicture.string(
+        svg,
+        width: s,
+        height: s,
+        theme: SvgTheme(currentColor: c),
+      ),
+    );
+  }
+}

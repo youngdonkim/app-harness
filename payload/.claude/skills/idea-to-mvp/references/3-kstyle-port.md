@@ -18,18 +18,18 @@ description: 3단계(K-스타일 길 — `layout=v2`) 가이드. 2단계가 `mvp
 1. [단계 목표](#1-단계-목표)
 2. [진행 절차](#2-진행-절차)
    - [2.1 단계 시작](#21-단계-시작)
-   - [2.2 ① Flutter 바닥](#22--flutter-바닥)
-   - [2.3 ② 주소 약속](#23--주소-약속)
-   - [2.4 ③ 데이터](#24--데이터)
-   - [2.5 ④ 이식](#25--이식)
+   - [2.2 ① Flutter 바닥](#22-①-flutter-바닥)
+   - [2.3 ② 주소 약속](#23-②-주소-약속)
+   - [2.4 ③ 데이터](#24-③-데이터)
+   - [2.5 ④ 이식](#25-④-이식)
       - [2.5.1 기계 준비](#251-기계-준비)
       - [2.5.2 이식 규칙 — 지시서마다 그대로](#252-이식-규칙--지시서마다-그대로)
       - [2.5.3 나누기](#253-나누기)
       - [2.5.4 관문 — 기계가 가른다](#254-관문--기계가-가른다)
       - [2.5.5 나란히 그림과 폰 — 사람이 본다](#255-나란히-그림과-폰--사람이-본다)
       - [2.5.6 다시 옮기기](#256-다시-옮기기)
-   - [2.6 ⑤ 선택 갈래 — 특별한 순간·머무는 공간](#26--선택-갈래--특별한-순간머무는-공간)
-   - [2.7 ⑥ 배포 전 검사](#27--배포-전-검사)
+   - [2.6 ⑤ 선택 갈래 — 특별한 순간·머무는 공간](#26-⑤-선택-갈래--특별한-순간머무는-공간)
+   - [2.7 ⑥ 배포 전 검사](#27-⑥-배포-전-검사)
    - [2.8 코드 정리](#28-코드-정리)
    - [2.9 실서비스 방식 앱 번들 빌드](#29-실서비스-방식-앱-번들-빌드)
    - [2.10 자율 진행 — 사람 없이 끝까지 갈 때](#210-자율-진행--사람-없이-끝까지-갈-때)
@@ -125,7 +125,7 @@ description: 3단계(K-스타일 길 — `layout=v2`) 가이드. 2단계가 `mvp
    - **서체** — `ks_tokens.g.dart`의 `ksFontImports`가 가리키는 서체(K-스타일 기본은 Pretendard, 무료 SIL OFL)의 파일을 공식 배포처에서 받아 `assets/fonts/`에 두고 pubspec `fonts:`에 그 이름 그대로 등록한다. 실행 중에 인터넷으로 서체를 받지 않는다. 바깥 내려받기라 같은 실패 2회면 멈추고 보고.
    - `fvm flutter pub get` 뒤 `ks_prepare.py`를 다시 — 「살펴볼 것」이 서체·assets로 남지 않을 때까지.
 3. **테마와 셸** — 메인이 직접(몇 줄이다).
-   - `lib/app/app.dart`의 `MaterialApp.router`에 `theme: buildKsTheme(ksTokens)`(앱 뼈대 틀 README §3 ⑪), `test/app/router_test.dart`의 `_testApp`에도 같은 줄.
+   - `lib/app/app.dart`의 `MaterialApp.router`에 `theme: buildKsTheme(ksTokens)`(앱 뼈대 틀 README §3 ⑪), `test/app/router_test.dart`의 `_testApp`에도 같은 줄. 첫 화면이 provider를 읽기 시작하면 그 파일의 「라우터를 동시에 여러 개」 테스트가 `ProviderScope` 없이 깨지니, `_testApp`이 돌려주는 앱을 `ProviderScope(overrides: ksTestOverrides(Uri.parse('/')), child: …)`로 감싼다(`test/kstyle/ks_test_app.dart`).
    - 하단 탭이 있으면 `brief.md` 「탭바」대로 탭 셸을 짓는다 — `router.dart`에 `StatefulShellRoute.indexedStack`, 바깥 틀의 `bottomNavigationBar`에 `KsTabbar`(탭 이름은 `.arb`, 아이콘은 `KsIcon`). 같은 탭을 다시 누르면 그 탭 첫 화면으로(`goBranch(i, initialLocation: i == currentIndex)`), 시스템 뒤로 가기는 첫 탭이 아니면 첫 탭으로(`3-0-foundation.md` §2.6 「셸」 줄). 탭 화면 자리와 나머지 경로는 아직 빈 `KsPage`로 두고 이식 에이전트가 채운다. 경로 글자는 `KsPaths`(`lib/app/ks_paths.g.dart`)에서.
 4. **저작권 사진** — 그대로 쓴다. 개발용 빌드에만 실리고 실서비스 빌드에는 자리 그림이 저절로 들어간다(틀 README §4). 사람에게 한 줄 알린다 — 「검토용 사진은 개발용 앱에만 들어가고, 실서비스 앱에는 같은 자리에 빈 그림 틀이 들어갑니다. 실제 사진은 출시 전에 바꿉니다.」
 

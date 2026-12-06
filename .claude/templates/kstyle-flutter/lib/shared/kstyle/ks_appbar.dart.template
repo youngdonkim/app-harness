@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+
+import '../../core/design/kstyle/ks_theme.dart';
+import 'ks_button.dart';
+
+/// `.appbar` — 쌓인 화면(들어간 화면)의 위쪽 바. 왼쪽 칸(최소 48) · 가운데 제목 · 오른쪽 칸(최소 48).
+///
+/// - [leading]이 없고 뒤로 갈 화면이 있으면 뒤로 버튼(`KsAppbarButton`)을 그린다. 원본 HTML의 뒤로 아이콘을
+///   그대로 쓰려면 `leading: KsAppbarButton.back(icon: KsIcon('i0N'))`.
+/// - 바탕은 화면 바탕(plain 화면이면 흰 바탕)과 같다. 상태 표시줄 자리는 이 바가 비운다.
+class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
+  const KsAppbar({
+    super.key,
+    this.title,
+    this.leading,
+    this.trailing,
+    this.automaticBack = true,
+  });
+
+  final String? title;
+  final Widget? leading;
+  final Widget? trailing;
+  final bool automaticBack;
+
+  @override
+  Size get preferredSize => Size.fromHeight(ksTokens.hAppbar);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    final lead =
+        leading ??
+        (automaticBack && Navigator.of(context).canPop()
+            ? KsAppbarButton.back(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
+              )
+            : null);
+    return Material(
+      color: context.ksPlain ? t.cSurface : t.cBg,
+      child: SafeArea(
+        bottom: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: t.hAppbar),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: t.stackS),
+            child: Row(
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48),
+                  child: lead ?? const SizedBox(),
+                ),
+                Expanded(
+                  child: title == null
+                      ? const SizedBox()
+                      : Semantics(
+                          header: true,
+                          child: Text(
+                            title!,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.strong,
+                          ),
+                        ),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    widthFactor: 1,
+                    child: trailing ?? const SizedBox(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.appbar-btn` — 위쪽 바의 아이콘 버튼(44 × 44). 글자가 없으니 [label]이 이름이다(원본 `aria-label`).
+class KsAppbarButton extends StatelessWidget {
+  const KsAppbarButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  /// 뒤로 — 이름은 기기 언어의 「뒤로」, 누르면 앞 화면으로.
+  static Widget back({required Widget icon, VoidCallback? onTap}) => Builder(
+    builder: (context) => KsAppbarButton(
+      icon: icon,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      onTap: onTap ?? () => Navigator.of(context).maybePop(),
+    ),
+  );
+
+  final Widget icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    return KsPressable(
+      onTap: onTap,
+      label: label,
+      builder: (context, pressed) => SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: IconTheme.merge(
+            data: IconThemeData(
+              color: pressed ? t.cText2 : t.cText1,
+              size: t.icon,
+            ),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: pressed ? t.cText2 : t.cText1),
+              child: icon,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

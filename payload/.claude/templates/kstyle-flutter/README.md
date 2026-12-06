@@ -95,7 +95,7 @@ K-스타일 길(`layout=v2`) 3단계가 쓰는 틀과 스크립트입니다. 2�
 K-스타일이 검토용으로 가져온 사진(저작권 미확인 — `credits.json`)은 **개발용(`dev`) 빌드에만** 실리고, 실서비스(`prod`) 빌드에는 같은 크기의 자리 그림이 저절로 들어갑니다. 두 겹으로 막습니다.
 
 1. **빌드에 안 실림** — `ks_prepare.py`가 `credits.json`에 적힌 파일과 `photos/` 폴더 전부를 `assets/kstyle_dev/`로 복사하고, pubspec에는 그 폴더를 `flavors: [dev]`로 등록합니다(Flutter의 flavor별 자산). 실서비스 앱 번들에는 그 파일이 들어가지 않습니다.
-2. **화면은 자리 그림** — `KsPhoto`·`KsArt`는 `ks_assets.g.dart`의 개발용 전용 목록에 든 그림이면 실서비스 빌드(`appFlavorProvider == prod`)에서 그림을 읽지 않고 바탕색 + 그림 아이콘을 그립니다. 화면 모양(비율·크기)은 그대로입니다.
+2. **화면은 자리 그림** — `KsPhoto`·`KsArt`는 `ks_assets.g.dart`의 개발용 전용 목록에 든 그림이면 실서비스 빌드(`--flavor prod`로 빌드한 앱 — Flutter가 빌드 때 박는 `appFlavor` 값)에서 그림을 읽지 않고 바탕색 + 그림 아이콘을 그립니다. 화면 모양(비율·크기)은 그대로입니다.
 
 확인 — 실서비스 번들에 개발용 전용 그림이 0개여야 합니다: `unzip -l build/app/outputs/bundle/prodRelease/app-prod-release.aab | grep -c kstyle_dev` → `0`.
 
