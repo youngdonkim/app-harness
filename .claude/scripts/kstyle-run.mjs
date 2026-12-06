@@ -1,0 +1,459 @@
+#!/usr/bin/env node
+// kstyle-run.mjs — K-스타일 길(layout=v2)의 2단계(K-스타일 목업 — 모바일 웹 시안 HTML, 폭 375)를 준비·해제하고, 결과를 기록 자리로 가져온다.
+// Node 18 이상, 의존 없음. 화면은 HTML로 그리고, Flutter로 옮기는 일은 3단계가 한다.
+//
+// K-스타일 플러그인(.claude/vendor/k-style-ui-ux/ — 고치지 않는다)을 이 컴퓨터의 이 프로젝트에만(로컬 범위, .claude/settings.local.json) 등록한다.
+// K-스타일은 프로젝트 루트의 out/ 에 쓰고(작업 자리, git에서 뺌), import 가 그것을 mvp/kstyle/out/ 으로 얼려 둔다(기록 자리).
+// 설계: 웹 하네스(website-harness) docs/kstyle-in-session-design.md에서 가져왔고, 앱판 결정은 app-harness docs/harness-plan-kstyle-flutter.md.
+//
+// 명령 (프로젝트 최상위에서; --project <폴더>로 다른 프로젝트를 가리킬 수 있음):
+//   setup [--no-register]
+//       .gitignore 세 줄(/out/ · /.claude/settings.local.json · /.claude/vendor/.claude-plugin/) · 마켓플레이스 등록 파일
+//       (.claude/vendor/.claude-plugin/marketplace.json, 이름 kstyle-<폴더 이름>-<절대 경로 해시 8자>) · 플러그인 로컬 범위 등록 ·
+//       다음에 칠 한 줄 출력. 이미 된 것은 건너뛴다(몇 번 불러도 같은 결과). --no-register 는 등록을 빼고(자동 시험용) 나머지만 한다.
+//   teardown
+//       플러그인 해제(uninstall --scope local) + 마켓플레이스 해제. 「2단계 끝:」을 적을 때 부른다. 이미 해제됐으면 건너뛴다.
+//   reset
+//       루트 out/ 을 지운다(사람이 처음부터 다시 그리자고 할 때만).
+//   import
+//       루트 out/ 을 mvp/kstyle/out/ 으로 복사(교체)한다. .cands/ .shots/ __pycache__ 는 뺀다. 지문(mvp/kstyle/out.sha256)과
+//       mvp/kstyle/run-log.md 한 줄을 남긴다. out/screens.json 이 없으면 거부, stage 가 max 가 아니면 경고한다.
+//   verify
+//       mvp/kstyle/out/ 이 import 때 적어 둔 지문과 같은지 본다. 바뀌었으면 바뀐·더해진·사라진 파일을 보이고 1로 끝난다.
+//   headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]
+//       사람 없이 go → max 를 구동한다 — 사람이 「묻지 말고 진행」을 맡긴 자율 갈래(2-kstyle.md)와 자동 시험 전용. claude -p --plugin-dir 로
+//       돌리고 [[ASK]]는 가상 사용자(vendor/sim_user.md)가 답한 뒤 import 까지 한다. 등록하지 않는다. 12~21분쯤 걸린다.
+//       --isolated 가 없으면 프로젝트 루트에서 돌며 먼저 루트 out/ 을 지운다(reset) — 사람이 그리던 판이 있으면 사라진다.
+//       --model 기본값은 환경변수 KSTYLE_MODEL, 없으면 claude-opus-5-5. --sim-model(가상 사용자) 기본값은 KSTYLE_SIM_MODEL, 없으면 claude-sonnet-5-5.
+//       --max-cost 는 이번 구동의 비용 상한(달러) — 매 턴 뒤 쓴 비용이 넘으면 멈추고 끝 상태를 cost_cap 으로 남긴다.
+//   --isolated (import·headless) — 프로젝트 밖 격리 폴더(~/.cache/harness-kstyle/<폴더>-<해시>/work/, 환경변수
+//       HARNESS_KSTYLE_HOME 이 바탕 폴더를 바꿈)에 기획서 사본(prd.md)만 두고 돌리고 거기서 가져온다. 프로젝트 규칙이 K-스타일 판단에
+//       섞이지 않고 루트 out/ 을 건드리지 않는다 — 자율 갈래의 기본. 격리 폴더는 구동마다 새로 만든다.
+//   --help · -h · 인자 없음 — 쓰는 법을 보인다.
+import { spawnSync } from "node:child_process"
+import crypto from "node:crypto"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const PLUGIN_NAME = "k-style-ui-ux"
+const IMPORT_EXCLUDE = new Set([".cands", ".shots", "__pycache__", ".DS_Store"])
+const GITIGNORE_LINES = [
+  ["/out/", "2단계 K-스타일 작업 자리 — 기록은 mvp/kstyle/out/ (kstyle-run.mjs import)"],
+  ["/.claude/settings.local.json", "이 컴퓨터만의 Claude Code 설정 (K-스타일 플러그인 로컬 등록)"],
+  ["/.claude/vendor/.claude-plugin/", "K-스타일 마켓플레이스 등록 파일 — 프로젝트마다 kstyle-run.mjs setup이 만든다"],
+]
+
+const args = process.argv.slice(2)
+const cmd = args.shift()
+function opt(name, def) {
+  const i = args.indexOf(name)
+  return i >= 0 && args[i + 1] ? args[i + 1] : def
+}
+const ISOLATED = args.includes("--isolated")
+const PROJECT = fs.realpathSync(path.resolve(opt("--project", path.join(HERE, "..", ".."))))
+const VENDOR_ROOT = path.join(PROJECT, ".claude", "vendor")
+const VENDOR = path.join(VENDOR_ROOT, PLUGIN_NAME)
+const HASH8 = crypto.createHash("sha256").update(PROJECT).digest("hex").slice(0, 8) // 같은 이름의 다른 프로젝트와 안 섞이게
+// 마켓플레이스 이름은 컴퓨터 전체에서 하나다 — 폴더 이름만으로는 시험 장치의 work 폴더들이 겹친다
+const FOLDER_SLUG = path.basename(PROJECT).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project"
+const MARKET = `kstyle-${FOLDER_SLUG}-${HASH8}`
+const PLUGIN_ID = `${PLUGIN_NAME}@${MARKET}`
+const MARKET_FILE = path.join(VENDOR_ROOT, ".claude-plugin", "marketplace.json")
+const OUT = path.join(PROJECT, "out")
+const KDIR = path.join(PROJECT, "mvp", "kstyle")
+const INTENT = path.join(PROJECT, "mvp", "intent.md")
+const GO_LINE = "/k-style-ui-ux:go mvp/intent.md가 기획서입니다"
+
+function die(msg) {
+  console.error(msg)
+  process.exit(1)
+}
+function dirSize(dir) {
+  let n = 0
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    n += e.isDirectory() ? dirSize(p) : fs.statSync(p).size
+  }
+  return n
+}
+function fileCount(dir) {
+  let n = 0
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) n += e.isDirectory() ? fileCount(path.join(dir, e.name)) : 1
+  return n
+}
+const mb = (b) => (b / 1024 / 1024).toFixed(1) + "MB"
+
+// ---- claude plugin 명령 (stdin을 닫아야 경고 없이 돈다; 로컬 범위는 작업 폴더로 갈리므로 늘 프로젝트에서 부른다) ----
+function cli(a) {
+  const r = spawnSync("claude", a, { cwd: PROJECT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+  if (r.error) die(`claude 명령을 부르지 못했습니다(${r.error.code || r.error.message}) — Claude Code가 설치돼 있는지 확인하세요.`)
+  return { ok: r.status === 0, out: (r.stdout || "") + (r.stderr || "") }
+}
+function cliJson(a) {
+  const r = cli(a)
+  if (!r.ok) die(`claude ${a.join(" ")} 실패:\n${r.out}`)
+  try {
+    return JSON.parse(r.out.slice(r.out.search(/[[{]/)))
+  } catch {
+    die(`claude ${a.join(" ")} 의 출력을 읽지 못했습니다:\n${r.out}`)
+  }
+}
+function samePath(a) {
+  try {
+    return fs.realpathSync(a) === PROJECT
+  } catch {
+    return path.resolve(a) === PROJECT
+  }
+}
+function pluginInstalled() {
+  const list = cliJson(["plugin", "list", "--json"])
+  const items = Array.isArray(list) ? list : list.plugins || list.installed || []
+  return items.some((p) => p.id === PLUGIN_ID && p.scope === "local" && (!p.projectPath || samePath(p.projectPath)))
+}
+function marketKnown() {
+  const list = cliJson(["plugin", "marketplace", "list", "--json"])
+  const items = Array.isArray(list) ? list : list.marketplaces || []
+  return items.some((m) => m.name === MARKET)
+}
+
+// ---- setup / teardown / reset ----
+
+function ensureGitignore() {
+  const gi = path.join(PROJECT, ".gitignore")
+  const cur = fs.existsSync(gi) ? fs.readFileSync(gi, "utf8") : ""
+  const have = new Set(cur.split("\n").map((l) => l.trim().replace(/^\//, "")))
+  const add = GITIGNORE_LINES.filter(([l]) => !have.has(l.replace(/^\//, "")))
+  if (!add.length) return console.log(".gitignore: 그대로 (세 줄 있음)")
+  fs.writeFileSync(gi, `${cur}${cur && !cur.endsWith("\n") ? "\n" : ""}${cur ? "\n" : ""}# 2단계 K-스타일 (kstyle-run.mjs setup)\n${add.map(([l, why]) => `# ${why}\n${l}`).join("\n")}\n`)
+  console.log(`.gitignore: ${add.length}줄 더함`)
+}
+
+function ensureMarketFile() {
+  const want = JSON.stringify(
+    {
+      name: MARKET,
+      owner: { name: "app-harness" },
+      description: "K-스타일 UI/UX 플러그인을 이 프로젝트에만 등록하려고 kstyle-run.mjs setup이 만든 파일 — git에서 뺀다",
+      plugins: [{ name: PLUGIN_NAME, source: `./${PLUGIN_NAME}` }],
+    },
+    null,
+    2,
+  ) + "\n"
+  if (fs.existsSync(MARKET_FILE) && fs.readFileSync(MARKET_FILE, "utf8") === want) return console.log(`등록 파일: 그대로 (${MARKET})`)
+  fs.mkdirSync(path.dirname(MARKET_FILE), { recursive: true })
+  fs.writeFileSync(MARKET_FILE, want)
+  console.log(`등록 파일: 만듦 (${path.relative(PROJECT, MARKET_FILE)}, 이름 ${MARKET})`)
+}
+
+function register() {
+  if (!marketKnown()) {
+    const r = cli(["plugin", "marketplace", "add", VENDOR_ROOT, "--scope", "local"])
+    if (!r.ok) die(`마켓플레이스 등록 실패:\n${r.out}`)
+    console.log(`마켓플레이스: 등록 (${MARKET})`)
+  } else console.log(`마켓플레이스: 그대로 (${MARKET})`)
+  if (!pluginInstalled()) {
+    const r = cli(["plugin", "install", PLUGIN_ID, "--scope", "local"])
+    if (!r.ok) die(`플러그인 등록 실패:\n${r.out}`)
+    if (!pluginInstalled()) die(`플러그인 등록 뒤에도 claude plugin list에 ${PLUGIN_ID}(local)이 보이지 않습니다:\n${r.out}`)
+    console.log(`플러그인: 로컬 범위로 등록 (${PLUGIN_ID})`)
+  } else console.log(`플러그인: 그대로 (${PLUGIN_ID}, local)`)
+}
+
+// intent.md 옛 머리말(디자인 값의 정본이 브리프라고 단계 구분 없이 적힌 문장)을 새 머리말(「3단계부터 …」)로 고친다.
+// 옛 머리말을 본 프로젝트 안 K-스타일이 design-brief.md를 읽고 가짜 표지 가정을 따라간 사고(웹 하네스 eval 187) 때문.
+// 지금 1-intent.md 템플릿(§4.1)은 처음부터 새 머리말이라, 이 함수는 그 전에 1단계를 마친 프로젝트에만 닿는다. 「>」로 시작하는 머리 20줄 안에서만, 멱등.
+function fixIntentHeader() {
+  if (!fs.existsSync(INTENT)) return
+  const lines = fs.readFileSync(INTENT, "utf8").split("\n")
+  const pre = "3단계부터 "
+  const rules = [
+    [/(?<!3단계부터 )(화면 문구·미감\(색·서체·모션\)·UI 패턴의 정본은 `mvp\/design-brief\.md`)/g, pre + "$1"],
+    [/(?<!3단계부터 )(디자인 값\(색·서체·문구·모션\)(?:이 어긋나면|은 `identity))/g, pre + "$1"],
+    [/두 문서가 어긋나면 브리프가 이깁니다/g, pre + "디자인 값(색·서체·문구·모션)이 어긋나면 브리프가 이깁니다"],
+  ]
+  let changed = false
+  for (let i = 0; i < Math.min(lines.length, 20); i++) {
+    if (!lines[i].startsWith(">") || !/design-brief|브리프가 이깁니다/.test(lines[i])) continue
+    let l = lines[i]
+    for (const [re, to] of rules) l = l.replace(re, to)
+    if (l !== lines[i]) { lines[i] = l; changed = true }
+  }
+  if (changed) {
+    fs.writeFileSync(INTENT, lines.join("\n"))
+    console.log("intent.md 머리말: 옛 문장을 「3단계부터 …」 새 머리말로 고침")
+  }
+}
+
+function setup() {
+  if (!fs.existsSync(VENDOR)) die(`K-스타일 플러그인이 없습니다: ${VENDOR}`)
+  ensureGitignore()
+  ensureMarketFile()
+  fixIntentHeader()
+  if (args.includes("--no-register")) console.log("플러그인 등록: 건너뜀 (--no-register)")
+  else register()
+  console.log(
+    fs.existsSync(INTENT)
+      ? `다음에 칠 한 줄 (대화를 /clear로 비운 뒤): ${GO_LINE}`
+      : `1단계(mvp/intent.md)가 끝나면 대화를 /clear로 비우고 칠 한 줄: ${GO_LINE}`,
+  )
+}
+
+function teardown() {
+  if (pluginInstalled()) {
+    const r = cli(["plugin", "uninstall", PLUGIN_ID, "--scope", "local"])
+    if (!r.ok) die(`플러그인 해제 실패:\n${r.out}`)
+    console.log(`플러그인: 해제 (${PLUGIN_ID})`)
+  } else console.log("플러그인: 이미 해제됨")
+  if (marketKnown()) {
+    const r = cli(["plugin", "marketplace", "remove", MARKET])
+    if (!r.ok) die(`마켓플레이스 해제 실패:\n${r.out}`)
+    console.log(`마켓플레이스: 해제 (${MARKET})`)
+  } else console.log("마켓플레이스: 이미 해제됨")
+  // 해제해도 설치 복사본은 남는다 — 이 프로젝트 이름의 것만 지운다(세션은 vendor 폴더를 바로 읽어 이 복사본을 쓰지 않는다)
+  const cache = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "plugins", "cache", MARKET)
+  if (fs.existsSync(cache)) {
+    fs.rmSync(cache, { recursive: true, force: true })
+    console.log(`설치 복사본: 지움 (${cache})`)
+  }
+}
+
+function reset() {
+  if (!fs.existsSync(OUT)) return console.log("루트 out/ 이 없습니다 — 지울 것 없음")
+  fs.rmSync(OUT, { recursive: true, force: true })
+  console.log(`지움: ${OUT} (mvp/kstyle/out/ 기록은 그대로)`)
+}
+
+// ---- import / verify ----
+
+function copyOut(src, dst) {
+  fs.mkdirSync(dst, { recursive: true })
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    if (IMPORT_EXCLUDE.has(e.name)) continue
+    const s = path.join(src, e.name)
+    const d = path.join(dst, e.name)
+    if (e.isDirectory()) copyOut(s, d)
+    else fs.copyFileSync(s, d)
+  }
+}
+
+const HASHFILE = path.join(KDIR, "out.sha256")
+function listFiles(dir, rel = "") {
+  let r = []
+  for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+    if (IMPORT_EXCLUDE.has(e.name)) continue // import가 안 가져오는 이름은 지문에서도 뺀다(.DS_Store 등)
+    const q = rel ? rel + "/" + e.name : e.name
+    if (e.isDirectory()) r = r.concat(listFiles(dir, q))
+    else r.push(q)
+  }
+  return r
+}
+function hashMap(dir) {
+  const m = new Map()
+  for (const f of listFiles(dir).sort()) m.set(f, crypto.createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex"))
+  return m
+}
+function hashLines(dir) {
+  return [...hashMap(dir)].map(([f, h]) => `${h}  ${f}`)
+}
+
+function verify() {
+  const dst = path.join(KDIR, "out")
+  if (!fs.existsSync(HASHFILE) || !fs.existsSync(dst)) die("지문(mvp/kstyle/out.sha256) 또는 out/ 이 없습니다 — import를 먼저 돌리세요.")
+  const old = new Map(fs.readFileSync(HASHFILE, "utf8").split("\n").filter(Boolean).map((l) => {
+    const i = l.indexOf("  ")
+    return [l.slice(i + 2), l.slice(0, i)]
+  }))
+  const now = hashMap(dst)
+  const changed = [...now].filter(([f, h]) => old.has(f) && old.get(f) !== h).map(([f]) => f)
+  const added = [...now.keys()].filter((f) => !old.has(f))
+  const removed = [...old.keys()].filter((f) => !now.has(f))
+  if (!changed.length && !added.length && !removed.length) return console.log(`2단계 결과 그대로입니다 (파일 ${now.size}개)`)
+  console.error("2단계 결과가 바뀌었습니다 — 2단계 HTML은 K-스타일로 루트 out/에서 고쳐 다시 가져옵니다")
+  for (const [t, a] of [["바뀜", changed], ["더해짐", added], ["사라짐", removed]]) for (const f of a) console.error(`  ${t}: ${f}`)
+  process.exit(1)
+}
+
+function importOut(src, extra = "") {
+  const sj = path.join(src, "screens.json")
+  if (!fs.existsSync(sj)) die(`거부: ${sj} 가 없습니다 — K-스타일 go가 아직 끝나지 않았습니다.`)
+  let screens = 0
+  let stage = "?"
+  try {
+    const j = JSON.parse(fs.readFileSync(sj, "utf8"))
+    screens = Array.isArray(j) ? j.length : Array.isArray(j.screens) ? j.screens.length : Object.keys(j.screens || {}).length
+    stage = j.stage ?? "?"
+  } catch (e) {
+    die("screens.json을 읽지 못했습니다: " + e.message)
+  }
+  if (stage !== "max") console.warn(`경고: stage가 "${stage}"입니다 — 3단계는 max가 필요합니다. 같은 대화에서 /k-style-ui-ux:max 를 마저 부르세요.`)
+  const dst = path.join(KDIR, "out")
+  fs.rmSync(dst, { recursive: true, force: true })
+  copyOut(src, dst)
+  const total = dirSize(dst)
+  const assets = path.join(dst, "assets")
+  if (fs.existsSync(assets)) console.log(`assets/: 파일 ${fileCount(assets)}개, ${mb(dirSize(assets))}`)
+  else console.log("assets/: 없음")
+  console.log(`가져옴: ${dst} (화면 ${screens}장, stage=${stage}, 전체 ${mb(total)})`)
+  fs.writeFileSync(HASHFILE, hashLines(dst).join("\n") + "\n")
+  console.log(`지문: ${HASHFILE}`)
+  const log = path.join(KDIR, "run-log.md")
+  if (!fs.existsSync(log)) fs.writeFileSync(log, "# K-스타일 실행 기록\n\n")
+  const date = new Date().toISOString().slice(0, 16).replace("T", " ")
+  fs.appendFileSync(log, `- ${date} · 화면 ${screens}장 · stage ${stage} · 전체 ${mb(total)}${extra ? " · " + extra : ""}\n`)
+}
+
+// ---- --isolated: 비교 시험용 옛 동작 (격리 폴더) — 비교 시험이 끝나면 지운다 ----
+const BASE = path.resolve(process.env.HARNESS_KSTYLE_HOME || path.join(os.homedir(), ".cache", "harness-kstyle"))
+const WORK = path.join(BASE, path.basename(PROJECT) + "-" + HASH8, "work")
+// K-스타일 loop/harness-CLAUDE.md 와 같은 한 줄 — 격리 폴더에만 쓴다
+const ISOLATED_CLAUDE_MD = "사용자 메시지가 `/k-style-ui-ux:go` 또는 `/k-style-ui-ux:max`로 시작하면 그 스킬의 지시를 그대로 따른다. 되묻지 말고 스킬의 턴 구조를 따른다.\n"
+function prepareIsolated() {
+  const rel = path.relative(PROJECT, WORK)
+  if (rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))) die(`거부: 격리 폴더가 프로젝트 안입니다 (${WORK}). HARNESS_KSTYLE_HOME을 프로젝트 밖으로 두세요.`)
+  if (!fs.existsSync(INTENT)) die(`mvp/intent.md가 없습니다 (${INTENT})`)
+  fs.rmSync(WORK, { recursive: true, force: true })
+  fs.mkdirSync(WORK, { recursive: true })
+  fs.writeFileSync(path.join(WORK, "CLAUDE.md"), ISOLATED_CLAUDE_MD)
+  fs.copyFileSync(INTENT, path.join(WORK, "prd.md"))
+  const g = spawnSync("git", ["init", "-q"], { cwd: WORK }) // 위 폴더의 규칙 파일이 섞이는 것을 막는 경계
+  if (g.status !== 0) die("git init 실패: " + (g.stderr || g.error))
+  console.log(`격리 폴더: ${WORK}`)
+}
+
+// ---- headless (loop 전용) ----
+
+/** claude -p --output-format json 의 출력: 객체 하나일 수도, 이벤트 배열일 수도 있다(배열이면 type=="result" 마지막 것) */
+export function parseClaudeJson(stdout) {
+  let j
+  try {
+    j = JSON.parse(stdout)
+  } catch {
+    return null
+  }
+  if (Array.isArray(j)) {
+    const r = j.filter((e) => e && e.type === "result").pop()
+    return r || null
+  }
+  return j && typeof j === "object" ? j : null
+}
+
+function claude(prompt, { model, resume, cwd, tools, plugin = true }) {
+  const a = ["-p", "--model", model, "--permission-mode", "acceptEdits", "--output-format", "json"]
+  a.push("--allowedTools", ...tools)
+  if (plugin) a.push("--plugin-dir", VENDOR)
+  if (resume) a.push("--resume", resume)
+  const r = spawnSync("claude", a, { input: prompt, cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 })
+  const j = parseClaudeJson(r.stdout || "")
+  if (!j) return { result: (r.stdout || "") + (r.stderr || ""), session_id: resume, is_error: true, total_cost_usd: 0 }
+  return j
+}
+
+const BUILD_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Agent", "Bash(python3:*)", "Bash(ls:*)", "Bash(cp:*)", "Bash(mkdir:*)"]
+
+function shoot(html, png) {
+  // 화면을 보여 주는 질문용 — Playwright가 없으면 그림 없이 간다
+  const py = `import sys\nfrom playwright.sync_api import sync_playwright\nwith sync_playwright() as p:\n b=p.chromium.launch(channel="chrome");pg=b.new_page(viewport={"width":1440,"height":900});pg.goto(sys.argv[1]);pg.wait_for_timeout(1500);pg.screenshot(path=sys.argv[2],full_page=True);b.close()`
+  const r = spawnSync("python3", ["-c", py, "file://" + html, png], { encoding: "utf8" })
+  return r.status === 0
+}
+
+function headless() {
+  const model = opt("--model", process.env.KSTYLE_MODEL || "claude-opus-5-5")
+  const simModel = opt("--sim-model", process.env.KSTYLE_SIM_MODEL || "claude-sonnet-5-5")
+  const maxCostArg = opt("--max-cost", "")
+  const maxCost = maxCostArg === "" ? Infinity : Number(maxCostArg)
+  if (Number.isNaN(maxCost) || maxCost <= 0) die(`--max-cost 는 0보다 큰 숫자(달러)여야 합니다: ${maxCostArg}`)
+  const simPath = path.join(VENDOR_ROOT, "sim_user.md")
+  if (!fs.existsSync(simPath)) die(`가상 사용자 지시문이 없습니다: ${simPath}`)
+  if (!fs.existsSync(VENDOR)) die(`K-스타일 플러그인이 없습니다: ${VENDOR}`)
+  if (!fs.existsSync(INTENT)) die(`mvp/intent.md가 없습니다 — 1단계를 먼저 끝내세요 (${INTENT})`)
+  const SIM = fs.readFileSync(simPath, "utf8")
+  // 프로젝트 안 판: 작업 폴더 = 프로젝트 루트(AGENTS.md·훅·rules가 실린다 — 그것이 시험 대상), 기획서는 mvp/intent.md를 그대로 읽힌다
+  // 격리 판(--isolated): 옛 동작 그대로 — 격리 폴더에 prd.md 사본, 기획서 원문을 메시지에 붙인다
+  let cwd, outDir, msg
+  if (ISOLATED) {
+    prepareIsolated()
+    cwd = WORK
+    outDir = path.join(WORK, "out")
+    msg = "/k-style-ui-ux:go\n\n" + fs.readFileSync(path.join(WORK, "prd.md"), "utf8")
+  } else {
+    reset() // 구동마다 새로 그린다 — 루트 out/ 을 지운다(자율 갈래는 --isolated 를 써서 이 줄을 타지 않는다)
+    cwd = PROJECT
+    outDir = OUT
+    msg = GO_LINE
+  }
+  // 가상 사용자는 프로젝트 규칙이 섞이지 않게 프로젝트 밖 빈 폴더에서 묻는다(질문 그림도 여기)
+  const simDir = fs.mkdtempSync(path.join(os.tmpdir(), "kstyle-sim-"))
+  let sid = null
+  let cost = 0
+  let status = "max_turns"
+  const t0 = Date.now()
+  const t = { go: 0, max: 0 }
+  for (let turn = 1; turn <= 4; turn++) {
+    const s = Date.now()
+    const res = claude(msg, { model, resume: sid, cwd, tools: BUILD_TOOLS })
+    t.go += Date.now() - s
+    cost += res.total_cost_usd || 0
+    sid = res.session_id || sid
+    const text = res.result || ""
+    console.log(`[turn ${turn}] ${Math.round((Date.now() - s) / 1000)}s · 누적 $${cost.toFixed(2)} :: ${JSON.stringify(text.slice(-200))}`)
+    if (cost >= maxCost) {
+      status = "cost_cap"
+      break
+    }
+    if (text.includes("[[DONE")) {
+      status = "done"
+      break
+    }
+    const m = /\[\[ASK(?: ([^\]]+))?\]\]([\s\S]*)/.exec(text)
+    if (!m) {
+      status = "no_marker"
+      break
+    }
+    let img = "(없음)"
+    let q
+    if (m[1]) {
+      q = m[2].trim()
+      const png = path.join(simDir, `ask-${turn}.png`)
+      if (shoot(path.join(cwd, m[1].trim()), png)) img = png
+    } else {
+      q = text.slice(0, m.index).trim().slice(-1200)
+    }
+    const simPrompt = SIM.replace("{{QUESTION}}", q).replace("{{IMAGE}}", img).replace("{{ASSISTANT}}", text.slice(-1500))
+    const ans = claude(simPrompt, { model: simModel, cwd: simDir, tools: ["Read"], plugin: false })
+    cost += ans.total_cost_usd || 0
+    msg = (ans.result || "").trim().split("\n").pop().trim()
+  }
+  if (status === "done" && cost >= maxCost) status = "cost_cap"
+  if (status === "done") {
+    const s = Date.now()
+    const res = claude("/k-style-ui-ux:max", { model, resume: sid, cwd, tools: BUILD_TOOLS })
+    t.max = Date.now() - s
+    cost += res.total_cost_usd || 0
+    const text = res.result || ""
+    console.log(`[max] ${Math.round(t.max / 1000)}s :: ${JSON.stringify(text.slice(-200))}`)
+    status = text.includes("[[DONE") ? "done" : "max_no_marker"
+  }
+  fs.rmSync(simDir, { recursive: true, force: true })
+  const min = (ms) => (ms / 60000).toFixed(1)
+  const extra = `headless${ISOLATED ? " isolated" : ""} ${status}${maxCost < Infinity ? ` (상한 $${maxCost})` : ""} · 소요 ${min(Date.now() - t0)}분(go ${min(t.go)} + max ${min(t.max)}) · 비용 $${cost.toFixed(2)}`
+  console.log(extra)
+  importOut(outDir, extra)
+  if (status !== "done") process.exitCode = 1
+}
+
+const USAGE =
+  "쓰는 법: kstyle-run.mjs setup [--no-register] | teardown | reset | import [--isolated] | verify |\n" +
+  "        headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]   (공통: --project <폴더>)\n" +
+  "명령마다 하는 일은 이 파일 머리 주석에 있습니다."
+if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") console.log(USAGE)
+else if (cmd === "setup") setup()
+else if (cmd === "teardown") teardown()
+else if (cmd === "reset") reset()
+else if (cmd === "import") importOut(ISOLATED ? path.join(WORK, "out") : OUT)
+else if (cmd === "verify") verify()
+else if (cmd === "headless") headless()
+else die(`모르는 명령: ${cmd}\n${USAGE}`)

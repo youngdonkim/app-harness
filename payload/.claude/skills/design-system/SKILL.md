@@ -1,10 +1,13 @@
 ---
 name: design-system
 description: Flutter(Material 3) 위의 3단 토큰 계층(foundation→semantic→component) + 조립 계층(frame·pattern) 디자인 시스템 방법론.
-  화면·부품에 색/간격/글자/둥글기/그림자/움직임 값을 적용할 때, `context.colors`·`context.space` 같은 토큰 이름을 고를 때,
+  앱 코드(`lib/**`)의 화면·부품에 색/간격/글자/둥글기/그림자/움직임 값을 적용할 때, `context.colors`·`context.space` 같은 토큰 이름을 고를 때,
   `lib/core/design/`의 토큰·테마 파일을 만들거나 고칠 때, Material 감싸개 부품(`AppButton` 등)을 더하거나 고칠 때,
   새 부품·화면을 만들 때, 새 프로젝트에 토큰 시스템을 도입할 때, 새 토큰을 더할 때, 서체를 넣거나 바꿀 때,
   글자 배율(시스템 글자 크기)에서 넘치는 곳을 다룰 때, 참고 디자인(앱 캡처·사이트·색 값·프리셋)에서 색·서체를 뽑을 때 사용.
+  2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)의 HTML·CSS에는 쓰지 않는다.
+paths:
+  - 'lib/**'
 ---
 
 # 디자인 시스템 — 계층 아키텍처

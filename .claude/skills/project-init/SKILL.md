@@ -164,7 +164,7 @@ git -C <원본경로> merge-base --is-ancestor <commit= 값> HEAD   # 성공해�
 원본의 `payload/` 아래 파일을 프로젝트 루트에 **같은 경로로 통째로 복사**한다 (폴더 없으면 생성). 원본의 구조가 곧 프로젝트에 놓일 모양이라, 무엇을 어디로 옮길지 따로 셀 필요가 없다.
 
 ```
-<원본>/payload/.claude/  →  <프로젝트>/.claude/   (skills·agents·hooks·scripts·rules·templates — settings-hooks.json 빼고)
+<원본>/payload/.claude/  →  <프로젝트>/.claude/   (skills·agents·hooks·scripts·rules·templates·vendor — settings-hooks.json 빼고)
 <원본>/payload/docs/     →  <프로젝트>/docs/      (git-workflow.md·account-check.md)
 <원본>/payload/.github/  →  <프로젝트>/.github/   (workflows/ci.yml)
 ```
@@ -176,6 +176,8 @@ git -C <원본경로> merge-base --is-ancestor <commit= 값> HEAD   # 성공해�
 - `payload/gitignore.template` — 복사 대상이 아니라 프로젝트 `.gitignore`의 원본. [8단계](#8-로컬-단계-마무리--비밀-파일-검사와-첫-커밋)에서 줄 단위로 넣는다.
 
 훅 스크립트와 실행기에 실행 권한을 준다: `chmod +x <프로젝트>/.claude/hooks/*.sh <프로젝트>/.claude/scripts/*.sh`
+
+`.claude/vendor/`(K-스타일 플러그인 원본 — 고치지 않고 통째로 들어온다)도 이 복사에 포함된다. 빠졌는지 `ls <프로젝트>/.claude/vendor/k-style-ui-ux`로 확인한다 — 없으면 K-스타일 길(새 프로젝트 기본)의 2단계가 못 돈다. 플러그인 등록과 도구 점검은 여기서 하지 않는다 — 1단계 끝에서 2단계로 넘길 때 idea-to-mvp가 한다(`1-intent.md` §3.1).
 
 이번에 들어오는 것 중 설명이 필요한 둘 — `docs/git-workflow.md`는 `no-main-push`·`auto-wip-commit` 훅과 `new-task`·`done-task`·`rewind-task` 스킬이 따르는 워크플로를 사람이 읽게 정리해둔 문서고, `.github/workflows/ci.yml`은 `done-task`가 머지 전에 통과를 기다리는 CI다 — `pubspec.yaml`이 없으면(앱 코드가 아직 없으면) 통과 처리되고, 생기면 형식·정적 분석·테스트·개발용 빌드를 돈다(서버 함수 `functions/`와 보안 규칙도 생기면 같은 식으로 검사가 붙는다).
 
@@ -253,7 +255,7 @@ date=<오늘 날짜 YYYY-MM-DD>
 
 `github-connect`의 마무리 보고와 합쳐 **한 번에** 알린다. 두 길에 공통으로 알리는 것:
 
-- 방금 대상 폴더(옆 폴더 경로면 그 절대 경로를 적는다)에 들어온 것: `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.claude/`(skills·agents·hooks·scripts·rules·templates·settings.json·harness-version·owner), `docs/git-workflow.md`, `docs/account-check.md`, `.github/workflows/ci.yml`. **8단계에서 첫 커밋으로 main에 들어갔고, 9단계에서 GitHub에 올라갔다** — 팀원은 프로젝트를 clone하는 것만으로 하네스를 그대로 받는다. 팀원이 하네스 저장소를 따로 받을 필요는 없다. 8단계에서 건드리지 않은 원래 파일(미커밋)이 있었으면 그 목록도 알린다.
+- 방금 대상 폴더(옆 폴더 경로면 그 절대 경로를 적는다)에 들어온 것: `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.claude/`(skills·agents·hooks·scripts·rules·templates·vendor·settings.json·harness-version·owner), `docs/git-workflow.md`, `docs/account-check.md`, `.github/workflows/ci.yml`. `.claude/vendor/`에는 2단계 화면을 그리는 K-스타일 플러그인이 들어 있다 — 1단계가 끝나면 idea-to-mvp가 필요한 도구를 점검하고 이 프로젝트에만 등록한다. **8단계에서 첫 커밋으로 main에 들어갔고, 9단계에서 GitHub에 올라갔다** — 팀원은 프로젝트를 clone하는 것만으로 하네스를 그대로 받는다. 팀원이 하네스 저장소를 따로 받을 필요는 없다. 8단계에서 건드리지 않은 원래 파일(미커밋)이 있었으면 그 목록도 알린다.
 - 키 자리: 이 컴퓨터의 `~/.config/harness/<소유>.env` — 프로젝트 밖이라 커밋되지 않고, 같은 소유의 다른 프로젝트와 나눠 쓴다. 팀원은 clone한 뒤 자기 컴퓨터에서 「깃헙 연결해줘」로 자기 장부를 채운다.
 - 훅 3개가 자동 작동: `no-main-push`(main 직접 push 차단), `owner-runner-guard`(gh·Firebase CLI·FlutterFire CLI·fastlane 명령을 실행기 없이 부르면 차단 — 컴퓨터에 남은 다른 계정 로그인으로 도는 것을 막음. `--project dev`·`--project prod` 없는 firebase 명령, 실서비스 데이터 지우기, 평문 비밀번호·개인 키가 든 커밋도 막는다), `auto-wip-commit`(응답 끝날 때마다 feature 브랜치에 wip 커밋 — main에서는 자동으로 건너뛴다). 뭔가 잘못돼서 되돌리고 싶으면 `/rewind-task` 스킬을 쓴다.
 - 그다음부터 파일을 바꾸는 작업은 `/new-task`로 브랜치를 열고 `/done-task`로 합친다 — 클로드가 알아서 부른다. (idea-to-mvp가 `mvp/` 산출물을 보고 현재 단계를 스스로 판별하니, 이미 진행한 프로젝트면 알아서 이어서 시작한다.)
@@ -278,7 +280,7 @@ date=<오늘 날짜 YYYY-MM-DD>
 
 **사람이 바로 대답할 수 없는 동기화** — 다른 세션이나 다른 에이전트가 시킨 동기화(예: 하네스 저장소 세션이 옆 프로젝트를 맞추라고 시킴)는 그 자리에 대답할 사람이 없다. 이 절차의 「확인받고 쓴다」·「사용자에게 묻는다」 자리를 만나면 멈추지도, 혼자 정하지도 않는다. 그 항목은 쓰지 않고 남겨 두고, 확인 없이 해도 되는 것(동일 파일 넘기기, 새 파일 복사, 옛 버전과 같아 뒤처진 것만 확인된 파일 교체, `.gitignore`에 빠진 줄 덧붙이기)만 하고 끝까지 간다. 남겨 둔 항목 — 지울 파일 목록, 충돌 파일과 다른 곳(옛 원본에서 넘어오는 첫 동기화면 「전부 원본으로 / 하나씩」 질문), `AGENTS.md` 병합안 요지, `CLAUDE.md` 옮길 안 — 을 [7. 마무리 보고](#7-마무리-보고)에 「확인이 필요한 것」 한 묶음으로 모아 시킨 쪽에 돌려준다. 시킨 쪽이 사람에게 한 번에 물어 답을 받은 뒤 다시 부르면 그 항목만 반영한다. 1번 미커밋 검사에 걸리거나 [원본 대조](#동기화-모드만--프로젝트가-이-원본에서-받은-것인지-대조)에서 `repo=`만 다른 원본이 나오면, 덮어쓰기 전에 거기서 멈추고 걸린 것을 보고한다(덮어쓰면 되돌릴 수 없다).
 
-**payload 미러로 온 파일은 전부 하네스 소유물**이고, **`AGENTS.md` 하나만 예외**다. `.claude/owner`·`.claude/harness-version`·`.claude/settings.json`(hooks 블록 밖)·`.claude/settings.local.json`은 payload에 없는 프로젝트 파일이라 「원본에서 사라짐」으로 지우지 않는다. `.gitignore`도 프로젝트 파일이다 — 원본 `payload/gitignore.template`에 새로 생긴 줄만 덧붙이고 덮어쓰지 않는다([5번](#5-폴더와-gitignore-보정)). `CLAUDE.md`는 `@AGENTS.md` 한 줄짜리 포인터라 하네스 소유물로 다룬다 — 다만 옛 구조로 만든 프로젝트는 여기에 규칙이 들어 있을 수 있어, 확인 없이 줄이지 않는다([4. AGENTS.md — 예외 하나, 병합이 기본](#4-agentsmd--예외-하나-병합이-기본)).
+**payload 미러로 온 파일은 전부 하네스 소유물**이고, **`AGENTS.md` 하나만 예외**다. `.claude/owner`·`.claude/harness-version`·`.claude/settings.json`(hooks 블록 밖)·`.claude/settings.local.json`·`.claude/vendor/.claude-plugin/`(K-스타일 등록 파일 — `kstyle-run.mjs setup`이 프로젝트마다 만들고 git에서 뺀다)은 payload에 없는 프로젝트 파일이라 「원본에서 사라짐」으로 지우지 않는다. `.gitignore`도 프로젝트 파일이다 — 원본 `payload/gitignore.template`에 새로 생긴 줄만 덧붙이고 덮어쓰지 않는다([5번](#5-폴더와-gitignore-보정)). `CLAUDE.md`는 `@AGENTS.md` 한 줄짜리 포인터라 하네스 소유물로 다룬다 — 다만 옛 구조로 만든 프로젝트는 여기에 규칙이 들어 있을 수 있어, 확인 없이 줄이지 않는다([4. AGENTS.md — 예외 하나, 병합이 기본](#4-agentsmd--예외-하나-병합이-기본)).
 
 ### 1. 프로젝트 쪽 미커밋 검사
 
@@ -394,7 +396,7 @@ git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md .gi
 
 ### 6. 버전 기록 파일 갱신
 
-반영이 끝나면 `.claude/harness-version`의 `commit=`을 이번에 적용한 원본 커밋으로, `date=`를 오늘 날짜로 갱신한다. 파일이 없으면 [7. 버전 기록 파일 쓰기](#7-버전-기록-파일-쓰기) 형식으로 새로 만든다. 옛 원본에서 넘어오는 첫 동기화면 `repo=`도 이번 원본 주소로 바꾸고, 그 세 줄 말고 남은 옛 줄(`origin=self`·`forked-from=` 등)은 지운다.
+반영이 끝나면 `.claude/harness-version`의 `commit=`을 이번에 적용한 원본 커밋으로, `date=`를 오늘 날짜로 갱신한다. 파일이 없으면 [7. 버전 기록 파일 쓰기](#7-버전-기록-파일-쓰기) 형식으로 새로 만든다. 옛 원본에서 넘어오는 첫 동기화면 `repo=`도 이번 원본 주소로 바꾸고, 그 세 줄 말고 남은 옛 줄(`origin=self`·`forked-from=` 등)은 지운다. `layout=` 줄(2단계 길 — idea-to-mvp `SKILL.md` §1.2 0번)은 어느 경우에도 지우지 않는다.
 
 **사용자가 로컬 수정을 유지하기로 골라서 원본과 다른 파일이 남았어도 버전 기록 파일은 갱신한다** — 버전 기록 파일은 "언제 기준 원본과 맞춰봤나"를 가리키는 값이지 "모든 파일이 원본과 똑같다"는 보증이 아니다. 다만 남은 차이는 마무리 보고에 반드시 적는다.
 
