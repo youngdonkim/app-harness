@@ -10,7 +10,10 @@ import '../../core/design/kstyle/ks_theme.dart';
 ///   WidgetsBinding.instance.addPostFrameCallback((_) => showKsSheet(context, builder: _sheet));
 /// }
 /// ```
-Future<T?> showKsSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+Future<T?> showKsSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
   final t = context.ks;
   return showModalBottomSheet<T>(
     context: context,
@@ -19,7 +22,11 @@ Future<T?> showKsSheet<T>(BuildContext context, {required WidgetBuilder builder}
     backgroundColor: t.cSurface.withValues(alpha: 0),
     barrierColor: t.cOverlay,
     elevation: 0,
-    builder: (sheetContext) => KsScope(tokens: t, plain: true, child: KsSheetBody(child: builder(sheetContext))),
+    builder: (sheetContext) => KsScope(
+      tokens: t,
+      plain: true,
+      child: KsSheetBody(child: builder(sheetContext)),
+    ),
   );
 }
 
@@ -43,7 +50,12 @@ class KsSheetBody extends StatelessWidget {
           boxShadow: t.shadow2,
         ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(t.pageX, t.blockPad, t.pageX, t.blockPad + mq.padding.bottom),
+          padding: EdgeInsets.fromLTRB(
+            t.pageX,
+            t.blockPad,
+            t.pageX,
+            t.blockPad + mq.padding.bottom,
+          ),
           child: child,
         ),
       ),

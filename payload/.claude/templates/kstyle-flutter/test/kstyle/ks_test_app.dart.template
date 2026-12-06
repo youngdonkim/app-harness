@@ -35,7 +35,10 @@ Future<void> ksTestSetUp() async {
 
 /// [location]을 연 앱 한 벌.
 Widget ksTestApp(String location, {List<Override> extra = const []}) =>
-    ProviderScope(overrides: [...ksTestOverrides(Uri.parse(location)), ...extra], child: _KsTestApp(location));
+    ProviderScope(
+      overrides: [...ksTestOverrides(Uri.parse(location)), ...extra],
+      child: _KsTestApp(location),
+    );
 
 class _KsTestApp extends StatefulWidget {
   const _KsTestApp(this.location);
@@ -47,7 +50,9 @@ class _KsTestApp extends StatefulWidget {
 }
 
 class _KsTestAppState extends State<_KsTestApp> {
-  late final GoRouter _router = createAppRouter(initialLocation: widget.location);
+  late final GoRouter _router = createAppRouter(
+    initialLocation: widget.location,
+  );
 
   @override
   void dispose() {
@@ -57,13 +62,13 @@ class _KsTestAppState extends State<_KsTestApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        routerConfig: _router,
-        theme: buildKsTheme(ksTokens),
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('ko'),
-      );
+    routerConfig: _router,
+    theme: buildKsTheme(ksTokens),
+    debugShowCheckedModeBanner: false,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: const Locale('ko'),
+  );
 }
 
 /// 화면이 자리 잡을 때까지 — `pumpAndSettle`은 도는 표시(로딩 흉내)에서 끝나지 않아 정해진 만큼만 넘긴다.
@@ -95,23 +100,33 @@ Future<void> ksLoadFonts() async {
   for (final e in files.entries) {
     await load(e.key, [
       for (final p in e.value)
-        if (File(p).existsSync()) ByteData.sublistView(File(p).readAsBytesSync()),
+        if (File(p).existsSync())
+          ByteData.sublistView(File(p).readAsBytesSync()),
     ]);
   }
   if (!files.containsKey(ksTokens.font)) {
-    for (final p in ['/System/Library/Fonts/AppleSDGothicNeo.ttc', '/System/Library/Fonts/Supplemental/AppleGothic.ttf']) {
+    for (final p in [
+      '/System/Library/Fonts/AppleSDGothicNeo.ttc',
+      '/System/Library/Fonts/Supplemental/AppleGothic.ttf',
+    ]) {
       if (File(p).existsSync()) {
-        await load(ksTokens.font, [ByteData.sublistView(File(p).readAsBytesSync())]);
+        await load(ksTokens.font, [
+          ByteData.sublistView(File(p).readAsBytesSync()),
+        ]);
         break;
       }
     }
   }
   // Material 아이콘 글꼴 — 뒤로 버튼 등
-  final manifest = json.decode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>;
+  final manifest = json.decode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<dynamic>;
   for (final f in manifest.cast<Map<String, dynamic>>()) {
     if (f['family'] != 'MaterialIcons') continue;
     await load('MaterialIcons', [
-      for (final a in (f['fonts'] as List<dynamic>).cast<Map<String, dynamic>>()) await rootBundle.load(a['asset'] as String),
+      for (final a
+          in (f['fonts'] as List<dynamic>).cast<Map<String, dynamic>>())
+        await rootBundle.load(a['asset'] as String),
     ]);
   }
 }

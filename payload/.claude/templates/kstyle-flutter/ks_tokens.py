@@ -312,6 +312,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
     o.append("// 이름은 CSS 변수와 1:1 — `--c-text-1` → cText1. px는 Flutter 논리 픽셀(dp) 그대로, em·줄 간격은 비율.")
     o.append("// ignore_for_file: lines_longer_than_80_chars")
     o.append("")
+    o.append("import 'package:flutter/foundation.dart';")
     o.append("import 'package:flutter/painting.dart';")
     o.append("")
     o.append("/// K-스타일 토큰 한 벌.")
@@ -355,6 +356,26 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
     return "\n".join(o)
 
 
+def dart_format(paths) -> str | None:
+    """생성한 Dart 파일을 프로젝트 형식대로 맞춘다(CI의 형식 검사가 생성 파일에도 돈다). 못 하면 그 까닭."""
+    import os
+    import shutil
+    import subprocess
+    fvm = shutil.which("fvm") or (os.path.expanduser("~/fvm/bin/fvm") if os.path.exists(os.path.expanduser("~/fvm/bin/fvm")) else None)
+    if not paths:
+        return None
+    if not fvm:
+        return "fvm을 못 찾아 생성한 Dart 파일의 형식을 맞추지 못했습니다 — `fvm dart format <파일>`을 돌립니다"
+    r = subprocess.run([fvm, "dart", "format", *map(str, paths)], capture_output=True, text=True)
+    return None if r.returncode == 0 else f"dart format 실패: {(r.stderr or r.stdout).strip()[:200]}"
+
+
+def same_ignoring_format(a: str, b: str) -> bool:
+    """dart format이 바꾸는 것(빈칸·줄바꿈·끝 쉼표)을 빼고 같은가."""
+    squash = lambda s: re.sub(r"[\s,]", "", s)
+    return squash(a) == squash(b)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="K-스타일 tokens.css → Flutter 토큰 파일")
     ap.add_argument("--out-dir", default="mvp/kstyle/out")
@@ -368,11 +389,14 @@ def main(argv=None) -> int:
         print(f"ks_tokens: 실패 — {e}", file=sys.stderr)
         return 1
     if a.check:
-        same = dart.exists() and dart.read_text(encoding="utf-8") == text
+        same = dart.exists() and same_ignoring_format(dart.read_text(encoding="utf-8"), text)
         print("ks_tokens: 같음" if same else f"ks_tokens: {dart}가 tokens.css와 다릅니다 — 다시 만듭니다")
         return 0 if same else 1
     dart.parent.mkdir(parents=True, exist_ok=True)
     dart.write_text(text, encoding="utf-8")
+    fmt_err = dart_format([dart])
+    if fmt_err:
+        print(f"ks_tokens: 살펴볼 것 — {fmt_err}")
     for w in dict.fromkeys(WARNINGS):
         print(f"ks_tokens: 살펴볼 것 — {w}")
     n = text.count("\n  final ")

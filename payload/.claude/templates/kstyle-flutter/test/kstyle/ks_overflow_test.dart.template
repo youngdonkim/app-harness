@@ -21,7 +21,11 @@ void main() {
         await tester.pumpWidget(ksTestApp(s.location));
         await ksSettle(tester);
         final error = tester.takeException();
-        expect(error, isNull, reason: '${s.id} (${s.location}) 글자 배율 $scale — $error');
+        expect(
+          error,
+          isNull,
+          reason: '${s.id} (${s.location}) 글자 배율 $scale — $error',
+        );
       });
     }
   }

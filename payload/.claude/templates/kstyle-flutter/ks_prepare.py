@@ -14,6 +14,8 @@
      pubspec.yaml의 assets 줄·flutter_svg·서체 등록이 빠졌으면 「살펴볼 것」에 넣을 줄을 찍는다(pubspec은 고치지 않는다).
   ⑤ 아이콘 — 화면 HTML의 인라인 <svg>를 겹치지 않게 모아 lib/shared/kstyle/ks_icons.g.dart로(KsIcon('i03')로 쓴다).
   ⑥ 구조 목록 — 화면마다 글자·버튼·입력칸·그림을 뽑아 test/kstyle/ks_inventory.g.dart로(구조 덮임·넘침·라우터 테스트가 읽음).
+     mvp/kstyle/port/allow.md의 「- <화면 id> · <글자나 버튼 이름>: 이유」 줄은 목록에서 뺀다 — 사람이 「앱에 없어도 된다」고
+     정한 것만 적는다(자율 진행이면 AI가 근거를 대고 적고 줄 끝에 `(위임 — 사람 확인 아직)`).
   ⑦ 주소 모음 — 기본 화면의 경로 꼴을 lib/app/ks_paths.g.dart로.
   ⑧ 이식 재료 — mvp/kstyle/port/brief.md: 프로젝트 전용 CSS 규칙(out/components.css와 vendor 원본의 차이), 탭바,
      화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·그림. 이식 지시서에 이 파일의 해당 줄을 싣는다.
@@ -35,6 +37,7 @@ from html.parser import HTMLParser
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True  # 틀 폴더(.claude/templates/)에 __pycache__를 남기지 않는다
 import ks_tokens  # noqa: E402  (같은 폴더의 틀 스크립트)
 
 STATE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -329,7 +332,7 @@ class Out:
 
     def write(self, rel: str, text: str):
         p = self.root / rel
-        if p.exists() and p.read_text(encoding="utf-8") == text:
+        if p.exists() and (p.read_text(encoding="utf-8") == text or (rel.endswith(".dart") and ks_tokens.same_ignoring_format(p.read_text(encoding="utf-8"), text))):
             return
         if not self.dry:
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -525,20 +528,32 @@ def main(argv=None) -> int:
     ]))
 
     # ⑥ 구조 목록 · ⑦ 주소 모음
+    allow: dict[str, set[str]] = {}
+    allow_md = ks / "port" / "allow.md"
+    if allow_md.exists():
+        for line in allow_md.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^\s*[-*]\s*`?([\w.\-]+)`?\s*·\s*(.+?)\s*:\s*\S", line)
+            if m:
+                allow.setdefault(m.group(1), set()).add(norm(m.group(2)).strip("「」`"))
+    allowed_hits = 0
     inv = []
     for s in screens:
         r = rows.get(s["id"])
         sc = parsed.get(s["id"])
         if not r or r["dropped"] or sc is None:
             continue
-        texts = ", ".join(f"KsInvText({dart_str(f)}, [{', '.join(dart_str(p) for p in ps)}])" for f, ps in sc.texts)
+        skip = allow.get(s["id"], set())
+        kept_texts = [(f, ps) for f, ps in sc.texts if f not in skip]
+        kept_buttons = [b for b in sc.buttons if b not in skip or not b]
+        allowed_hits += len(sc.texts) - len(kept_texts) + len(sc.buttons) - len(kept_buttons)
+        texts = ", ".join(f"KsInvText({dart_str(f)}, [{', '.join(dart_str(p) for p in ps)}])" for f, ps in kept_texts)
         inv.append("\n".join([
             "  KsInvScreen(",
             f"    id: {dart_str(s['id'])},",
             f"    location: {dart_str(r['location'])},",
             f"    textLarge: {'true' if 'text-large' in sc.body_classes else 'false'},",
             f"    texts: [{texts}],",
-            f"    buttons: [{', '.join(dart_str(b) for b in sc.buttons)}],",
+            f"    buttons: [{', '.join(dart_str(b) for b in kept_buttons)}],",
             f"    inputs: [{', '.join(dart_str(i) for i in sc.inputs)}],",
             f"    images: [{', '.join(dart_str(src) for src, _ in sc.images)}],",
             "  ),",
@@ -633,7 +648,14 @@ def main(argv=None) -> int:
           f"- 개발용 빌드만: `assets/kstyle_dev/` — {len(dev_only)}개(credits.json·photos/). 실서비스 빌드에는 KsPhoto가 자리 그림을 그린다.", ""]
     o.write("mvp/kstyle/port/brief.md", "\n".join(b))
 
+    # 생성한 Dart 파일과 새로 놓은 골격 틀의 형식을 프로젝트 형식대로(CI 형식 검사)
+    fmt_err = ks_tokens.dart_format([root / w for w in o.wrote + placed if w.endswith(".dart")])
+    if fmt_err:
+        LOOK.append(fmt_err)
+
     # 보고
+    if allow:
+        print(f"  allow.md: 구조 목록에서 뺀 것 {allowed_hits}개(사람이 「앱에 없어도 된다」고 정한 것)")
     print(f"ks_prepare: 끝 — 화면 {len(inv)}장 · 아이콘 {len(icon_ids)}개 · 그림 {len(want_files)}개(개발용 전용 {len(dev_only)}) · 프로젝트 전용 CSS 규칙 {len([d for d in diff if not d.startswith('(')])}개")
     if a.init:
         print(f"  골격 틀: 놓음 {len(placed)} · 이미 있어 그대로 {len(kept)}")

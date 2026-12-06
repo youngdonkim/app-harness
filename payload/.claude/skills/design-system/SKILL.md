@@ -5,7 +5,8 @@ description: Flutter(Material 3) 위의 3단 토큰 계층(foundation→semantic
   `lib/core/design/`의 토큰·테마 파일을 만들거나 고칠 때, Material 감싸개 부품(`AppButton` 등)을 더하거나 고칠 때,
   새 부품·화면을 만들 때, 새 프로젝트에 토큰 시스템을 도입할 때, 새 토큰을 더할 때, 서체를 넣거나 바꿀 때,
   글자 배율(시스템 글자 크기)에서 넘치는 곳을 다룰 때, 참고 디자인(앱 캡처·사이트·색 값·프리셋)에서 색·서체를 뽑을 때 사용.
-  2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)의 HTML·CSS에는 쓰지 않는다.
+  2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)의 HTML·CSS에는 쓰지 않는다. K-스타일 길(`.claude/harness-version`의 `layout=v2`) 프로젝트의 앱 코드에도 쓰지 않는다 —
+  그 길은 K-스타일 토큰(`lib/core/design/kstyle/`)과 골격 부품(`lib/shared/kstyle/`)이 정본이다(idea-to-mvp `3-kstyle-port.md`).
 paths:
   - 'lib/**'
 ---

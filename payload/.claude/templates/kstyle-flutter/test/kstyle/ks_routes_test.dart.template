@@ -11,7 +11,8 @@ void main() {
     addTearDown(router.dispose);
     final missing = [
       for (final s in ksInventory)
-        if (router.configuration.findMatch(Uri.parse(s.location)).isError) '${s.id} — ${s.location}',
+        if (router.configuration.findMatch(Uri.parse(s.location)).isError)
+          '${s.id} — ${s.location}',
     ];
     expect(missing, isEmpty, reason: '라우터에 없는 주소:\n${missing.join('\n')}');
   });

@@ -42,7 +42,9 @@ class KsPage extends StatelessWidget {
           final safeBottom = MediaQuery.paddingOf(context).bottom;
           final gap = plain ? t.stackL : t.blockGap;
           // components.css: .page { padding: stack-s 0 stack-l } · has-cta면 버튼 높이 + stack-l × 2 + 안전 영역
-          final bottom = cta == null ? t.stackL + safeBottom : t.hBtn + t.stackL * 2 + safeBottom;
+          final bottom = cta == null
+              ? t.stackL + safeBottom
+              : t.hBtn + t.stackL * 2 + safeBottom;
           final list = <Widget>[];
           for (var i = 0; i < children.length; i++) {
             if (i > 0) list.add(SizedBox(height: gap));
@@ -52,7 +54,10 @@ class KsPage extends StatelessWidget {
             controller: controller,
             padding: EdgeInsets.only(top: t.stackS, bottom: bottom),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: list),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: list,
+            ),
           );
           if (appbar == null) body = SafeArea(bottom: false, child: body);
           return Scaffold(
@@ -64,7 +69,8 @@ class KsPage extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(child: body),
-                  if (cta != null) Positioned(left: 0, right: 0, bottom: 0, child: cta!),
+                  if (cta != null)
+                    Positioned(left: 0, right: 0, bottom: 0, child: cta!),
                 ],
               ),
             ),
@@ -82,6 +88,8 @@ class KsGutter extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: EdgeInsets.symmetric(horizontal: context.ks.pageX), child: child);
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: context.ks.pageX),
+    child: child,
+  );
 }

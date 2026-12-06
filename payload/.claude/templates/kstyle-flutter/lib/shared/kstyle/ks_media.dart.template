@@ -10,15 +10,35 @@ import 'ks_icons.g.dart';
 /// 그림 경로 — 원본 HTML의 `src="../assets/photos/a.jpg"`에서 `assets/` 뒤(`photos/a.jpg`)를 그대로 넘긴다.
 /// 저작권을 확인하지 않은 사진(`ksDevOnlyAssets`)은 개발용 빌드에만 실려 있고, 실서비스 빌드에서는 null — 자리 그림을 그린다.
 String? _resolve(String src, AppFlavor flavor) {
-  if (ksDevOnlyAssets.contains(src)) return flavor == AppFlavor.dev ? 'assets/kstyle_dev/$src' : null;
+  if (ksDevOnlyAssets.contains(src)) {
+    return flavor == AppFlavor.dev ? 'assets/kstyle_dev/$src' : null;
+  }
   return 'assets/kstyle/$src';
 }
 
-Widget _asset(String path, {BoxFit fit = BoxFit.cover, double? width, double? height, required Widget fallback}) {
+Widget _asset(
+  String path, {
+  BoxFit fit = BoxFit.cover,
+  double? width,
+  double? height,
+  required Widget fallback,
+}) {
   if (path.endsWith('.svg')) {
-    return SvgPicture.asset(path, fit: fit, width: width, height: height, placeholderBuilder: (_) => fallback);
+    return SvgPicture.asset(
+      path,
+      fit: fit,
+      width: width,
+      height: height,
+      placeholderBuilder: (_) => fallback,
+    );
   }
-  return Image.asset(path, fit: fit, width: width, height: height, errorBuilder: (_, _, _) => fallback);
+  return Image.asset(
+    path,
+    fit: fit,
+    width: width,
+    height: height,
+    errorBuilder: (_, _, _) => fallback,
+  );
 }
 
 enum KsRatio { r4x3, r3x4, r1x1, r16x9 }
@@ -28,13 +48,23 @@ enum KsRatio { r4x3, r3x4, r1x1, r16x9 }
 /// [alt]는 원본 `alt` 그대로(꾸밈 그림이면 빈 글자). 실서비스 빌드에서 개발용 전용 사진이면 같은 크기의 자리 그림
 /// (바탕색 + 그림 아이콘)을 그린다 — 화면 모양은 그대로이고 사진만 빠진다.
 class KsPhoto extends ConsumerWidget {
-  const KsPhoto(this.src, {super.key, this.alt = '', this.ratio = KsRatio.r4x3, this.radius})
-      : thumb = null;
+  const KsPhoto(
+    this.src, {
+    super.key,
+    this.alt = '',
+    this.ratio = KsRatio.r4x3,
+    this.radius,
+  }) : thumb = null;
 
   /// `.thumb` — [large]면 `thumb is-l`(72).
-  const KsPhoto.thumb(this.src, {super.key, this.alt = '', bool large = false, this.radius})
-      : thumb = large ? 72 : 56,
-        ratio = KsRatio.r1x1;
+  const KsPhoto.thumb(
+    this.src, {
+    super.key,
+    this.alt = '',
+    bool large = false,
+    this.radius,
+  }) : thumb = large ? 72 : 56,
+       ratio = KsRatio.r1x1;
 
   final String src;
   final String alt;
@@ -50,13 +80,20 @@ class KsPhoto extends ConsumerWidget {
     final path = _resolve(src, ref.watch(appFlavorProvider));
     final placeholder = ColoredBox(
       color: t.cBg,
-      child: Center(child: Icon(Icons.image_outlined, color: t.cText3, size: t.icon)),
+      child: Center(
+        child: Icon(Icons.image_outlined, color: t.cText3, size: t.icon),
+      ),
     );
-    final img = path == null ? placeholder : _asset(path, fallback: placeholder);
+    final img = path == null
+        ? placeholder
+        : _asset(path, fallback: placeholder);
     final r = radius ?? (thumb != null ? t.rS : t.rM);
     final box = ClipRRect(
       borderRadius: BorderRadius.circular(r),
-      child: ColoredBox(color: t.cBg, child: SizedBox.expand(child: img)),
+      child: ColoredBox(
+        color: t.cBg,
+        child: SizedBox.expand(child: img),
+      ),
     );
     final sized = thumb != null
         ? SizedBox.square(dimension: thumb, child: box)
@@ -69,7 +106,12 @@ class KsPhoto extends ConsumerWidget {
             },
             child: box,
           );
-    return Semantics(image: true, label: alt.isEmpty ? null : alt, excludeSemantics: true, child: sized);
+    return Semantics(
+      image: true,
+      label: alt.isEmpty ? null : alt,
+      excludeSemantics: true,
+      child: sized,
+    );
   }
 }
 
@@ -91,7 +133,15 @@ class KsArt extends ConsumerWidget {
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: size,
-        child: path == null ? fallback : _asset(path, fit: BoxFit.contain, width: size, height: size, fallback: fallback),
+        child: path == null
+            ? fallback
+            : _asset(
+                path,
+                fit: BoxFit.contain,
+                width: size,
+                height: size,
+                fallback: fallback,
+              ),
       ),
     );
   }
@@ -111,9 +161,18 @@ class KsIcon extends StatelessWidget {
     final svg = ksIcons[id];
     final s = size ?? IconTheme.of(context).size ?? context.ks.icon;
     if (svg == null) return SizedBox.square(dimension: s);
-    final c = color ?? IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color ?? context.ks.cText1;
+    final c =
+        color ??
+        IconTheme.of(context).color ??
+        DefaultTextStyle.of(context).style.color ??
+        context.ks.cText1;
     return ExcludeSemantics(
-      child: SvgPicture.string(svg, width: s, height: s, theme: SvgTheme(currentColor: c)),
+      child: SvgPicture.string(
+        svg,
+        width: s,
+        height: s,
+        theme: SvgTheme(currentColor: c),
+      ),
     );
   }
 }

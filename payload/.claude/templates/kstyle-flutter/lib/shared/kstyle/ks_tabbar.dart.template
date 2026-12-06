@@ -16,7 +16,12 @@ class KsTabItem {
 /// go_router의 셸 경로(`StatefulShellRoute.indexedStack`)가 감싸는 바깥 틀의 `bottomNavigationBar`에 둔다 —
 /// 탭 화면(KsPage)은 탭바를 그리지 않는다. 아래 안전 영역(홈 표시줄 자리)만큼 높아진다.
 class KsTabbar extends StatelessWidget {
-  const KsTabbar({super.key, required this.items, required this.currentIndex, required this.onTap});
+  const KsTabbar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+  });
 
   final List<KsTabItem> items;
   final int currentIndex;
@@ -44,7 +49,9 @@ class KsTabbar extends StatelessWidget {
                     onTap: () => onTap(i),
                     selected: i == currentIndex,
                     builder: (context, pressed) {
-                      final color = i == currentIndex ? t.cText1 : (pressed ? t.cText2 : t.cText3);
+                      final color = i == currentIndex
+                          ? t.cText1
+                          : (pressed ? t.cText2 : t.cText3);
                       return Padding(
                         padding: EdgeInsets.symmetric(vertical: t.stackS),
                         child: Column(
@@ -52,13 +59,19 @@ class KsTabbar extends StatelessWidget {
                           children: [
                             IconTheme.merge(
                               data: IconThemeData(color: color, size: t.icon),
-                              child: DefaultTextStyle.merge(style: TextStyle(color: color), child: items[i].icon),
+                              child: DefaultTextStyle.merge(
+                                style: TextStyle(color: color),
+                                child: items[i].icon,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               items[i].label,
                               textAlign: TextAlign.center,
-                              style: t.caption.copyWith(fontWeight: FontWeight.w600, color: color),
+                              style: t.caption.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: color,
+                              ),
                             ),
                           ],
                         ),

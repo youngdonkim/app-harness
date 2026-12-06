@@ -9,7 +9,13 @@ import 'ks_button.dart';
 ///   그대로 쓰려면 `leading: KsAppbarButton.back(icon: KsIcon('i0N'))`.
 /// - 바탕은 화면 바탕(plain 화면이면 흰 바탕)과 같다. 상태 표시줄 자리는 이 바가 비운다.
 class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
-  const KsAppbar({super.key, this.title, this.leading, this.trailing, this.automaticBack = true});
+  const KsAppbar({
+    super.key,
+    this.title,
+    this.leading,
+    this.trailing,
+    this.automaticBack = true,
+  });
 
   final String? title;
   final Widget? leading;
@@ -22,9 +28,12 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ks;
-    final lead = leading ??
+    final lead =
+        leading ??
         (automaticBack && Navigator.of(context).canPop()
-            ? KsAppbarButton.back(icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22))
+            ? KsAppbarButton.back(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
+              )
             : null);
     return Material(
       color: context.ksPlain ? t.cSurface : t.cBg,
@@ -36,7 +45,10 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
             padding: EdgeInsets.symmetric(horizontal: t.stackS),
             child: Row(
               children: [
-                ConstrainedBox(constraints: const BoxConstraints(minWidth: 48), child: lead ?? const SizedBox()),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48),
+                  child: lead ?? const SizedBox(),
+                ),
                 Expanded(
                   child: title == null
                       ? const SizedBox()
@@ -53,7 +65,11 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
                 ),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 48),
-                  child: Align(alignment: Alignment.centerRight, widthFactor: 1, child: trailing ?? const SizedBox()),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    widthFactor: 1,
+                    child: trailing ?? const SizedBox(),
+                  ),
                 ),
               ],
             ),
@@ -66,16 +82,21 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
 
 /// `.appbar-btn` — 위쪽 바의 아이콘 버튼(44 × 44). 글자가 없으니 [label]이 이름이다(원본 `aria-label`).
 class KsAppbarButton extends StatelessWidget {
-  const KsAppbarButton({super.key, required this.icon, required this.label, required this.onTap});
+  const KsAppbarButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   /// 뒤로 — 이름은 기기 언어의 「뒤로」, 누르면 앞 화면으로.
   static Widget back({required Widget icon, VoidCallback? onTap}) => Builder(
-        builder: (context) => KsAppbarButton(
-          icon: icon,
-          label: MaterialLocalizations.of(context).backButtonTooltip,
-          onTap: onTap ?? () => Navigator.of(context).maybePop(),
-        ),
-      );
+    builder: (context) => KsAppbarButton(
+      icon: icon,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      onTap: onTap ?? () => Navigator.of(context).maybePop(),
+    ),
+  );
 
   final Widget icon;
   final String label;
@@ -92,8 +113,14 @@ class KsAppbarButton extends StatelessWidget {
         height: 44,
         child: Center(
           child: IconTheme.merge(
-            data: IconThemeData(color: pressed ? t.cText2 : t.cText1, size: t.icon),
-            child: DefaultTextStyle.merge(style: TextStyle(color: pressed ? t.cText2 : t.cText1), child: icon),
+            data: IconThemeData(
+              color: pressed ? t.cText2 : t.cText1,
+              size: t.icon,
+            ),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: pressed ? t.cText2 : t.cText1),
+              child: icon,
+            ),
           ),
         ),
       ),

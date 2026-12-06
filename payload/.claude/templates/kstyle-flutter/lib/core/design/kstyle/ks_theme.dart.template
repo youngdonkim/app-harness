@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'ks_tokens.g.dart';
@@ -13,17 +14,24 @@ final KsTokens ksTokensLarge = ksOverride(ksTokensLargeBase, large: true);
 
 /// 화면 하나 아래에 토큰 한 벌을 까는 자리. 없으면 [ksTokens].
 class KsScope extends InheritedWidget {
-  const KsScope({super.key, required this.tokens, this.plain = false, required super.child});
+  const KsScope({
+    super.key,
+    required this.tokens,
+    this.plain = false,
+    required super.child,
+  });
 
   final KsTokens tokens;
 
   /// 원본 `<body class="plain">`(폼·상세 — 흰 바탕 한 장)인가. 앱바·하단 버튼 바탕이 이 값을 따른다.
   final bool plain;
 
-  static KsScope? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<KsScope>();
+  static KsScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<KsScope>();
 
   @override
-  bool updateShouldNotify(KsScope old) => old.tokens != tokens || old.plain != plain;
+  bool updateShouldNotify(KsScope old) =>
+      old.tokens != tokens || old.plain != plain;
 }
 
 extension KsContext on BuildContext {
@@ -37,14 +45,20 @@ extension KsContext on BuildContext {
 /// K-스타일 글자 단계 — `.title`·`.h2`·본문·`.row-title`(strong)·`.row-sub`(sub)·캡션.
 /// 자간은 `--tracking`(em)에 글자 크기를 곱한다. `.title`만 -0.03em(components.css).
 extension KsText on KsTokens {
-  TextStyle _t(double size, FontWeight weight, double height, {double? em, Color? color}) => TextStyle(
-        fontFamily: font,
-        fontSize: size,
-        fontWeight: weight,
-        height: height,
-        letterSpacing: (em ?? tracking) * size,
-        color: color ?? cText1,
-      );
+  TextStyle _t(
+    double size,
+    FontWeight weight,
+    double height, {
+    double? em,
+    Color? color,
+  }) => TextStyle(
+    fontFamily: font,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: (em ?? tracking) * size,
+    color: color ?? cText1,
+  );
 
   TextStyle get title => _t(fsTitle, fwTitle, lhTitle, em: -0.03);
   TextStyle get h2 => _t(fsH2, fwH2, lhH2);
@@ -80,8 +94,16 @@ ThemeData buildKsTheme(KsTokens t) {
     canvasColor: t.cBg,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
-    textTheme: TextTheme(bodyMedium: t.body, bodyLarge: t.body, titleMedium: t.strong, labelLarge: t.strong),
-    textSelectionTheme: TextSelectionThemeData(cursorColor: t.cFocus, selectionHandleColor: t.cFocus),
+    textTheme: TextTheme(
+      bodyMedium: t.body,
+      bodyLarge: t.body,
+      titleMedium: t.strong,
+      labelLarge: t.strong,
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: t.cFocus,
+      selectionHandleColor: t.cFocus,
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: CupertinoPageTransitionsBuilder(),

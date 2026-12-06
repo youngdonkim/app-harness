@@ -8,7 +8,13 @@ import 'ks_button.dart';
 /// [title]이 있으면 `.block-head`(제목 `.h2` + 오른쪽 [action] — 보통 `KsBlockLink`)를 맨 위에 그린다.
 /// 블록 안 자식 사이 간격은 `--stack-m`(목록 블록은 0). 블록 안의 버튼은 블록 폭을 채운다.
 class KsBlock extends StatelessWidget {
-  const KsBlock({super.key, this.title, this.action, this.list = false, required this.children});
+  const KsBlock({
+    super.key,
+    this.title,
+    this.action,
+    this.list = false,
+    required this.children,
+  });
 
   final String? title;
   final Widget? action;
@@ -26,7 +32,12 @@ class KsBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Expanded(child: Semantics(header: true, child: Text(title!, style: t.h2))),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title!, style: t.h2),
+                ),
+              ),
               if (action != null) ...[SizedBox(width: t.stackS), action!],
             ],
           ),
@@ -39,16 +50,29 @@ class KsBlock extends StatelessWidget {
     }
     return Container(
       margin: EdgeInsets.symmetric(horizontal: t.stackM),
-      padding: list ? EdgeInsets.fromLTRB(t.blockPad, t.stackM, t.blockPad, t.stackS) : EdgeInsets.all(t.blockPad),
-      decoration: BoxDecoration(color: t.cSurface, borderRadius: BorderRadius.circular(t.rL)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items),
+      padding: list
+          ? EdgeInsets.fromLTRB(t.blockPad, t.stackM, t.blockPad, t.stackS)
+          : EdgeInsets.all(t.blockPad),
+      decoration: BoxDecoration(
+        color: t.cSurface,
+        borderRadius: BorderRadius.circular(t.rL),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: items,
+      ),
     );
   }
 }
 
 /// `.block-link` — 블록 제목 오른쪽의 「전체 보기」 같은 링크(최소 높이 44). [trailing]에 원본의 › 아이콘.
 class KsBlockLink extends StatelessWidget {
-  const KsBlockLink(this.label, {super.key, required this.onTap, this.trailing});
+  const KsBlockLink(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.trailing,
+  });
 
   final String label;
   final VoidCallback? onTap;
@@ -71,7 +95,10 @@ class KsBlockLink extends StatelessWidget {
               if (trailing != null)
                 IconTheme.merge(
                   data: IconThemeData(color: color, size: 20),
-                  child: DefaultTextStyle.merge(style: TextStyle(color: color), child: SizedBox.square(dimension: 20, child: trailing)),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: color),
+                    child: SizedBox.square(dimension: 20, child: trailing),
+                  ),
                 ),
             ],
           ),

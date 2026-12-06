@@ -45,14 +45,18 @@ class KsRow extends StatelessWidget {
       color: done ? t.cText3 : (add ? t.cBrandText : t.cText1),
       decoration: done ? TextDecoration.lineThrough : null,
     );
-    final mid = main ??
+    final mid =
+        main ??
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             if (badge != null) ...[badge!, const SizedBox(height: 4)],
             if (title != null) Text(title!, style: titleStyle),
-            if (sub != null) ...[const SizedBox(height: 4), Text(sub!, style: t.sub)],
+            if (sub != null) ...[
+              const SizedBox(height: 4),
+              Text(sub!, style: t.sub),
+            ],
           ],
         );
     final leadWidth = lead is KsRowDate ? 52.0 : 44.0;
@@ -93,7 +97,10 @@ class KsRow extends StatelessWidget {
       children: [
         row,
         Padding(
-          padding: EdgeInsets.only(left: lead == null ? 0 : leadWidth + t.stackM, bottom: t.rowPy),
+          padding: EdgeInsets.only(
+            left: lead == null ? 0 : leadWidth + t.stackM,
+            bottom: t.rowPy,
+          ),
           child: trailAction,
         ),
       ],
@@ -110,13 +117,25 @@ class KsRowDate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ks;
-    return SizedBox(width: 52, child: Text(text, softWrap: false, style: t.sub.copyWith(fontWeight: FontWeight.w600)));
+    return SizedBox(
+      width: 52,
+      child: Text(
+        text,
+        softWrap: false,
+        style: t.sub.copyWith(fontWeight: FontWeight.w600),
+      ),
+    );
   }
 }
 
 /// `.row-art`(사물 그림 44 안에 36) · `.row-lead`(둥근 바탕 44 + 선 아이콘) 자리.
 class KsRowLead extends StatelessWidget {
-  const KsRowLead({super.key, required this.child, this.round = false, this.add = false});
+  const KsRowLead({
+    super.key,
+    required this.child,
+    this.round = false,
+    this.add = false,
+  });
 
   /// 원본 `.row-art`면 그림(`KsArt`), `.row-lead`면 선 아이콘(`KsIcon`)과 [round]: true.
   final Widget child;
@@ -128,16 +147,24 @@ class KsRowLead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ks;
-    if (!round) return SizedBox.square(dimension: 44, child: Center(child: child));
+    if (!round) {
+      return SizedBox.square(dimension: 44, child: Center(child: child));
+    }
     final color = add ? t.cBrandTintText : t.cText2;
     return Container(
       width: 44,
       height: 44,
-      decoration: BoxDecoration(color: add ? t.cBrandTint : t.cBg, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: add ? t.cBrandTint : t.cBg,
+        shape: BoxShape.circle,
+      ),
       alignment: Alignment.center,
       child: IconTheme.merge(
         data: IconThemeData(color: color, size: t.icon),
-        child: DefaultTextStyle.merge(style: TextStyle(color: color), child: child),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: color),
+          child: child,
+        ),
       ),
     );
   }

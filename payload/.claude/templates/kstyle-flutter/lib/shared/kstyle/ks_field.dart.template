@@ -45,7 +45,8 @@ class KsField extends StatefulWidget {
 }
 
 class _KsFieldState extends State<KsField> {
-  late final TextEditingController _controller = widget.controller ?? TextEditingController(text: widget.initialValue);
+  late final TextEditingController _controller =
+      widget.controller ?? TextEditingController(text: widget.initialValue);
 
   @override
   void dispose() {
@@ -62,8 +63,10 @@ class _KsFieldState extends State<KsField> {
   Widget build(BuildContext context) {
     final t = context.ks;
     final hasError = widget.error != null;
-    OutlineInputBorder border(Color c) =>
-        OutlineInputBorder(borderRadius: BorderRadius.circular(t.rM), borderSide: BorderSide(color: c));
+    OutlineInputBorder border(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(t.rM),
+      borderSide: BorderSide(color: c),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -77,12 +80,16 @@ class _KsFieldState extends State<KsField> {
             enabled: widget.enabled,
             minLines: widget.multiline ? 4 : 1,
             maxLines: widget.multiline ? null : 1,
-            keyboardType: widget.keyboardType ?? (widget.multiline ? TextInputType.multiline : null),
+            keyboardType:
+                widget.keyboardType ??
+                (widget.multiline ? TextInputType.multiline : null),
             textInputAction: widget.textInputAction,
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted == null ? null : _submit,
             style: t.body,
-            scrollPadding: EdgeInsets.only(bottom: t.hBtn + t.stackL * 2 + t.stackM),
+            scrollPadding: EdgeInsets.only(
+              bottom: t.hBtn + t.stackL * 2 + t.stackM,
+            ),
             decoration: InputDecoration(
               isDense: true,
               hintText: widget.hint,
@@ -90,8 +97,13 @@ class _KsFieldState extends State<KsField> {
               filled: true,
               fillColor: hasError ? t.cDangerTint : t.cBg,
               focusColor: t.cSurface,
-              contentPadding: EdgeInsets.symmetric(horizontal: t.stackM, vertical: (t.hBtn - t.fsBody * t.lhBody) / 2),
-              enabledBorder: border(hasError ? t.cDanger : t.cBg.withValues(alpha: 0)),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: t.stackM,
+                vertical: (t.hBtn - t.fsBody * t.lhBody) / 2,
+              ),
+              enabledBorder: border(
+                hasError ? t.cDanger : t.cBg.withValues(alpha: 0),
+              ),
               disabledBorder: border(t.cBg.withValues(alpha: 0)),
               focusedBorder: border(hasError ? t.cDanger : t.cFocus),
             ),
@@ -108,11 +120,20 @@ class _KsFieldState extends State<KsField> {
                   data: IconThemeData(color: t.cDanger, size: 18),
                   child: DefaultTextStyle.merge(
                     style: TextStyle(color: t.cDanger),
-                    child: SizedBox.square(dimension: 18, child: widget.errorIcon ?? const Icon(Icons.error_outline)),
+                    child: SizedBox.square(
+                      dimension: 18,
+                      child:
+                          widget.errorIcon ?? const Icon(Icons.error_outline),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
-                Expanded(child: Text(widget.error!, style: t.sub.copyWith(color: t.cDanger))),
+                Expanded(
+                  child: Text(
+                    widget.error!,
+                    style: t.sub.copyWith(color: t.cDanger),
+                  ),
+                ),
               ],
             ),
           ),

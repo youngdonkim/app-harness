@@ -99,14 +99,18 @@ class KsButton extends StatelessWidget {
     final fg = done
         ? t.cText2
         : onPressed == null
-            ? t.cTextDisabled
-            : switch (kind) {
-                KsButtonKind.primary => t.cOnBrand,
-                KsButtonKind.secondary => t.cText1,
-                KsButtonKind.tint => t.cBrandTintText,
-              };
-    final size = small ? t.fsSub : (primary ? (t.btnPrimaryFontSize ?? t.fsStrong) : t.fsStrong);
-    final weight = primary && !small ? (t.btnPrimaryFontWeight ?? FontWeight.w600) : FontWeight.w600;
+        ? t.cTextDisabled
+        : switch (kind) {
+            KsButtonKind.primary => t.cOnBrand,
+            KsButtonKind.secondary => t.cText1,
+            KsButtonKind.tint => t.cBrandTintText,
+          };
+    final size = small
+        ? t.fsSub
+        : (primary ? (t.btnPrimaryFontSize ?? t.fsStrong) : t.fsStrong);
+    final weight = primary && !small
+        ? (t.btnPrimaryFontWeight ?? FontWeight.w600)
+        : FontWeight.w600;
     final style = TextStyle(
       fontFamily: t.font,
       fontSize: size,
@@ -128,25 +132,41 @@ class KsButton extends StatelessWidget {
             KsButtonKind.secondary => t.cBg,
             KsButtonKind.tint => t.cBrandTint,
           };
-          bg = !pressed ? base : (primary ? t.cBrandPressed : Color.lerp(base, t.cText1, 0.06)!);
+          bg = !pressed
+              ? base
+              : (primary ? t.cBrandPressed : Color.lerp(base, t.cText1, 0.06)!);
         }
         final content = Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              IconTheme.merge(data: IconThemeData(color: fg, size: 20), child: icon!),
+              IconTheme.merge(
+                data: IconThemeData(color: fg, size: 20),
+                child: icon!,
+              ),
               SizedBox(width: t.stackS),
             ],
-            Flexible(child: Text(label, style: style, textAlign: TextAlign.center)),
+            Flexible(
+              child: Text(label, style: style, textAlign: TextAlign.center),
+            ),
           ],
         );
         return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: small ? t.hBtnS : t.hBtn, minWidth: full ? double.infinity : 0),
+          constraints: BoxConstraints(
+            minHeight: small ? t.hBtnS : t.hBtn,
+            minWidth: full ? double.infinity : 0,
+          ),
           child: DecoratedBox(
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(t.rM)),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(t.rM),
+            ),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: small ? t.stackM : t.blockPad, vertical: t.stackS),
+              padding: EdgeInsets.symmetric(
+                horizontal: small ? t.stackM : t.blockPad,
+                vertical: t.stackS,
+              ),
               child: Center(
                 widthFactor: full ? null : 1,
                 child: loading
@@ -157,7 +177,10 @@ class KsButton extends StatelessWidget {
                           SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: primary ? t.cOnBrand : t.cText2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: primary ? t.cOnBrand : t.cText2,
+                            ),
                           ),
                         ],
                       )

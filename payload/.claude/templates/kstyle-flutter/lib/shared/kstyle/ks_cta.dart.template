@@ -26,7 +26,12 @@ class KsCta extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(t.pageX, t.stackM, t.pageX, t.stackM + safeBottom),
+        padding: EdgeInsets.fromLTRB(
+          t.pageX,
+          t.stackM,
+          t.pageX,
+          t.stackM + safeBottom,
+        ),
         child: child,
       ),
     );

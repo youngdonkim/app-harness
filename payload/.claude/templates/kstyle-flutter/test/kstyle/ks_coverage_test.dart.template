@@ -33,7 +33,12 @@ String _label(SemanticsNode n) {
 List<String> ksMissing(WidgetTester tester, KsInvScreen s) {
   final out = <String>[];
 
-  final shown = _strip(tester.widgetList<RichText>(find.byType(RichText)).map((w) => w.text.toPlainText()).join());
+  final shown = _strip(
+    tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((w) => w.text.toPlainText())
+        .join(),
+  );
   for (final t in s.texts) {
     if (shown.contains(_strip(t.full))) continue;
     if (t.parts.every((p) => shown.contains(_strip(p)))) continue;
@@ -41,14 +46,15 @@ List<String> ksMissing(WidgetTester tester, KsInvScreen s) {
   }
 
   final taps = [
-    for (final n in find.semantics
-        .byPredicate(
-          (n) =>
-              n.getSemanticsData().hasAction(SemanticsAction.tap) ||
-              n.flagsCollection.isButton ||
-              n.flagsCollection.isLink,
-        )
-        .evaluate())
+    for (final n
+        in find.semantics
+            .byPredicate(
+              (n) =>
+                  n.getSemanticsData().hasAction(SemanticsAction.tap) ||
+                  n.flagsCollection.isButton ||
+                  n.flagsCollection.isLink,
+            )
+            .evaluate())
       _strip(_label(n)),
   ];
   var unnamed = 0, matched = 0;
@@ -62,13 +68,25 @@ List<String> ksMissing(WidgetTester tester, KsInvScreen s) {
     }
   }
   final spare = taps.length - matched;
-  if (unnamed > spare) out.add('이름 없는 버튼 ${unnamed - spare}개');
+  if (unnamed > spare) {
+    out.add('이름 없는 버튼 ${unnamed - spare}개');
+  }
 
   final inputs = find.byType(EditableText).evaluate().length;
-  if (inputs < s.inputs.length) out.add('입력칸 ${s.inputs.length - inputs}개(원본 ${s.inputs.join(', ')} · 앱 $inputs)');
+  if (inputs < s.inputs.length) {
+    out.add(
+      '입력칸 ${s.inputs.length - inputs}개(원본 ${s.inputs.join(', ')} · 앱 $inputs)',
+    );
+  }
 
-  final images = find.byType(KsPhoto).evaluate().length + find.byType(KsArt).evaluate().length;
-  if (images < s.images.length) out.add('그림 ${s.images.length - images}개(원본 ${s.images.length} · 앱 $images)');
+  final images =
+      find.byType(KsPhoto).evaluate().length +
+      find.byType(KsArt).evaluate().length;
+  if (images < s.images.length) {
+    out.add(
+      '그림 ${s.images.length - images}개(원본 ${s.images.length} · 앱 $images)',
+    );
+  }
   return out;
 }
 
@@ -85,7 +103,12 @@ void main() {
       await ksSettle(tester);
       final missing = ksMissing(tester, s);
       semantics.dispose();
-      expect(missing, isEmpty, reason: '${s.id} (${s.location}) — 원본에 있는데 앱에 없는 것 ${missing.length}개:\n${missing.join('\n')}');
+      expect(
+        missing,
+        isEmpty,
+        reason:
+            '${s.id} (${s.location}) — 원본에 있는데 앱에 없는 것 ${missing.length}개:\n${missing.join('\n')}',
+      );
     });
   }
 }
