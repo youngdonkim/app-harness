@@ -1,0 +1,117 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:<앱>/app/flavor.dart';
+import 'package:<앱>/app/router.dart';
+import 'package:<앱>/core/design/kstyle/ks_theme.dart';
+import 'package:<앱>/core/dev_state/dev_state.dart';
+import 'package:<앱>/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// K-스타일 이식 테스트(구조 덮임·넘침·라우터·나란히 그림)가 화면을 여는 앱 — 프로젝트 소유 파일.
+///
+/// 화면마다 [ksTestOverrides]로 개발용 빌드처럼 열고, 여는 주소의 `?state=`를 상태 흉내에 그대로 넣는다.
+/// 예시 데이터의 「오늘」처럼 화면 글자를 원본과 같게 만드는 덮어쓰기는 여기에 더한다(DATA.md 「오늘」).
+List<Override> ksTestOverrides(Uri location) {
+  final state = location.queryParameters['state'];
+  return [
+    appFlavorProvider.overrideWithValue(AppFlavor.dev),
+    devStateProvider.overrideWithValue(DevState.parse(state)),
+    devViewProvider.overrideWithValue(state),
+    // nowProvider.overrideWithValue(DateTime(2026, 11, 3, 9)), // DATA.md 「오늘」과 같은 날
+  ];
+}
+
+/// 테스트마다 기기 안 저장소를 빈 채로 시작한다 — 앱이 처음 열릴 때처럼 예시 데이터가 채워진다.
+Future<void> ksTestSetUp() async {
+  SharedPreferences.setMockInitialValues({});
+}
+
+/// [location]을 연 앱 한 벌.
+Widget ksTestApp(String location, {List<Override> extra = const []}) =>
+    ProviderScope(overrides: [...ksTestOverrides(Uri.parse(location)), ...extra], child: _KsTestApp(location));
+
+class _KsTestApp extends StatefulWidget {
+  const _KsTestApp(this.location);
+
+  final String location;
+
+  @override
+  State<_KsTestApp> createState() => _KsTestAppState();
+}
+
+class _KsTestAppState extends State<_KsTestApp> {
+  late final GoRouter _router = createAppRouter(initialLocation: widget.location);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+        routerConfig: _router,
+        theme: buildKsTheme(ksTokens),
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('ko'),
+      );
+}
+
+/// 화면이 자리 잡을 때까지 — `pumpAndSettle`은 도는 표시(로딩 흉내)에서 끝나지 않아 정해진 만큼만 넘긴다.
+Future<void> ksSettle(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// 위젯 테스트는 pubspec.yaml의 서체를 저절로 올리지 않아 글자가 네모로 찍힌다(나란히 그림에만 필요).
+/// ① pubspec `fonts:`에 등록된 서체를 그 이름으로 ② K-스타일 서체(`ksTokens.font`)가 아직 없으면 맥의 한글 글꼴을 그 이름으로.
+Future<void> ksLoadFonts() async {
+  Future<void> load(String family, List<ByteData> data) async {
+    final loader = FontLoader(family);
+    for (final d in data) {
+      loader.addFont(Future.value(d));
+    }
+    await loader.load();
+  }
+
+  final files = <String, List<String>>{};
+  String? family;
+  for (final line in File('pubspec.yaml').readAsLinesSync()) {
+    final f = RegExp(r'^\s*-\s*family:\s*(\S+)').firstMatch(line);
+    if (f != null) family = f.group(1);
+    final a = RegExp(r'^\s*-?\s*asset:\s*(\S+)').firstMatch(line);
+    if (a != null && family != null) (files[family] ??= []).add(a.group(1)!);
+  }
+  for (final e in files.entries) {
+    await load(e.key, [
+      for (final p in e.value)
+        if (File(p).existsSync()) ByteData.sublistView(File(p).readAsBytesSync()),
+    ]);
+  }
+  if (!files.containsKey(ksTokens.font)) {
+    for (final p in ['/System/Library/Fonts/AppleSDGothicNeo.ttc', '/System/Library/Fonts/Supplemental/AppleGothic.ttf']) {
+      if (File(p).existsSync()) {
+        await load(ksTokens.font, [ByteData.sublistView(File(p).readAsBytesSync())]);
+        break;
+      }
+    }
+  }
+  // Material 아이콘 글꼴 — 뒤로 버튼 등
+  final manifest = json.decode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>;
+  for (final f in manifest.cast<Map<String, dynamic>>()) {
+    if (f['family'] != 'MaterialIcons') continue;
+    await load('MaterialIcons', [
+      for (final a in (f['fonts'] as List<dynamic>).cast<Map<String, dynamic>>()) await rootBundle.load(a['asset'] as String),
+    ]);
+  }
+}

@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+import '../../core/design/kstyle/ks_theme.dart';
+
+/// `.field` — 이름(`.label`) + 입력칸(`.input`) + 오류 한 줄(`.field-msg` — 아이콘 + 글, 색만으로 알리지 않는다).
+///
+/// - [error]가 있으면 `field is-error` 모습(빨간 테두리·옅은 빨강 바탕)과 그 문구.
+/// - [multiline]: 원본 `<textarea>`.
+/// - 한글 조합 중에는 [onSubmitted]를 부르지 않는다 — 조합을 끝내는 Enter가 제출로 새지 않게.
+/// - 포커스를 받으면 하단 고정 버튼(KsCta) 높이만큼 더 올려 가리지 않게 한다.
+class KsField extends StatefulWidget {
+  const KsField({
+    super.key,
+    required this.label,
+    this.controller,
+    this.initialValue,
+    this.hint,
+    this.error,
+    this.errorIcon,
+    this.multiline = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.onChanged,
+    this.onSubmitted,
+    this.enabled = true,
+  });
+
+  final String label;
+  final TextEditingController? controller;
+  final String? initialValue;
+  final String? hint;
+  final String? error;
+
+  /// 오류 문구 앞 아이콘(원본 `.field-msg`의 경고 선 아이콘 → `KsIcon('i0N')`). 없으면 Material 경고 아이콘.
+  final Widget? errorIcon;
+  final bool multiline;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool enabled;
+
+  @override
+  State<KsField> createState() => _KsFieldState();
+}
+
+class _KsFieldState extends State<KsField> {
+  late final TextEditingController _controller = widget.controller ?? TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    if (widget.controller == null) _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit(String value) {
+    if (_controller.value.composing.isValid) return; // 한글 조합 중
+    widget.onSubmitted?.call(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    final hasError = widget.error != null;
+    OutlineInputBorder border(Color c) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(t.rM), borderSide: BorderSide(color: c));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.label, style: t.sub.copyWith(fontWeight: FontWeight.w600)),
+        SizedBox(height: t.stackS),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: t.hBtn),
+          child: TextField(
+            controller: _controller,
+            enabled: widget.enabled,
+            minLines: widget.multiline ? 4 : 1,
+            maxLines: widget.multiline ? null : 1,
+            keyboardType: widget.keyboardType ?? (widget.multiline ? TextInputType.multiline : null),
+            textInputAction: widget.textInputAction,
+            onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted == null ? null : _submit,
+            style: t.body,
+            scrollPadding: EdgeInsets.only(bottom: t.hBtn + t.stackL * 2 + t.stackM),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: widget.hint,
+              hintStyle: t.body.copyWith(color: t.cText3),
+              filled: true,
+              fillColor: hasError ? t.cDangerTint : t.cBg,
+              focusColor: t.cSurface,
+              contentPadding: EdgeInsets.symmetric(horizontal: t.stackM, vertical: (t.hBtn - t.fsBody * t.lhBody) / 2),
+              enabledBorder: border(hasError ? t.cDanger : t.cBg.withValues(alpha: 0)),
+              disabledBorder: border(t.cBg.withValues(alpha: 0)),
+              focusedBorder: border(hasError ? t.cDanger : t.cFocus),
+            ),
+          ),
+        ),
+        if (hasError) ...[
+          SizedBox(height: t.stackS),
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconTheme.merge(
+                  data: IconThemeData(color: t.cDanger, size: 18),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: t.cDanger),
+                    child: SizedBox.square(dimension: 18, child: widget.errorIcon ?? const Icon(Icons.error_outline)),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(child: Text(widget.error!, style: t.sub.copyWith(color: t.cDanger))),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

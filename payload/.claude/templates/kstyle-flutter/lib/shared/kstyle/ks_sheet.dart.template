@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+
+import '../../core/design/kstyle/ks_theme.dart';
+
+/// `.dim` + `.sheet` — 바텀시트를 연다. 바깥(어두운 막)을 누르거나 아래로 끌면 닫힌다. 키보드가 올라오면 시트도 올라간다.
+///
+/// 시트를 연 모습이 원본의 상태 화면이면(ROUTES.md `?state=sheet` 같은 이름) 화면이 첫 그림 뒤에 이 함수를 부른다:
+/// ```dart
+/// if (ref.read(devViewProvider) == 'sheet') {
+///   WidgetsBinding.instance.addPostFrameCallback((_) => showKsSheet(context, builder: _sheet));
+/// }
+/// ```
+Future<T?> showKsSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+  final t = context.ks;
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: t.cSurface.withValues(alpha: 0),
+    barrierColor: t.cOverlay,
+    elevation: 0,
+    builder: (sheetContext) => KsScope(tokens: t, plain: true, child: KsSheetBody(child: builder(sheetContext))),
+  );
+}
+
+/// 시트 한 장의 바탕·여백 — 흰 바탕, 위쪽만 둥글게(`--r-l`), 그림자(`--shadow-2`), 안쪽 여백(`--block-pad`·`--page-x`),
+/// 자식 사이 `--stack-m`. [child]가 Column이면 그 안의 간격은 부르는 쪽이 정한다.
+class KsSheetBody extends StatelessWidget {
+  const KsSheetBody({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    final mq = MediaQuery.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.cSurface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(t.rL)),
+          boxShadow: t.shadow2,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(t.pageX, t.blockPad, t.pageX, t.blockPad + mq.padding.bottom),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
