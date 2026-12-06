@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+
+import '../../core/design/kstyle/ks_theme.dart';
+import 'ks_button.dart';
+
+/// `.block` — 흰 블록. `.block.is-list`(목록 블록)는 [list]: true — 위아래 여백이 작고 행 사이 간격이 없다.
+///
+/// [title]이 있으면 `.block-head`(제목 `.h2` + 오른쪽 [action] — 보통 `KsBlockLink`)를 맨 위에 그린다.
+/// 블록 안 자식 사이 간격은 `--stack-m`(목록 블록은 0). 블록 안의 버튼은 블록 폭을 채운다.
+class KsBlock extends StatelessWidget {
+  const KsBlock({
+    super.key,
+    this.title,
+    this.action,
+    this.list = false,
+    required this.children,
+  });
+
+  final String? title;
+  final Widget? action;
+  final bool list;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    final items = <Widget>[];
+    if (title != null) {
+      items.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: t.stackS),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title!, style: t.h2),
+                ),
+              ),
+              if (action != null) ...[SizedBox(width: t.stackS), action!],
+            ],
+          ),
+        ),
+      );
+    }
+    for (var i = 0; i < children.length; i++) {
+      if (i > 0 && !list) items.add(SizedBox(height: t.stackM));
+      items.add(children[i]);
+    }
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: t.stackM),
+      padding: list
+          ? EdgeInsets.fromLTRB(t.blockPad, t.stackM, t.blockPad, t.stackS)
+          : EdgeInsets.all(t.blockPad),
+      decoration: BoxDecoration(
+        color: t.cSurface,
+        borderRadius: BorderRadius.circular(t.rL),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: items,
+      ),
+    );
+  }
+}
+
+/// `.block-link` — 블록 제목 오른쪽의 「전체 보기」 같은 링크(최소 높이 44). [trailing]에 원본의 › 아이콘.
+class KsBlockLink extends StatelessWidget {
+  const KsBlockLink(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.trailing,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    return KsPressable(
+      onTap: onTap,
+      link: true,
+      builder: (context, pressed) {
+        final color = pressed ? t.cText1 : t.cText2;
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: t.sub.copyWith(color: color)),
+              if (trailing != null)
+                IconTheme.merge(
+                  data: IconThemeData(color: color, size: 20),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: color),
+                    child: SizedBox.square(dimension: 20, child: trailing),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

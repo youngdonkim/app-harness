@@ -72,7 +72,7 @@ done
 parts_notice() {
   [ "${#PARTS_CHANGED[@]}" -eq 0 ] && return 0
   echo "알림: K-스타일 부품 정의가 바뀌었다 — ${PARTS_CHANGED[*]}"
-  echo "  → 3단계가 쓰는 Flutter 부품 묶음(HTML 부품을 옮긴 골격 위젯·토큰 변환)을 이 판에 맞춰 점검한다. 부품 목록(specimens.html)에 새로 생기거나 사라진 부품, components.css의 규칙, derive.py의 색 계산이 대상이다."
+  echo "  → 3단계가 쓰는 Flutter 부품 묶음(payload/.claude/templates/kstyle-flutter/ — 골격 위젯 lib/shared/kstyle/·토큰 변환 ks_tokens.py)을 이 판에 맞춰 점검한다. 부품 목록(specimens.html)에 새로 생기거나 사라진 부품, components.css의 규칙(골격이 옮긴 클래스는 ks_prepare.py의 SKELETON_CLASSES), derive.py의 색 계산과 꼬리 규칙(ks_tokens.py의 REQUIRED·TAIL)이 대상이다."
 }
 
 if [ "$DRY" = 1 ]; then

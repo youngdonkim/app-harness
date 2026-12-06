@@ -32,7 +32,7 @@ description: 2단계(목업, K-스타일 길 — `layout=v2`) — K-스타일 �
 | 메인 몫 | `layout=v2` 적기 · 도구 점검 · `setup` · 다음에 칠 한 줄 안내 · `import` · 캔버스를 로컬 서버로 띄워 브라우저로 열어 주기 · 세 질문 · 끝 표시 · `teardown`. 자율 갈래면 headless 구동과 세 질문 대신 답하기까지(§2.6) |
 | 시간 | [실측 웹 하네스] 대화형 go 31분 + max 6분(화면 21장, 사람 개입 0), 자율 구동 12~21분 |
 
-**3단계와의 경계** — 이 단계가 넘기는 것은 위 `mvp/kstyle/out/` 폴더뿐이다. 개발환경 준비(Flutter·Xcode·Android Studio·앱 뼈대)와 화면 주소·데이터 모양·Flutter 이식은 3단계(`3-kstyle-port.md`)가 이 HTML에서 시작한다 — 옛 길(`layout=v1`)이 2단계 맨 앞에 두던 개발환경 준비(`2-0-dev-setup.md`)는 K-스타일 길에서는 3단계 시작으로 미뤄진다. `feature-list.md`·목업 캔버스는 만들지 않는다.
+**3단계와의 경계** — 이 단계가 넘기는 것은 위 `mvp/kstyle/out/` 폴더뿐이다. 개발환경 준비(Flutter·Xcode·Android Studio·앱 뼈대)와 화면 주소·데이터 모양·Flutter 이식은 3단계(`3-kstyle-port.md`)가 이 HTML에서 시작한다 — 옛 길(`layout=v1`)이 2단계 맨 앞에 두던 개발환경 준비(`2-0-dev-setup.md`)는 K-스타일 길에서는 3단계 맨 앞 바닥 깔기(`3-0-foundation.md`)로 미뤄진다. `feature-list.md`·목업 캔버스는 만들지 않는다.
 
 ## 2. 진행 절차
 

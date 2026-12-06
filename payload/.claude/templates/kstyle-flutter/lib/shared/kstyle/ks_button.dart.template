@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+
+import '../../core/design/kstyle/ks_theme.dart';
+
+/// 누르는 것 공통 — 누르는 동안 [builder]에 `pressed: true`를 넘겨 모습을 바꾼다(K-스타일 `:active`).
+/// 잉크 번짐은 테마에서 껐다. 의미 정보(버튼·링크·켜짐)는 여기서 한 번에 단다.
+class KsPressable extends StatefulWidget {
+  const KsPressable({
+    super.key,
+    required this.onTap,
+    required this.builder,
+    this.label,
+    this.link = false,
+    this.selected,
+    this.toggled,
+  });
+
+  final VoidCallback? onTap;
+  final Widget Function(BuildContext context, bool pressed) builder;
+
+  /// 글자가 없는 버튼(아이콘만)의 이름 — 화면 읽기 프로그램이 읽는다. 원본의 `aria-label`.
+  final String? label;
+
+  /// 원본이 `<a href>`(다른 화면으로 가는 것)면 true.
+  final bool link;
+  final bool? selected;
+  final bool? toggled;
+
+  @override
+  State<KsPressable> createState() => _KsPressableState();
+}
+
+class _KsPressableState extends State<KsPressable> {
+  bool _pressed = false;
+
+  void _set(bool v) {
+    if (widget.onTap != null && _pressed != v) setState(() => _pressed = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: !widget.link,
+      link: widget.link,
+      enabled: widget.onTap != null,
+      selected: widget.selected,
+      toggled: widget.toggled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onTapDown: (_) => _set(true),
+        onTapUp: (_) => _set(false),
+        onTapCancel: () => _set(false),
+        child: widget.builder(context, _pressed),
+      ),
+    );
+  }
+}
+
+enum KsButtonKind { primary, secondary, tint }
+
+/// `.btn` — 주 버튼(primary)·보조(secondary)·옅은 색(tint), 작은 버튼(small), 가득(full).
+///
+/// - [onPressed]가 null이면 비활성(`disabled`).
+/// - [loading]: 시간이 걸리는 동안 도는 표시를 보이고 다시 누르지 못한다(`is-loading`). 실패하면 부르는 쪽이 false로 되돌린다.
+/// - [done]: 이미 한 행동의 결과(`is-done` — 「리뷰 완료」). 누를 수 없지만 읽힌다.
+/// 높이는 최소 높이만 둔다 — 큰 글자 배율에서 글자가 잘리지 않고 버튼이 커진다.
+class KsButton extends StatelessWidget {
+  const KsButton(
+    this.label, {
+    super.key,
+    this.onPressed,
+    this.kind = KsButtonKind.primary,
+    this.small = false,
+    this.full = false,
+    this.loading = false,
+    this.done = false,
+    this.icon,
+    this.link = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final KsButtonKind kind;
+  final bool small;
+  final bool full;
+  final bool loading;
+  final bool done;
+  final Widget? icon;
+  final bool link;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ks;
+    final enabled = onPressed != null && !loading && !done;
+    final primary = kind == KsButtonKind.primary;
+    final fg = done
+        ? t.cText2
+        : onPressed == null
+        ? t.cTextDisabled
+        : switch (kind) {
+            KsButtonKind.primary => t.cOnBrand,
+            KsButtonKind.secondary => t.cText1,
+            KsButtonKind.tint => t.cBrandTintText,
+          };
+    final size = small
+        ? t.fsSub
+        : (primary ? (t.btnPrimaryFontSize ?? t.fsStrong) : t.fsStrong);
+    final weight = primary && !small
+        ? (t.btnPrimaryFontWeight ?? FontWeight.w600)
+        : FontWeight.w600;
+    final style = TextStyle(
+      fontFamily: t.font,
+      fontSize: size,
+      fontWeight: weight,
+      height: t.lhStrong,
+      letterSpacing: t.tracking * size,
+      color: fg,
+    );
+    return KsPressable(
+      onTap: enabled ? onPressed : null,
+      link: link,
+      builder: (context, pressed) {
+        final Color bg;
+        if (done || onPressed == null) {
+          bg = t.cDisabledBg;
+        } else {
+          final base = switch (kind) {
+            KsButtonKind.primary => t.cBrand,
+            KsButtonKind.secondary => t.cBg,
+            KsButtonKind.tint => t.cBrandTint,
+          };
+          bg = !pressed
+              ? base
+              : (primary ? t.cBrandPressed : Color.lerp(base, t.cText1, 0.06)!);
+        }
+        final content = Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              IconTheme.merge(
+                data: IconThemeData(color: fg, size: 20),
+                child: icon!,
+              ),
+              SizedBox(width: t.stackS),
+            ],
+            Flexible(
+              child: Text(label, style: style, textAlign: TextAlign.center),
+            ),
+          ],
+        );
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: small ? t.hBtnS : t.hBtn,
+            minWidth: full ? double.infinity : 0,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(t.rM),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: small ? t.stackM : t.blockPad,
+                vertical: t.stackS,
+              ),
+              child: Center(
+                widthFactor: full ? null : 1,
+                child: loading
+                    ? Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Opacity(opacity: 0, child: content),
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: primary ? t.cOnBrand : t.cText2,
+                            ),
+                          ),
+                        ],
+                      )
+                    : content,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

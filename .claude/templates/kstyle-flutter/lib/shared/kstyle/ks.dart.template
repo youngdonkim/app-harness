@@ -1,0 +1,19 @@
+/// K-스타일 골격 부품 — 프로젝트 소유. 하네스 틀(`.claude/templates/kstyle-flutter/`)에서 한 번 복사해 왔고,
+/// 이 프로젝트의 화면에 맞게 고쳐 쓴다(다시 복사해도 덮지 않는다).
+///
+/// 부품의 기준은 K-스타일 원본 부품(`.claude/vendor/k-style-ui-ux/core/foundation/`의 COMPONENTS.md·components.css·
+/// specimens.html)이다. 여기 없는 부품(큰 머리글·칩·세그먼트·배지·진행 막대·타임라인 등)은 이식 에이전트가 화면 HTML과
+/// components.css를 보고 화면 쪽(`lib/features/<흐름>/widgets/`)에 짓는다 — 두 화면 이상이 쓰면 여기로 옮긴다.
+library;
+
+export '../../core/design/kstyle/ks_theme.dart';
+export 'ks_appbar.dart';
+export 'ks_block.dart';
+export 'ks_button.dart';
+export 'ks_cta.dart';
+export 'ks_field.dart';
+export 'ks_media.dart';
+export 'ks_page.dart';
+export 'ks_row.dart';
+export 'ks_sheet.dart';
+export 'ks_tabbar.dart';

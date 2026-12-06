@@ -1,0 +1,114 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/material.dart';
+
+import 'ks_tokens.g.dart';
+import 'ks_tokens_override.dart';
+
+export 'ks_tokens.g.dart' show KsTokens;
+
+/// 앱이 쓰는 토큰 — 생성 값(K-스타일 tokens.css) 위에 사람이 고친 값(ks_tokens_override.dart)을 얹은 것.
+final KsTokens ksTokens = ksOverride(ksTokensBase, large: false);
+
+/// 큰 글자 화면(원본 `<body class="text-large">`)의 토큰. `KsPage(textLarge: true)`가 그 화면 아래에 깐다.
+final KsTokens ksTokensLarge = ksOverride(ksTokensLargeBase, large: true);
+
+/// 화면 하나 아래에 토큰 한 벌을 까는 자리. 없으면 [ksTokens].
+class KsScope extends InheritedWidget {
+  const KsScope({
+    super.key,
+    required this.tokens,
+    this.plain = false,
+    required super.child,
+  });
+
+  final KsTokens tokens;
+
+  /// 원본 `<body class="plain">`(폼·상세 — 흰 바탕 한 장)인가. 앱바·하단 버튼 바탕이 이 값을 따른다.
+  final bool plain;
+
+  static KsScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<KsScope>();
+
+  @override
+  bool updateShouldNotify(KsScope old) =>
+      old.tokens != tokens || old.plain != plain;
+}
+
+extension KsContext on BuildContext {
+  /// 지금 화면의 토큰 — 화면·부품은 값을 이 이름으로만 꺼낸다(숫자·색을 화면 코드에 직접 쓰지 않는다).
+  KsTokens get ks => KsScope.maybeOf(this)?.tokens ?? ksTokens;
+
+  /// 지금 화면이 흰 바탕 한 장(`plain`)인가.
+  bool get ksPlain => KsScope.maybeOf(this)?.plain ?? false;
+}
+
+/// K-스타일 글자 단계 — `.title`·`.h2`·본문·`.row-title`(strong)·`.row-sub`(sub)·캡션.
+/// 자간은 `--tracking`(em)에 글자 크기를 곱한다. `.title`만 -0.03em(components.css).
+extension KsText on KsTokens {
+  TextStyle _t(
+    double size,
+    FontWeight weight,
+    double height, {
+    double? em,
+    Color? color,
+  }) => TextStyle(
+    fontFamily: font,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: (em ?? tracking) * size,
+    color: color ?? cText1,
+  );
+
+  TextStyle get title => _t(fsTitle, fwTitle, lhTitle, em: -0.03);
+  TextStyle get h2 => _t(fsH2, fwH2, lhH2);
+  TextStyle get body => _t(fsBody, fwBody, lhBody);
+  TextStyle get strong => _t(fsStrong, fwStrong, lhStrong);
+  TextStyle get sub => _t(fsSub, fwSub, lhSub, color: cText2);
+  TextStyle get caption => _t(fsCaption, fwCaption, lhCaption, color: cText2);
+}
+
+/// 앱 테마 — `app.dart`의 `MaterialApp.router(theme: buildKsTheme(ksTokens))`.
+///
+/// 생김새는 K-스타일 부품(lib/shared/kstyle/)이 정하고, 테마는 Material 기본값이 그 위에 끼어들지 않게만 맞춘다:
+/// 서체·바탕색·글자색, 잉크 번짐 끔(눌림은 부품이 누르는 동안 색을 짙게 그린다 — K-스타일 `:active`와 같은 모양),
+/// 페이지 넘김 움직임(안드로이드·iOS 모두 옆에서 밀려 들어옴).
+ThemeData buildKsTheme(KsTokens t) {
+  final scheme = ColorScheme.light(
+    primary: t.cBrand,
+    onPrimary: t.cOnBrand,
+    secondary: t.cBrandText,
+    surface: t.cSurface,
+    onSurface: t.cText1,
+    onSurfaceVariant: t.cText2,
+    outline: t.cLineStrong,
+    outlineVariant: t.cLine,
+    error: t.cDanger,
+    onError: t.cOnBrand,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: t.font,
+    scaffoldBackgroundColor: t.cBg,
+    canvasColor: t.cBg,
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
+    textTheme: TextTheme(
+      bodyMedium: t.body,
+      bodyLarge: t.body,
+      titleMedium: t.strong,
+      labelLarge: t.strong,
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: t.cFocus,
+      selectionHandleColor: t.cFocus,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+  );
+}

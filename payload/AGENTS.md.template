@@ -144,7 +144,7 @@
 
 ## 디자인 시스템 연결 정보 (adapter)
 
-design-system 스킬의 bootstrap-project.md 절차가 아래 항목을 여기에 채운다. 그 전까지는 비워 둔다.
+design-system 스킬의 bootstrap-project.md 절차가 아래 항목을 여기에 채운다. 그 전까지는 비워 둔다. K-스타일 길(`.claude/harness-version`의 `layout=v2`)이면 이 절을 채우지 않는다 — 그 길의 생김새는 K-스타일 토큰(`lib/core/design/kstyle/` — 사람이 고친 값은 `ks_tokens_override.dart`)과 골격 부품(`lib/shared/kstyle/`)이 정하고, 규칙은 idea-to-mvp `3-kstyle-port.md` §2.5.2다.
 
 - 토큰 파일 경로 (`lib/core/design/` 아래 세 층 파일 — foundation · semantic · component)와 테마 조립 파일 경로
 - 감싸개 부품 목록 (`AppButton` 등 — Material 부품을 감싸 토큰을 적용한 `lib/shared/components/` 부품)

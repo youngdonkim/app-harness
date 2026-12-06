@@ -1,0 +1,19 @@
+// 라우터 테스트 — ROUTES.md의 여는 주소마다 라우터(router.dart)에 맞는 길이 있다.
+// (라우터를 여러 개 동시에 만들 수 있는지·실서비스에서 ?state=가 꺼지는지는 test/app/router_test.dart가 본다.)
+import 'package:flutter_test/flutter_test.dart';
+import 'package:<앱>/app/router.dart';
+
+import 'ks_inventory.g.dart';
+
+void main() {
+  test('ROUTES.md의 여는 주소마다 라우터에 맞는 길이 있다', () {
+    final router = createAppRouter();
+    addTearDown(router.dispose);
+    final missing = [
+      for (final s in ksInventory)
+        if (router.configuration.findMatch(Uri.parse(s.location)).isError)
+          '${s.id} — ${s.location}',
+    ];
+    expect(missing, isEmpty, reason: '라우터에 없는 주소:\n${missing.join('\n')}');
+  });
+}
