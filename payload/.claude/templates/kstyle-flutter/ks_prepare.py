@@ -11,7 +11,7 @@
   ③ 토큰 — ks_tokens.py로 lib/core/design/kstyle/ks_tokens.g.dart를 다시 만든다(모르는 규칙이면 실패, 끝 코드 1).
   ④ 그림 — mvp/kstyle/out/assets/를 assets/kstyle/(모든 빌드)과 assets/kstyle_dev/(개발용 빌드만 — credits.json에 적힌
      파일과 photos/ 폴더 전부)로 나눠 복사하고, lib/shared/kstyle/ks_assets.g.dart(개발용 전용 그림 목록)를 쓴다.
-     pubspec.yaml의 assets 줄·flutter_svg·서체 등록이 빠졌으면 「살펴볼 것」에 넣을 줄을 찍는다(pubspec은 고치지 않는다).
+     pubspec.yaml의 assets 줄·flutter_svg·cupertino_ui·서체 등록이 빠졌으면 「살펴볼 것」에 넣을 줄을 찍는다(pubspec은 고치지 않는다).
   ⑤ 아이콘 — 화면 HTML의 인라인 <svg>를 겹치지 않게 모아 lib/shared/kstyle/ks_icons.g.dart로(KsIcon('i03')로 쓴다).
   ⑥ 구조 목록 — 화면마다 글자·버튼·입력칸·그림을 뽑아 test/kstyle/ks_inventory.g.dart로(구조 덮임·넘침·라우터 테스트가 읽음).
      mvp/kstyle/port/allow.md의 「- <화면 id> · <글자나 버튼 이름>: 이유」 줄은 목록에서 뺀다 — 사람이 「앱에 없어도 된다」고
@@ -505,6 +505,8 @@ def main(argv=None) -> int:
         LOOK.append("pubspec.yaml `flutter: assets:`에 이 줄이 필요합니다(개발용 전용은 flavors: [dev]):\n" + "\n".join(need))
     if pubspec and not re.search(r"^\s+flutter_svg:", pubspec, re.M):
         LOOK.append("pubspec.yaml에 flutter_svg가 없습니다 — `fvm flutter pub add flutter_svg`(K-스타일 그림·아이콘이 SVG)")
+    if pubspec and not re.search(r"^\s+cupertino_ui:", pubspec, re.M):
+        LOOK.append("pubspec.yaml에 cupertino_ui가 없습니다 — `fvm flutter pub add cupertino_ui`(ks_theme의 화면 전환이 씀, Flutter 3.50~)")
     fam = re.search(r"const KsTokens\(.*?font: '([^']+)'", tokens_text, re.S)
     if fam and pubspec and not re.search(rf"family:\s*['\"]?{re.escape(fam.group(1))}['\"]?\s*$", pubspec, re.M):
         LOOK.append(f"서체 「{fam.group(1)}」가 pubspec.yaml fonts에 없습니다 — 서체 파일을 assets/fonts/에 넣고 등록합니다(출처: ks_tokens.g.dart의 ksFontImports)")

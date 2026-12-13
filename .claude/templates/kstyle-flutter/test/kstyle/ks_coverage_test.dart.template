@@ -8,7 +8,7 @@
 // - 버튼: 원본의 누르는 것마다 그 이름(aria-label·첫 글자·그림 alt)이 앱의 누르는 것(버튼·링크) 안에 있나.
 //   이름 없는 버튼은 남는 누르는 것의 수로만 센다.
 // - 입력칸: 원본 수 ≤ 앱의 입력칸 수.   - 그림: 원본 `<img>` 수 ≤ 앱의 KsPhoto + KsArt 수.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:<앱>/shared/kstyle/ks.dart';

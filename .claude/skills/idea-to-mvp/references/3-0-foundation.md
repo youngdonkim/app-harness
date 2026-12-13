@@ -267,7 +267,8 @@ AI는 `fvm flutter devices`로 폰이 보이는지 확인한다. 폰은 ④ 이�
    fvm flutter pub add dev:riverpod_lint
    ```
 
-   `riverpod_lint`를 켜는 법은 판마다 바뀌어 왔으니 Riverpod 공식 문서(riverpod.dev)의 설치 안내대로 한다. 안내대로 `analysis_options.yaml`의 `plugins:`에 붙이면 그 린트는 `fvm flutter analyze`에서는 돌지 않고 `fvm dart analyze`에서만 돈다(2026-10 실측, Flutter 3.47) — 그래서 이 하네스의 모든 분석 자리는 두 명령을 함께 돌린다. 따로 돌려야 하는 명령이 또 생기면 ADR과 보고에 적는다. `flutter_lints`는 `flutter create`가 이미 넣는다.
+   **Flutter 3.50부터 Material은 `material_ui` 패키지다 — 틀은 `package:material_ui/material_ui.dart`로 import한다**(`flutter/material.dart`는 deprecated 경고, 앱 뼈대와 섞으면 ko 로캘 Material 문구를 못 찾는다. 2026-12-14 실측, Flutter 3.50.3).
+   `riverpod_lint`는 `analysis_options.yaml` **맨 위 `plugins:`**(analyzer 밖)에 `riverpod_lint: ^<판>`으로 붙인다 — `analyzer:` 아래 목록형(`- riverpod_lint`)은 `analysis_options_deprecated_plugins` 경고가 나고 린트가 아예 돌지 않는다(일부러 `avoid_public_notifier_properties`에 걸린 코드로 확인, 2026-12-14 실측, Flutter 3.50.3 · riverpod_lint 3.2.0). 맨 위 `plugins:` 형은 `fvm flutter analyze`와 `fvm dart analyze` 둘 다에서 돌고 경고도 없다. 이전 판(3.47, 2026-10 실측)은 목록형이 `dart analyze`에서만 돌았다 — 그래서 이 하네스의 모든 분석 자리는 두 명령을 함께 돌린다. `flutter_lints`는 `flutter create`가 이미 넣는다.
 3. **상태 흉내 파일(⑤ — app 묶음이 이미 넣음) → pubspec·analysis_options(⑥) → 안드로이드 flavor(⑦) → 서명(⑧) → iOS flavor(⑨)** — 상태 흉내는 §2.5. 업로드 키는 지금 만들지 않는다(키가 없으면 개발용 서명으로 빌드된다 — 플레이 준비 `4-0-backend-prep.md` §3.7에서 만든다). iOS flavor는 `ruby tool/ios_flavors.rb <패키지 이름> <서비스 이름>` — xcodeproj가 없으면 §2.1 표대로 깐다.
 4. **만들고 검사(⑩)** — 틀의 명령 전부. iOS 빌드는 Xcode가, 안드로이드 빌드는 Android SDK가 있어야 하니, 없으면 그 빌드만 「남은 빌드」로 보고한다.
 5. **⑪은 미룬다** — 테마(`buildKsTheme`)는 ④ 이식 준비가 K-스타일 토큰을 놓은 뒤 `app.dart`에 잇는다. 라우터의 첫 화면 자리는 ④가 첫 화면을 옮길 때 바꾼다.
