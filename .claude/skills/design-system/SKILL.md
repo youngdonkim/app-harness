@@ -222,7 +222,7 @@ git branch --show-current
 | 18 | AGENTS.md 연결 정보의 `HEAVY_PKGS:` 패키지(3D·지도 등 무거운 것)를 `import 'package:…/…'`로 부르는 파일이 `HEAVY_PARTS:` 목록 밖에 0건 (`lib/`에서 `lib/dev/` 제외). `HEAVY_PKGS:` 줄이 없으면 「해당 없음」으로 따로 적는다 — 통과와 다르다. `HEAVY_PKGS:`는 있는데 `HEAVY_PARTS:`가 없으면 「목록 줄 없음」으로 걸린 줄로 센다. 목록에 있는데 파일이 없으면 참고로 적는다 | 안티패턴 표, [visual-polish.md](references/visual-polish.md) I8 |
 | 19 | AGENTS.md 연결 정보의 `STAY_PALETTE:` 공간 팔레트 파일(머무는 공간의 물건 제 색)을 `import`하는 파일이 `STAY_PARTS:` 목록 밖에 0건 (`lib/`에서 `lib/dev/`와 `lib/core/design/` 제외). `STAY_PALETTE:` 줄이 없고 `lib/core/design/stay/*_palette.dart`도 없으면 「해당 없음」으로 따로 적는다 — 통과와 다르다 | 위 「머무는 공간 안 색」 |
 
-grep으로 못 잡는 것 — 토큰을 맞는 자리에 썼는가(본문에 캡션 전용 글자 토큰을 씀 같은 것), 강조색을 장식에 썼는가(`context.colors.primary`를 아이콘에 칠함), 큰 글자에서 보기 좋은가 — 는 adapter의 적용 규칙 요약을 아는 쓰는 쪽과 사람의 눈이 맡는다. 오탐·누락이 두 번 이상 문제가 되면 Dart 분석기 플러그인(우리 규칙을 `flutter analyze` 안에 넣는 장치)으로 옮긴다.
+grep으로 못 잡는 것 — 토큰을 맞는 자리에 썼는가(본문에 캡션 전용 글자 토큰을 씀 같은 것), 강조색을 장식에 썼는가(`context.colors.primary`를 아이콘에 칠함), 큰 글자에서 보기 좋은가 — 는 adapter의 적용 규칙 요약을 아는 쓰는 쪽과 화면을 찍어 보는 메인(`AGENTS.md` 「검증」)이 맡는다. 오탐·누락이 두 번 이상 문제가 되면 Dart 분석기 플러그인(우리 규칙을 `flutter analyze` 안에 넣는 장치)으로 옮긴다.
 
 화면 밖에서 숫자로 거르는 디자인 검사가 둘 더 있다 — 둘 다 단위 테스트다: ① 2층 글자색·바탕색 짝의 대비가 기준 이상인지 ([bootstrap-project.md](references/bootstrap-project.md) §1.5) ② 화면마다 글자 배율 2.0에서 넘침이 없는지 (§1.7).
 

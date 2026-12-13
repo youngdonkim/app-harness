@@ -9,7 +9,7 @@
 # 찍는 도구: 맥의 Google Chrome을 화면 없이(headless) 띄워 찍습니다. Chrome이 없으면
 #   npx playwright screenshot(Node 필요, 처음엔 브라우저를 받느라 오래 걸림)으로 찍습니다.
 # 찍은 뒤 macOS 기본 도구 sips로 투명 채널을 뺍니다 — 플레이는 투명 채널 없는 PNG(또는 JPEG)만 받습니다.
-# 이 스크립트는 그림을 만들기만 합니다. 그림이 괜찮은지는 사람이 봅니다.
+# 이 스크립트는 그림을 만들기만 합니다. 그림이 괜찮은지는 AI가 열어 보고 보고하고, 올릴 그림은 사람이 고릅니다.
 
 set -euo pipefail
 
