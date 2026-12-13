@@ -1,6 +1,6 @@
 ---
 name: security-baseline
-description: Flutter 앱 + Firebase 보안 기준. 1부 밖에서 닿는 위협(앱 파일은 누구나 뜯어본다·앱 안 비밀값 금지·딥링크 값 검증·로그와 기기 저장소에 토큰·개인정보 금지·평문 비밀값 금지), 2부 Firebase 권한(보안 규칙이 사실상 유일한 벽·기본 전부 거부·규칙 모양·보호 필드·서버 함수와 비밀값·App Check 단계적 강제·하지 말 것). 보안 규칙·Storage 규칙·서버 함수·Firebase 연결 코드·기능 폴더의 데이터 코드를 만지면 로드된다.
+description: Flutter 앱 + Firebase 보안 기준. 1부 밖에서 닿는 위협(앱 파일은 누구나 뜯어본다·앱 안 비밀값 금지·딥링크 값 검증·로그와 기기 저장소에 토큰·개인정보 금지·평문 비밀값 금지), 2부 Firebase 권한(보안 규칙이 사실상 유일한 벽·기본 전부 거부·규칙 모양·보호 필드·서버 함수와 비밀값·App Check 단계적 강제·하지 말 것). 보안 규칙·Storage 규칙·서버 함수·Firebase 연결 코드·기능 폴더의 데이터 코드(기기 저장소 포함)·라우터와 딥링크(`lib/app/`)·계측 코드·안드로이드 설정(`android/`)을 만지면 로드된다.
 paths:
   - 'firestore.rules'
   - 'storage.rules'
@@ -10,6 +10,9 @@ paths:
   - 'rules-test/**/*'
   - 'lib/core/firebase/**/*'
   - 'lib/features/**/data/**/*'
+  - 'lib/app/**/*'
+  - 'lib/core/analytics/**/*'
+  - 'android/**/*'
 ---
 
 # 보안 기준

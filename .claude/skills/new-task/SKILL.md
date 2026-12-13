@@ -164,13 +164,13 @@ git branch --format='%(refname:short)' | grep -v '^main$'
 #### 4-a. 사용자 의도 수집
 
 - **args에 있으면** 사용:
-  - `/new-task hero 영역 다시 디자인` → "hero 영역 다시 디자인"
-  - `/new-task feat hero-redesign` → 명시적 type·topic 패턴이면 그대로 사용 (skip 4-b)
+  - `/new-task 홈 화면 다시 디자인` → "홈 화면 다시 디자인"
+  - `/new-task feat home-redesign` → 명시적 type·topic 패턴이면 그대로 사용 (skip 4-b)
 - **args 없으면** **[결정 필요] 반환** (fork는 질문 불가):
   ```
   [결정 필요] 다음 작업이 무엇인지 알아야 브랜치를 만들 수 있습니다.
 
-  재호출 예시: `/new-task hero 영역 다시 디자인` / `/new-task feat hero-redesign`
+  재호출 예시: `/new-task 홈 화면 다시 디자인` / `/new-task feat home-redesign`
   ```
 
 #### 4-b. type·topic 추론 (Claude)
@@ -184,7 +184,7 @@ git branch --format='%(refname:short)' | grep -v '^main$'
 | CI·deps·설정·환경·정리                                                            | `chore`    |
 | `AGENTS.md` · `.claude/**` (rules·skills·agents·hooks) 하네스 파일 변경·생성·갱신 | `harness`  |
 | 리팩터·구조 개선·이름 변경·정합                                                   | `refactor` |
-| `src/content/**` 카피·글·콘텐츠 변경                                              | `content`  |
+| `lib/l10n/*.arb` 등 화면 문구·카피·콘텐츠 변경                                    | `content`  |
 | `docs/` 사람 읽는 문서 추가·수정                                                  | `docs`     |
 
 애매하면 가장 가까운 것 선택, 사용자가 다르면 수정 요청 가능.
@@ -220,11 +220,11 @@ git ls-remote --heads origin "${type}/${topic}"
 git rev-parse --short main
 ```
 
-생성 후 완료 보고(§5)에 포함: `✓ feat/hero-redesign 새 브랜치 생성 (main 최신 기반)`. 이름 바꾸려면 `git branch -m <새이름>` 또는 원하는 이름을 담아 재호출하라고 안내 문구 추가.
+생성 후 완료 보고(§5)에 포함: `✓ feat/home-redesign 새 브랜치 생성 (main 최신 기반)`. 이름 바꾸려면 `git branch -m <새이름>` 또는 원하는 이름을 담아 재호출하라고 안내 문구 추가.
 
 #### 엣지 — 이름 충돌
 
-로컬이든 원격이든 같은 이름이 이미 있으면 suffix 숫자를 붙여 재시도한다 (`feat/hero-redesign-2`). 그 이름도 겹치면 `-3`, `-4`... 로 숫자를 올려가며 **로컬·원격 둘 다 비어있는 이름이 나올 때까지** 반복한다 — 한 번만 시도하고 끝내면, 팀 작업 특성상 `-2`까지 이미 누가 쓰고 있는 경우(예: 다른 팀원이 같은 기능을 먼저 손댔거나, 재시도가 여러 번 있었던 경우) 충돌이 그대로 재발한다.
+로컬이든 원격이든 같은 이름이 이미 있으면 suffix 숫자를 붙여 재시도한다 (`feat/home-redesign-2`). 그 이름도 겹치면 `-3`, `-4`... 로 숫자를 올려가며 **로컬·원격 둘 다 비어있는 이름이 나올 때까지** 반복한다 — 한 번만 시도하고 끝내면, 팀 작업 특성상 `-2`까지 이미 누가 쓰고 있는 경우(예: 다른 팀원이 같은 기능을 먼저 손댔거나, 재시도가 여러 번 있었던 경우) 충돌이 그대로 재발한다.
 
 ```bash
 # n=2부터 시작해서 둘 다 비어있는 번호를 찾을 때까지 올린다
@@ -240,8 +240,8 @@ git ls-remote --heads origin "${type}/${topic}-${n}"
   재호출 예시: `/new-task <type> <더 구체적인 topic>`
   ```
 - 빈 이름을 찾으면 그 이름으로 생성. 어느 쪽에서 겹쳤는지 사용자에게 알려줘야 이해가 쉽다:
-  - **로컬에만 있을 때**: "같은 이름 브랜치가 로컬에 이미 있어서 `feat/hero-redesign-2`로 만들었습니다. 다른 이름을 원하시면 알려 주세요."
-  - **원격에 있을 때** (팀원이 같은 이름을 쓰고 있을 가능성): "GitHub에 같은 이름 브랜치가 이미 있어서 (팀원이 올려둔 것일 수도 있습니다) `feat/hero-redesign-2`로 만들었습니다. 다른 이름을 원하시면 알려 주세요."
+  - **로컬에만 있을 때**: "같은 이름 브랜치가 로컬에 이미 있어서 `feat/home-redesign-2`로 만들었습니다. 다른 이름을 원하시면 알려 주세요."
+  - **원격에 있을 때** (팀원이 같은 이름을 쓰고 있을 가능성): "GitHub에 같은 이름 브랜치가 이미 있어서 (팀원이 올려둔 것일 수도 있습니다) `feat/home-redesign-2`로 만들었습니다. 다른 이름을 원하시면 알려 주세요."
   - 재시도가 여러 번 있었으면 ("2번, 3번도 이미 있어서 4번으로 만들었습니다" 식으로) 몇 번째 시도에서 빈 이름을 찾았는지도 알려준다.
 
 ### 5. 준비 완료 보고
@@ -283,13 +283,13 @@ git ls-remote --heads origin "${type}/${topic}-${n}"
 
 - `/new-task` — args 없음. §4-a에서 [결정 필요] 반환 ("다음 작업 의도를 담아 재호출해 주세요")
 - `/new-task <자연어 의도>` — 의도 텍스트에서 type·topic 추론
-  - 예: `/new-task hero 영역 sticky note 색깔 바꾸기` → `content/hero-sticky-note-color`
+  - 예: `/new-task 로그인 화면 안내 문구 바꾸기` → `content/login-guide-copy`
 - `/new-task <type> <topic>` — 명시적 패턴이면 그대로 사용 (의도 파싱 skip)
-  - 예: `/new-task feat hero-redesign` → `feat/hero-redesign` 그대로
+  - 예: `/new-task feat home-redesign` → `feat/home-redesign` 그대로
 - `/new-task <의도> — 변경은 커밋하고 진행` — §1-b [결정 필요]에 대한 결정을 담아 재호출
-  - 예: `/new-task feat hero-redesign — stash하고 진행`
+  - 예: `/new-task feat home-redesign — stash하고 진행`
 - `/new-task <의도> — <브랜치명> 삭제하고 진행` — §3의 PR 없는 브랜치 [결정 필요]에 대한 결정을 담아 재호출
-  - 예: `/new-task feat hero-redesign — wip-test 태그 붙이고 삭제`
+  - 예: `/new-task feat home-redesign — wip-test 태그 붙이고 삭제`
 
 명시적 패턴 감지: `$0`이 valid type 목록 중 하나 + `$1`이 kebab-case면 명시 패턴, 아니면 전체를 자연어로 처리.
 

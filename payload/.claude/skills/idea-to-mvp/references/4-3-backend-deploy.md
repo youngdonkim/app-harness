@@ -54,7 +54,7 @@ DB와 로그인까지 붙었어도 앱은 아직 반쪽입니다 — 데이터�
    - 로그인 왕복 동안 입력값을 잠깐 맡기는 자리(`4-2-backend-auth.md` §14 ⑤) — 데이터 저장 경로가 아니라 다른 용도입니다.
 4. **Firestore의 기기 캐시는 Firestore에 맡깁니다** — Firestore는 모바일에서 읽은 문서를 기기에 저장해 두고 오프라인에서도 보여 줍니다(공식 동작). 앱이 같은 데이터를 기기 안 저장소에 따로 복사해 두지 않습니다 — 4-2 §14 ②의 세션 이야기와 같은 이유로, 없어도 될 복사본이 「서버와 화면이 다른」 버그를 낳습니다.
 5. **아직 안 들인 Firebase 패키지를 들입니다** — App Check(앱 쪽은 처음부터 켬 — `security-baseline.md` 2부)·Crashlytics(§2.3.3)·Remote Config(강제 업데이트의 최소 판) 중 앞 하위 단계에서 안 들인 것을 여기서 들입니다. 앱 시작 순서는 `lib/core/firebase/backend_init.dart` 한 곳에서 잇습니다.
-6. **Remote Config에 최소 판을 둡니다** — 앱은 시작할 때 `min_version`(이보다 낮은 판은 막음)·`latest_version`(이보다 낮으면 업데이트를 권함)을 읽어, 최소 판보다 낮으면 2단계 화면 목록의 「시스템」 갈래에 이미 있는 강제 업데이트 화면을 띄웁니다. 값의 정본은 저장소의 Remote Config 틀 파일(`remoteconfig.template.json` — `firebase.json`의 `remoteconfig` 자리에 잇습니다)이고, 실서비스에는 `backend-release`로 나갑니다. 첫 실서비스 판에서는 두 값 모두 지금 판으로 둡니다. 옛 판 앱이 사용자 폰에 오래 남기 때문에, 이 장치가 첫 판부터 들어 있어야 나중에 무언가를 없앨 수 있습니다(`AGENTS.md` 「백엔드와 앱의 배포 순서」).
+6. **Remote Config에 최소 판을 둡니다** — 앱은 시작할 때 `min_version`(이보다 낮은 판은 막음)·`latest_version`(이보다 낮으면 업데이트를 권함)을 읽어, 최소 판보다 낮으면 2단계 화면 목록의 「시스템」 갈래에 이미 있는 강제 업데이트 화면을 띄웁니다. 값의 정본은 저장소의 Remote Config 틀 파일(`remoteconfig.template.json` — `firebase.json`의 `remoteconfig` 자리에 잇습니다)이고, 실서비스에는 `backend-release`로 나갑니다. 처음에는 두 값 모두 `0.0.0`으로 둡니다 — 이 단계 앱 판은 0.x라 `1.0.0`이면 첫 판부터 강제 업데이트 화면이 뜹니다. 값을 올리는 때는 `store-release` §7이 정합니다. 옛 판 앱이 사용자 폰에 오래 남기 때문에, 이 장치가 첫 판부터 들어 있어야 나중에 무언가를 없앨 수 있습니다(`AGENTS.md` 「백엔드와 앱의 배포 순서」).
 
 **보안 baseline**: 저장·조회 코드·`lib/core/firebase/`·보안 규칙·서버 함수를 만지면 `.claude/rules/security-baseline.md`가 자동으로 읽힙니다(정확한 목록은 그 파일의 `paths`). 광고로 모르는 사람이 실제로 들어오는 코드라 전부 지킵니다.
 
