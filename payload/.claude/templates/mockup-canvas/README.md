@@ -135,7 +135,7 @@ GoRouter createAppRouter({String initialLocation = '/'}) {
 3. (2-3을 할 때만) `test/draft_checks/draft_check_test.dart.template`을 판마다 `test/draft_checks/<판>_check_test.dart`로 복사합니다. 머리 주석의 규칙(자기 판 파일만 import · `pumpAndSettle` 금지)은 지시서에도 넣습니다.
 4. 앱 테마가 앱에 넣은 한글 서체를 이름으로 가리키는지 봅니다(design-system 스킬의 서체 규칙). 테스트 안에는 폰의 기본 한글 서체가 없어서, 테마가 넣은 서체를 가리키지 않으면 한글이 「NOGLYPH」라고 적힌 네모 상자로 찍힙니다.
 
-⑧ **검사를 돌립니다** — `flutter analyze`, `dart analyze`(Riverpod 린트는 이쪽에서만 돕니다), `flutter test --exclude-tags golden`, `dart run tool/canvas_list.dart`, `.claude/scripts/build-lock.sh flutter test --tags golden --update-goldens`. 그리고 §4대로 시뮬레이터에 띄워 앱이 뜨는지, 코멘트 서버 창에 `GET /comments` 줄이 찍히는지(`--log`로 켰을 때) 봅니다. 화면이 맞는지는 사람이 봅니다.
+⑧ **검사를 돌립니다** — `flutter analyze`, `dart analyze`(Riverpod 린트는 이쪽에서만 돕니다), `flutter test --exclude-tags golden`, `dart run tool/canvas_list.dart`, `.claude/scripts/build-lock.sh flutter test --tags golden --update-goldens`. 그리고 §4대로 시뮬레이터에 띄워 앱이 뜨는지, 코멘트 서버 창에 `GET /comments` 줄이 찍히는지(`--log`로 켰을 때) 봅니다. 화면이 맞는지는 AI가 찍어 보고 보고합니다.
 
 ## 4. 띄우기
 
@@ -422,7 +422,7 @@ Future<Result<List<Meeting>>> listMeetings() async {
 2. **겉모습 비교 기준** — 다시 찍어 기준 그림과 다르면 테스트가 실패합니다. 화면이 뜻하지 않게 바뀐 곳을 찾을 때 씁니다.
 3. **스토어 스크린샷 초안의 재료** — 6단계에서 씁니다.
 
-AI가 화면이 맞는지 판정하는 수단이 아닙니다. 그림이 맞는지는 사람이 봅니다.
+테스트가 통과했다고 화면이 맞다는 뜻은 아닙니다. 그림이 맞는지는 AI가 그림과 폰 화면을 의도와 나란히 보고 보고합니다(`AGENTS.md` 「검증」).
 
 **찍기** — 프로젝트 맨 위 폴더에서 돌립니다(fvm을 쓰면 앞에 `fvm`).
 
@@ -502,7 +502,7 @@ fvm flutter test --timeout 2m test/draft_checks/bold_check_test.dart   # fvm을 
 - **골든 테스트는 이 맥에서만 돌립니다** — CI에서 돌리거나 다른 컴퓨터에서 기준 그림을 다시 찍지 않습니다(§9).
 - **`screens.generated.dart`는 손으로 고치지 않습니다** — 목록 만들기가 통째로 다시 씁니다. 고칠 것은 `screens.dart`에 적습니다.
 - **코멘트 파일은 git에 올립니다** — 사람이 남긴 수정 요청 기록입니다.
-- **AI는 캔버스를 보고 화면을 판정하지 않습니다** — AI는 분석·테스트·빌드·실행까지 하고, 화면이 맞는지는 사람이 캔버스에서 봅니다. 사용자가 명시적으로 시킬 때만 AI가 시뮬레이터를 조작합니다.
+- **화면 확인은 AI가 하고 결과를 보고합니다** — AI는 분석·테스트·빌드·실행에 더해 이 프로젝트 이름의 캔버스 시뮬레이터를 찍어 의도와 나란히 봅니다(`AGENTS.md` 「검증」). 이대로 확정할지는 사람이 정합니다.
 - **캔버스 파일(`canvas_*.dart`·`canvas_server.dart`)을 고칠 일이 생기면 하네스 틀도 같이 고칩니다** — 프로젝트마다 따로 고치면 다음 프로젝트가 같은 문제를 다시 만납니다. 프로젝트마다 바뀌는 것은 `screens.dart`·`screens.generated.dart`·`canvas_overrides.dart`·`main_canvas.dart`·골든 그림뿐입니다. 스크립트(`canvas_list.dart`·`state_fill.dart`·`feature_list.dart`)도 하네스 틀과 같게 둡니다 — 칸 이름이 바뀌면 틀부터 고칩니다.
 
 ## 12. 진행 중 프로젝트가 이 판으로 넘어올 때
