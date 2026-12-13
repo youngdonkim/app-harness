@@ -56,35 +56,75 @@ body:not([data-tab="screens"]) .view{visibility:hidden}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;will-change:transform}
 
 /* 판 안의 글 — 첫 배율 0.72 기준으로 읽히게 크게 쓴다(22px → 약 16px) */
-.intro{padding:48px 0 0;max-width:1760px}
-.intro-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:start}
-.hint{font-size:20px;color:#6b6b66;margin:0 0 18px}
-.story h2{font-size:42px;line-height:1.3;margin:0 0 14px}
-.story h2 em{font-style:normal;color:var(--c-brand,#2563eb)}
-.story .sum{font-size:22px;line-height:1.6;color:#444;margin:0 0 24px}
-.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.idea{background:#fff;border-radius:20px;padding:22px}
-.idea b{font-size:22px}
-.idea p{font-size:19px;line-height:1.55;color:#555;margin:8px 0 0}
-.people{margin-top:20px}
-.people h3{font-size:22px;margin:0 0 10px}
-.people ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.people li{background:#fff;border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.45;color:#555}
-.people li b{display:block;font-size:18px;color:#1c1c1c;margin-bottom:2px}
-.people li .win{display:block;color:#1c1c1c;margin-top:4px}
-.decisions{margin-top:6px}
-.narrow .ideas,.narrow .decisions ul,.narrow .people ul,.narrow .intro-grid{grid-template-columns:1fr}
-.narrow .decisions{margin-top:0}
-.narrow .story h2{font-size:38px}
-.decisions h3{font-size:27px;margin:0 0 8px}
-.decisions .core{font-size:21px;color:#333;margin:0 0 14px}
-.decisions ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.decisions li{background:#fff;border-radius:16px;padding:14px 18px;font-size:19px;line-height:1.45}
-.decisions li b{margin-right:4px}
-.decisions .why{display:block;color:#666;font-size:18px}
-.v{display:inline-block;font-size:15px;font-weight:700;border-radius:8px;padding:2px 9px;margin-right:8px;background:#eee;color:#444;vertical-align:2px}
-.v-cut{background:#fde8e8;color:#9b1c1c}
-.v-lighten{background:#e7f0ff;color:#1d4ed8}
+.intro{padding:48px 0 0;max-width:1760px;container-type:inline-size}
+.hint{font-size:20px;color:#6b6b66;margin:0 0 22px}
+.intro-flow{display:flex;flex-direction:column;gap:44px}
+/* 넓을 때: 맨 위 줄은 큰 제목 | 누구를 위한 앱인가, 그 아래는 한 줄씩 — 첫머리가 길어져 폰 화면이 첫 화면 밖으로 밀려나지 않게 */
+@container (min-width: 1240px){
+  .intro-flow.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 56px;align-items:start}
+  .intro-flow.two>:not(.hero):not(.s-people){grid-column:1/-1}
+  .intro-flow.two .s-people .sec{border-top:0;padding-top:0}
+  .intro-flow.two .people{grid-auto-flow:row;grid-auto-columns:auto}
+  .intro-flow.two .people li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 20px;padding:20px 22px}
+  .intro-flow.two .people .who,.intro-flow.two .people .pain{grid-column:1}
+  .intro-flow.two .people .win{grid-column:2;grid-row:1/span 2;margin:0}
+}
+.hero h2{font-size:46px;line-height:1.28;margin:0 0 16px;letter-spacing:-.5px}
+.hero h2 em{font-style:normal;color:var(--c-brand,#2563eb)}
+.hero .sum{font-size:22px;line-height:1.65;color:#444;margin:0;max-width:40em}
+.narrow .hero h2{font-size:38px}
+.sec{display:flex;align-items:baseline;gap:12px;font-size:26px;margin:0 0 16px;padding-top:18px;border-top:2px solid #dcdcd6}
+.sec small{font-size:18px;font-weight:500;color:#8a8a84}
+.ideas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+.idea{background:#fff;border-radius:20px;padding:24px 26px}
+.idea .no{display:block;font-size:16px;font-weight:700;color:var(--c-brand,#2563eb);margin-bottom:6px}
+.idea b{font-size:23px;line-height:1.35}
+.idea p{font-size:19px;line-height:1.6;color:#555;margin:10px 0 0}
+.people{list-style:none;padding:0;margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+.people li{background:#fff;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:10px}
+.people .who{font-size:23px;font-weight:700;color:#1c1c1c;line-height:1.35}
+.people .core{display:inline-block;font-size:15px;font-weight:700;border-radius:8px;padding:2px 9px;margin-left:8px;background:var(--c-brand,#2563eb);color:#fff;vertical-align:3px}
+.people .pain{font-size:19px;line-height:1.6;color:#555;margin:0}
+.people .win{margin:auto 0 0;padding:14px 16px;border-radius:14px;background:#f3f5f9;font-size:19px;line-height:1.55;color:#1c1c1c}
+.people .win span{display:block;font-size:15px;font-weight:700;color:#6b6b66;margin-bottom:2px}
+/* 정한 것 · 뺀 것 — 판정마다 한 묶음. 묶음은 제목의 색 점과 개수로만 가르고 카드는 꾸미지 않는다 */
+.dboard{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:28px 20px;align-items:start}
+.s-dec>summary{list-style:none;cursor:pointer}
+.s-dec>summary::-webkit-details-marker{display:none}
+.s-dec .sec{margin-bottom:12px}
+.s-dec .more{margin-left:auto;font-size:18px;font-weight:600;color:var(--c-brand,#2563eb)}
+.s-dec .more::after{content:'펼쳐 보기'}
+.s-dec[open] .more::after{content:'접기'}
+.dsum{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:20px;color:#444}
+.dsum>span{display:inline-flex;align-items:center;gap:8px}
+.dsum>span::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--vc,#8a8a84)}
+.dsum b{color:#1c1c1c}
+.s-dec[open] .dsum{display:none}
+.s-dec .dboard{margin-top:16px}
+.dcol{grid-column:span var(--span,1)}
+.v-cut{--vc:#9a9a94}
+.v-later{--vc:#d97706}
+.v-lighten{--vc:var(--c-brand,#2563eb)}
+.dcol-h{display:flex;align-items:center;gap:10px;margin:0;font-size:22px;font-weight:700;color:#1c1c1c}
+.dcol-h::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--vc,#8a8a84)}
+.dcol-h .n{font-weight:600;color:#8a8a84}
+.dcol-d{font-size:17px;line-height:1.5;color:#6b6b66;margin:4px 0 12px 22px}
+.dcol ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(var(--span,1),minmax(0,1fr));gap:10px}
+.dcol li{background:#fff;border-radius:16px;padding:16px 20px}
+.dcol li b{display:block;font-size:20px;line-height:1.4;color:#1c1c1c}
+.dcol .why{display:block;font-size:18px;line-height:1.55;color:#5f5f5a;margin-top:6px}
+.dcol .how{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:#f4f4f0;font-size:18px;line-height:1.55;color:#1c1c1c}
+.dcol .how i{display:block;font-style:normal;font-size:15px;font-weight:700;color:#6b6b66;margin-bottom:2px}
+/* 첫머리 폭에 따라 칸 수를 정한다 — 남는 한 장이 다음 줄로 떨어지지 않게 여러 칸 → 1칸으로 바로 넘어간다 */
+@container (max-width: 1040px){
+  .dboard{grid-template-columns:1fr}
+  .dcol{grid-column:auto}
+  .dcol ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width: 860px){
+  .ideas,.people{grid-auto-flow:row;grid-template-columns:1fr}
+  .dcol ul{grid-template-columns:1fr}
+}
 
 .rows{position:relative;padding-bottom:40px}
 .flow{padding-top:90px}
@@ -172,21 +212,40 @@ var intro = '';
 var st = D.story;
 if (st && (st.headline || st.summary)) {
   var head = esc(st.headline).replace(/&lt;(\/?)em&gt;/g, '<$1em>');
-  intro += '<section class="story"><h2>' + head + '</h2>' + (st.summary ? '<p class="sum">' + esc(st.summary) + '</p>' : '') +
-    '<div class="ideas">' + (st.ideas || []).slice(0, 3).map(function (d) {
-      return '<div class="idea"><b>' + esc(d.title) + '</b><p>' + esc(d.desc) + '</p></div>'; }).join('') + '</div>' +
-    ((D.people || []).length ? '<div class="people"><h3>누구를 위한 앱인가</h3><ul>' + D.people.map(function (p) {
-      return '<li><b>' + esc(p.name) + (p.core ? ' · 핵심' : '') + '</b>' + esc(p.why) + '<span class="win">→ ' + esc(p.win) + '</span>' + '</li>'; }).join('') + '</ul></div>' : '') + '</section>';
+  intro += '<section class="hero"><h2>' + head + '</h2>' + (st.summary ? '<p class="sum">' + esc(st.summary) + '</p>' : '') + '</section>';
+}
+var people = D.people || [];                      // 큰 제목 → 누구를 위한 앱인가 → 지키는 장치 → 정한 것 차례
+if (people.length) {
+  intro += '<section class="s-people"><h3 class="sec">누구를 위한 앱인가</h3><ul class="people">' + people.map(function (p) {
+    return '<li><div class="who">' + esc(p.name) + (p.core ? '<span class="core">핵심</span>' : '') + '</div><p class="pain">' + esc(p.why) + '</p>' +
+      (p.win ? '<p class="win"><span>이럴 때 성공</span>' + esc(p.win) + '</p>' : '') + '</li>'; }).join('') + '</ul></section>';
+}
+var ideas = st ? (st.ideas || []).slice(0, 3) : [];
+if (ideas.length) intro += '<section><h3 class="sec">이렇게 지킨다<small>핵심 장치 ' + ideas.length + '가지</small></h3><div class="ideas">' + ideas.map(function (d, k) {
+  return '<div class="idea"><span class="no">' + (k + 1) + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.desc) + '</p></div>'; }).join('') + '</div></section>';
+// 정한 것 · 뺀 것은 접어 둔다 — 제목 줄에 묶음별 개수만 보이고, 누르면 판정(verdict)마다 한 묶음으로 펼쳐진다.
+// 펼쳐 둔 채로 시작하면 첫머리가 길어져 처음 열 때 폰 화면이 한 장도 안 보인다.
+function board(title, items, names, order, text) {
+  var groups = {};
+  items.forEach(function (i) { (groups[i.verdict] = groups[i.verdict] || []).push(i); if (order.indexOf(i.verdict) < 0) order.push(i.verdict); });
+  var vs = order.filter(function (v) { return groups[v]; });
+  var name = function (v) { return names[v] || [groups[v][0].label, '']; };
+  var span = function (v) { return groups[v].length > 2 ? 2 : 1; };   // 항목이 많은 묶음은 두 칸을 쓰고 그 안에서 두 줄로 — 한 묶음만 길게 늘어지지 않게
+  var cols = Math.max(3, vs.reduce(function (n, v) { return n + span(v); }, 0));
+  return '<details class="s-dec"><summary><h3 class="sec">' + title + '<small>' + items.length + '가지</small><span class="more"></span></h3>' +
+    '<span class="dsum">' + vs.map(function (v) { return '<span class="v-' + esc(v) + '">' + esc(name(v)[0]) + ' <b>' + groups[v].length + '</b></span>'; }).join('') + '</span></summary>' +
+    '<div class="dboard" style="--cols:' + cols + '">' + vs.map(function (v) {
+      var g = groups[v], t = name(v);
+      return '<div class="dcol v-' + esc(v) + '" style="--span:' + span(v) + '"><h4 class="dcol-h">' + esc(t[0]) + ' <span class="n">' + g.length + '</span></h4>' + (t[1] ? '<p class="dcol-d">' + esc(t[1]) + '</p>' : '') +
+        '<ul>' + g.map(function (i) { return '<li><b>' + esc(i.name) + '</b>' + text(i) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></details>';
 }
 var dc = D.decisions;
-if (dc && ((dc.items || []).length || dc.core)) {
-  intro += '<section class="decisions"><h3>정한 것 · 뺀 것</h3>' + (dc.core ? '<p class="core">' + esc(dc.core) + '</p>' : '') +
-    '<ul>' + (dc.items || []).map(function (i) {
-      return '<li><span class="v v-' + esc(i.verdict) + '">' + esc(i.label) + '</span><b>' + esc(i.name) + '</b>' +
-        (i.how ? ' → ' + esc(i.how) : '') + '<span class="why">' + esc(i.why) + '</span></li>'; }).join('') + '</ul></section>';
-}
-$('#intro').innerHTML = '<p class="hint">끌어서 둘러보고, 화면을 누르면 크게 보고 직접 눌러볼 수 있어요 · 화살표는 갈래' + (D.stage === 'go' && D.pending ? ' · 오류·확인·빈 화면 같은 상태 ' + D.pending + '개는 <b>/k-style-ui-ux:max</b>로 더할 수 있어요' : '') + '</p><div class="intro-grid">' + intro + '</div>';
+if (dc && (dc.items || []).length)
+  intro += board('정한 것 · 뺀 것', dc.items, { cut: ['뺀 것', '이번 판에서 만들지 않습니다'], later: ['나중에 할 것', '다음 단계로 미뤘습니다'], lighten: ['가볍게 넣은 것', '작게 줄여서 넣었습니다'] }, ['cut', 'later', 'lighten'],
+    function (i) { return '<span class="why">' + esc(i.why) + '</span>' + (i.how ? '<span class="how"><i>이렇게 줄임</i>' + esc(i.how) + '</span>' : ''); });
+$('#intro').innerHTML = '<p class="hint">끌어서 둘러보고, 화면을 누르면 크게 보고 직접 눌러볼 수 있어요 · 화살표는 갈래' + (D.stage === 'go' && D.pending ? ' · 오류·확인·빈 화면 같은 상태 ' + D.pending + '개는 <b>/k-style-ui-ux:max</b>로 더할 수 있어요' : '') + '</p><div class="intro-flow' + (people.length && st ? ' two' : '') + '">' + intro + '</div>';
 $('#intro').style.marginLeft = LEFT + 'px';
+$$('#intro details').forEach(function (d) { d.addEventListener('toggle', function () { loadVisible(); }); });   // 펼치고 접으면 폰 화면 자리가 바뀐다
 
 var html = '<svg class="ar" id="ar" width="1" height="1"><defs><marker id="hd-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="hd-dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="4"/></marker></defs></svg>';
 (D.rows || []).forEach(function (row) {
@@ -440,13 +499,15 @@ if (P && P.options && P.options.length) {
 }
 
 /* ---------- 시작 ---------- */
-(function () {                                    // 판 위 글은 첫 배율에서 화면 폭에 들어오게
+function sizeIntro() {                            // 판 위 글은 첫 배율에서 화면 폭에 들어오게 — 창 크기가 바뀔 때마다 다시 잰다
   var pw = pane.clientWidth, narrow = pw < 600;
-  if (narrow) stage.classList.add('narrow');
+  stage.classList.toggle('narrow', narrow);
   var left = narrow ? 12 : 24 + LEFT * Z0;
-  var mw = Math.round((pw - left - 24) / Z0) + 'px';
+  var mw = Math.min(1480, Math.round((pw - left - 24) / Z0)) + 'px';   // 너무 넓으면 한 줄이 길어져 읽기 어렵다
   $('#intro').style.maxWidth = mw; $('#foot').style.maxWidth = mw;
-})();
+}
+sizeIntro();
+addEventListener('resize', sizeIntro);
 drawArrows();
 home();
 loadVisible();
