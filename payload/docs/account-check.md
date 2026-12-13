@@ -35,7 +35,7 @@
   - **지금 상태는 `.claude/scripts/with-owner.sh --check`로 본다** — 소유·장부 자리·있는 키 이름·업로드 키 자리(있음·아직 없음·패키지 이름을 못 읽음)·(GH_TOKEN이 있으면) gh가 답하는 계정만 나오고 키 값은 나오지 않는다. 어떤 경우에도 실행기는 키 값을 화면에 내지 않는다.
   - **소유 이전 중 한 번만 다른 소유로** — `HARNESS_OWNER=<소유> .claude/scripts/with-owner.sh …`(`transfer-ownership`).
   - **프로젝트마다 다른 키는 프로젝트의 `.env.cli`에** — 소유가 아니라 프로젝트에 딸린 값은 프로젝트 최상위의 `.env.cli`(git 미추적)에 둔다. 실행기는 장부를 읽은 뒤 이 파일에서 **장부가 다루지 않는 이름만** 더 읽는다. 장부가 다루는 이름(위에 든 이름)이 여기 있으면 읽지 않고 「옮기세요」라고 알린다. 앱에 들어가는 공개 설정(MMP 앱 키·카카오 앱 키 등)은 여기가 아니라 `env/dev.json`·`env/prod.json`이다.
-  - **옛 프로젝트 호환** — 장부가 없고 프로젝트에 옛 `.env.cli`가 있으면 실행기가 그것을 읽고 「장부로 옮기세요」 한 줄을 남긴다. 해당되면 사람이 장부로 옮긴다.
+  - **옛 프로젝트 호환** — 장부가 없고 프로젝트에 옛 `.env.cli`가 있으면 실행기가 그것을 읽고 「장부로 옮기세요」 한 줄을 남긴다. 해당되면 `project-init` 동기화가 장부로 옮긴다 — 단 사람이 「옮겨도 된다」고 한 뒤에만(`project-init` 「이 컴퓨터의 키 자리」).
 - **gh** — 다른 CLI와 같은 **발급 토큰 방식**으로 쓴다(원칙 ②). 장부의 `GH_TOKEN`을 실행기가 넘긴다.
   - **토큰이 걸리면 활성 계정 전환은 의미가 없다.** 환경변수 토큰이 저장된 자격 증명보다 우선한다(실측: `gh help environment`의 "takes precedence over previously stored credentials"). 프로젝트를 옮길 때마다 계정을 전환하던 습관은 버린다.
   - 지금 누구로 도는지는 `.claude/scripts/with-owner.sh gh api user --jq .login`으로 확인한다 — 실제로 API를 부르는 값이라 가장 분명하다. `gh auth status`도 환경변수 토큰을 「Active account: true」로 비추고 저장된 계정들은 `false`로 내린다(실측 gh 2.97).

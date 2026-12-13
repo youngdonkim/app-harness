@@ -11,7 +11,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
    - [1.2 Dart 틀 — 프로젝트로 복사](#12-dart-틀--프로젝트로-복사)
    - [1.3 문서 틀](#13-문서-틀)
 2. [쓰는 차례](#2-쓰는-차례)
-3. [기계가 가르는 것과 사람이 보는 것](#3-기계가-가르는-것과-사람이-보는-것)
+3. [기계가 가르는 것과 AI가 보는 것](#3-기계가-가르는-것과-ai가-보는-것)
 4. [사진 — 개발용 빌드에만](#4-사진--개발용-빌드에만)
 5. [실측 메모](#5-실측-메모)
 
@@ -27,7 +27,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 |---|---|---|
 | `ks_tokens.py` | `mvp/kstyle/out/tokens.css`(+ `tokens-*.css` 색 묶음)를 `lib/core/design/kstyle/ks_tokens.g.dart`로. 이름은 CSS 변수와 1:1(`--c-text-1` → `cText1`). `:root` 변수 → `ksTokensBase`, `.text-large` → `ksTokensLargeBase`, 꼬리 규칙(흰 글자 대비 보정으로 붙는 `.btn.primary { font-size; font-weight }`) → `btnPrimaryFontSize`·`btnPrimaryFontWeight`, 색 묶음 → `ksPalettesBase`. **모르는 규칙·모르는 값 꼴·골격이 쓰는 변수가 없음이면 실패**(끝 코드 1). `--check`는 쓰지 않고 지금 파일이 tokens.css와 같은지만 봅니다 | 보통은 `ks_prepare.py`가 부릅니다 |
 | `ks_prepare.py` | 이식 앞의 기계 준비 — ① `ROUTES.md` 표 검사(걸리면 아무것도 안 씀) ② `--init`이면 Dart 틀을 프로젝트에 놓음 ③ 토큰 ④ 그림을 `assets/kstyle/`(모든 빌드)·`assets/kstyle_dev/`(개발용 빌드만)로 나눠 복사하고 `ks_assets.g.dart` ⑤ 화면 HTML의 인라인 아이콘을 `ks_icons.g.dart`로 ⑥ 화면마다 글자·버튼·입력칸·그림 목록을 `test/kstyle/ks_inventory.g.dart`로 ⑦ 경로 꼴을 `lib/app/ks_paths.g.dart`로 ⑧ 이식 재료 `mvp/kstyle/port/brief.md`(프로젝트 전용 CSS 규칙 — 프로젝트 `components.css`와 vendor 원본의 차이, 탭바, 화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·사진). 생성한 Dart 파일은 `fvm dart format`으로 맞춥니다. pubspec의 assets 줄·`flutter_svg`·서체 등록이 빠졌으면 넣을 줄을 「살펴볼 것」으로 찍습니다(pubspec은 고치지 않음) | `python3 .claude/templates/kstyle-flutter/ks_prepare.py [--init] [--dry]` |
-| `ks_side_by_side.py` | 나란히 그림 — 원본 HTML을 375 × 812(2배)로 찍고, 같은 크기로 찍어 둔 앱 골든 그림과 나란히 놓은 `mvp/kstyle/compare/index.html`. **사람 참고용이고 관문이 아닙니다** — 픽셀 차이를 재지 않습니다 | 앱 골든을 먼저 찍은 뒤(§2 6번) `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py [--only id1,id2]` |
+| `ks_side_by_side.py` | 나란히 그림 — 원본 HTML을 375 × 812(2배)로 찍고, 같은 크기로 찍어 둔 앱 골든 그림과 나란히 놓은 `mvp/kstyle/compare/index.html`. **AI가 보고 보고하는 참고 그림이고 관문이 아닙니다** — 픽셀 차이를 재지 않습니다 | 앱 골든을 먼저 찍은 뒤(§2 6번) `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py [--only id1,id2]` |
 
 ### 1.2 Dart 틀 — 프로젝트로 복사
 
@@ -77,7 +77,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 7. **나란히 그림** — `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --tags golden --update-goldens test/kstyle/ks_goldens_test.dart` → `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py` → 메인이 `mvp/kstyle/compare/index.html`을 사람에게 연다.
 8. **다시 옮기기** — 2단계에서 화면을 고쳐 다시 가져왔으면 `ks_prepare.py`를 다시 돌리고(토큰·그림·목록이 새로 됨), 바뀐 화면만 다시 옮긴다.
 
-## 3. 기계가 가르는 것과 사람이 보는 것
+## 3. 기계가 가르는 것과 AI가 보는 것
 
 | | 무엇을 보나 | 통과 |
 |---|---|---|
@@ -85,7 +85,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | 넘침 테스트 | 여는 주소마다 360 × 740, 글자 배율 1.0·1.3·2.0으로 그려 그리는 도중의 오류(넘침 등) | 0 |
 | 라우터 테스트 | 여는 주소마다 라우터에 맞는 길 | 빠짐 0 |
 | `analyze` | `fvm flutter analyze`와 `fvm dart analyze`(Riverpod 린트는 뒤쪽에서만 돎) | 0건 |
-| 나란히 그림 | 원본 HTML 그림과 앱 골든 그림을 나란히 | **관문 아님** — 사람이 보고 고칠 곳을 말함 |
+| 나란히 그림 | 원본 HTML 그림과 앱 골든 그림을 나란히 | **관문 아님** — AI가 보고 원본과 다른 곳을 보고하고, 사람은 「이대로 됐어요」를 정함 |
 
 - **사람이 「앱에 없어도 된다」고 정한 원본 글자·버튼**은 `mvp/kstyle/port/allow.md`에 `- <화면 id> · <글자나 버튼 이름>: 이유` 한 줄로 적습니다. `ks_prepare.py`가 구조 목록에서 뺍니다. 글자는 원본 그대로 적습니다 — 「」로 감싸면 「」까지 글자로 읽습니다. 글자와 이유 사이는 「쌍점+공백」(`: `)이라, 「9:00」처럼 글자 속 쌍점은 그대로 둬도 됩니다. 글자 속에 「쌍점+공백」이 있으면 글자를 백틱으로 감쌉니다. 사람이 말하지 않은 것을 AI가 적지 않습니다 — 자율 진행이면 근거를 대고 적고 줄 끝에 `(위임 — 사람 확인 아직)`.
 - **구조 덮임 테스트가 못 보는 것** — 생김새(색·간격·크기), 차례(글자가 다른 블록에 들어가도 통과), 원본에 없는 것을 더 지은 것, 화면 밖으로 잘린 글자(줄바꿈 없이 넘친 글자는 오류가 아니라 잘림). 이것은 이식 에이전트의 「원본과 다르게 한 곳」 보고와, AI가 나란히 그림과 폰에서 보기가 맡습니다.

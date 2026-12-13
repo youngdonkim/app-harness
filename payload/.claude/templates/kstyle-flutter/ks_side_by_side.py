@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""ks_side_by_side.py — 원본 HTML 화면과 옮긴 Flutter 화면을 나란히 놓은 페이지를 만든다. 사람이 보는 참고 그림이다.
+"""ks_side_by_side.py — 원본 HTML 화면과 옮긴 Flutter 화면을 나란히 놓은 페이지를 만든다. AI가 보고 보고하는 참고 그림이다.
 
 **관문이 아니다** — 픽셀 차이를 재지 않고, 차이로 막지 않는다(끝 코드는 늘 0, 아래 「시작 못 함」만 1).
-통과 기준은 기계 검사(구조 덮임·넘침·분석·라우터 테스트)이고, 생김새는 사람이 이 페이지와 폰에서 본다.
+통과 기준은 기계 검사(구조 덮임·넘침·분석·라우터 테스트)이고, 생김새는 AI가 이 페이지와 폰에서 보고 보고한다.
 
 쓰는 법 (프로젝트 맨 위에서):
   ① 앱 쪽 그림 — 화면마다 375 × 812(2배) 골든 그림을 다시 찍는다(통과 기준이 아니라 늘 --update-goldens):
        .claude/scripts/build-lock.sh fvm flutter test --flavor dev --tags golden --update-goldens test/kstyle/ks_goldens_test.dart
   ② 이 스크립트 — 원본 HTML을 같은 크기로 찍고(Playwright + Google Chrome) 둘을 나란히 놓는다:
        python3 .claude/templates/kstyle-flutter/ks_side_by_side.py [--only id1,id2]
-  결과: mvp/kstyle/compare/index.html (왼쪽 원본 | 오른쪽 앱, 화면 차례대로). 메인은 이 페이지를 사람에게 연다.
+  결과: mvp/kstyle/compare/index.html (왼쪽 원본 | 오른쪽 앱, 화면 차례대로). 메인은 이 페이지를 찍어 보고 원본과 다른 곳을 보고한다.
 
 원본 HTML은 서체를 인터넷(@import)으로 받는다 — 인터넷이 없으면 원본 쪽 글꼴이 다르게 찍힌다.
 앱 쪽은 첫 화면(812 높이)만 찍힌다 — 원본도 같은 높이만 찍는다. 시트·키보드처럼 움직임 뒤의 모습은 폰에서 본다.
@@ -99,7 +99,7 @@ def main(argv=None) -> int:
 .pair{{display:flex;gap:24px;align-items:flex-start}}figure{{margin:0}}img{{width:375px;border:1px solid #ddd;background:#fff}}
 figcaption{{font-size:13px;color:#666;margin-top:4px}}.miss{{width:375px;height:120px;display:grid;place-items:center;background:#fff;border:1px dashed #bbb}}</style>
 </head><body><h1>나란히 그림 — 왼쪽 원본 HTML | 오른쪽 앱</h1>
-<p class=note>사람이 보는 참고 그림입니다. 통과 기준이 아닙니다 — 고칠 곳은 화면 id와 함께 말해 주세요. 앱 쪽 그림은 위젯 테스트로 찍어 그림자·움직임·사진 그리기가 실제 폰과 조금 다를 수 있습니다.</p>
+<p class=note>참고 그림입니다. 통과 기준이 아닙니다. 앱 쪽 그림은 위젯 테스트로 찍어 그림자·움직임·사진 그리기가 실제 폰과 조금 다를 수 있습니다.</p>
 {''.join(cards)}</body></html>"""
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"ks_side_by_side: {out / 'index.html'} — 화면 {len(todo)}장")

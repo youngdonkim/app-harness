@@ -160,8 +160,8 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 | 공통 스킬 | `project-init` | 프로젝트에 하네스 적용 — `payload/`를 프로젝트 루트에 복사 + 훅 등록 설정 병합 + AGENTS.md 뼈대 생성. 이미 적용된 프로젝트에서 재실행하면 최신 원본과 비교해 동기화 |
 | 공통 스킬 | `github-connect` | 이 컴퓨터에서 프로젝트가 GitHub에 올라가게 준비 — git 확인, gh·jq 설치, 토큰(계정 장부 `~/.config/harness/<소유>.env`), 계정 확인, 저장소 생성, 첫 push. 이미 된 단계는 건너뜁니다. 하네스 신규 적용 끝에 자동으로 불리고, "깃헙 연결해줘"로 따로 불러도 됩니다 |
 | 공통 스킬 | `new-task` | main 최신화 + 머지가 끝난 옛 작업 브랜치 정리 + 새 작업 브랜치 생성 |
-| 공통 스킬 | `done-task` | 합치기 한 흐름 — 안에서 코드 정리(`code-cleanup`) 판단을 먼저 하고, git 절차는 내부 스킬 ship-task에 넘깁니다. 부르는 이름은 done-task 하나입니다 |
-| 공통 스킬 | `code-cleanup` | 지난 정리 뒤 바뀐 `lib/`·`functions/src/` 코드만 정리 — 검토 하나(재사용·단순화·효율·깊이)가 한 번 읽고, 반영 하나가 화면 동작을 바꾸지 않는 것만 고친 뒤 `chore: 코드 정리 반영` 표시 커밋 |
+| 공통 스킬 | `done-task` | 합치기 한 흐름 — 코드 정리(`code-cleanup`)가 "보내줘" 앞에 끝났는지 확인하고(안 끝났으면 멈추고 "정리부터"), git 절차는 내부 스킬 ship-task에 넘깁니다. 부르는 이름은 done-task 하나입니다 |
+| 공통 스킬 | `code-cleanup` | 작업 끝, 최종 보고 전에 지난 정리 뒤 바뀐 `lib/`·`functions/src/` 코드만 정리 — 검토 하나(재사용·단순화·효율·깊이)가 한 번 읽고, 반영 하나가 화면 동작을 바꾸지 않는 것만 고친 뒤 `chore: 코드 정리 반영` 표시 커밋 |
 | 공통 스킬 | `ship-task` | done-task가 부르는 내부 스킬(fork) — push → PR 생성 → (오너면) CI 대기 → squash 머지 → 브랜치 정리. 직접 부를 일 없음 |
 | 공통 스킬 | `rewind-task` | 자동 저장 시점으로 되돌리기 — 후보 표를 보여 준 뒤 파일·브랜치·되감기 중 선택. 사용자만 부릅니다 |
 | 공통 스킬 | `harness-diet` | 지시 문서(AGENTS.md·스킬·에이전트·rules)의 군살·중복·모순 검토 → 보고서 + 사람 결정 목록 (수정은 결정 후 별도) |

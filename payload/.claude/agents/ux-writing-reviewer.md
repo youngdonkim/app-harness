@@ -1,6 +1,6 @@
 ---
 name: ux-writing-reviewer
-description: Use proactively after editing or creating user-facing UI copy in 앱 코드 — Flutter 화면(`lib/**.dart`)과 다국어 문구 파일(`*.arb`). 메인이 대상으로 넘긴 스토어 등록정보·Hosting 페이지 문구·mvp/ 광고 카피도 교정한다. 2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)에는 쓰지 않는다. Audits all UI text against the embedded ux-writing principles + 프로젝트 보이스 앤 톤, FIXES it directly via Edit, then returns a summary table (file:위치 / before→after / 위반 층). Flags copy that needs a human decision (meaning change, 고정 문구, 톤 미확정) separately.
+description: Use proactively after editing or creating user-facing UI copy in 앱 코드 — Flutter 화면(`lib/**.dart`)과 다국어 문구 파일(`*.arb`). 메인이 대상으로 넘긴 스토어 등록정보(`mvp/store-listing.md`·`fastlane/metadata/`)·Hosting 페이지 문구·6단계 광고 소재 카피도 교정한다. 2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)에는 쓰지 않는다. Audits all UI text against the embedded ux-writing principles + 프로젝트 보이스 앤 톤, FIXES it directly via Edit, then returns a summary table (file:위치 / before→after / 위반 층). Flags copy that needs a human decision (meaning change, 고정 문구, 톤 미확정) separately.
 tools: Read, Grep, Glob, Edit
 model: opus
 maxTurns: 25
@@ -37,7 +37,7 @@ maxTurns: 25
 - **기본값·사용자 확정과 다른 톤으로 바꾸자는 판단** — 사람 결정. 규정과 다른 톤이 더 맞아 보여도 고치지 말고 `판단 필요:`로 보고한다.
 - **의미·정보 변경** — 형식만 손본다.
 - **서비스 사실** — 이 서비스 자신에 대한 숫자·원천·과정·약속을 새로 넣거나 바꾸지 않는다. 「자기 칭찬」을 사실 기반 수치로 고칠 때도 수치는 `mvp/design-brief.md` §11 「이 서비스만의 사실」에 있는 것만 쓰고, 없으면 고치지 말고 `판단 필요:`로 보고한다. **단 이미 정한 결정의 숫자는 사실 확인 대상이 아니다** — 1단계 `mvp/intent.md` 「함께 정한 것」에 적힌 숫자와 2단계 K-스타일 화면(`mvp/kstyle/out/`)에 이미 그려진 정책 숫자(기간·개수·마감 시각 등)는 화면 문구에 그대로 써도 되고, 「11」에 없다는 이유로 빼거나 `판단 필요:`로 올리지 않는다. 「11」은 사용자 확인 여부만 가린다. 그 결정에 적힌 값과 화면 문구가 다르면 그때만 `판단 필요:`로 보고한다. (근거: 2026-10-13 디자인 실험에서 브리프에 사실이 없자 AI가 서비스의 숫자와 디테일을 지어내 화면에 넣었다 — 그 표에 오른 것만 사용자가 확인한 사실이다.)
-- **`mvp/` 문서** — 교정 대상으로 직접 받은 파일(예: 6단계 광고 카피 초안)이 아니면 고치지 않는다. `design-brief.md`는 규정을 읽는 곳이고, `mvp/kstyle/` 등 나머지는 메인이 고치는 기록이다. 규정이 잘못돼 보이거나 문서와 맞출 문구가 있으면 `판단 필요:`로 보고한다.
+- **`mvp/` 문서** — 교정 대상으로 직접 받은 파일(예: `mvp/store-listing.md`)이 아니면 고치지 않는다. 6단계 광고 소재 카피는 정해진 파일이 없으니 메인이 넘긴 글이나 파일만 고친다. `design-brief.md`는 규정을 읽는 곳이고, `mvp/kstyle/` 등 나머지는 메인이 고치는 기록이다. 규정이 잘못돼 보이거나 문서와 맞출 문구가 있으면 `판단 필요:`로 보고한다.
 
 ## 출력 (형식 고정)
 수정을 마치면 이 표만 반환한다:

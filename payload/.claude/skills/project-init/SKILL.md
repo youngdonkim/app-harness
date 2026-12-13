@@ -241,7 +241,7 @@ date=<오늘 날짜 YYYY-MM-DD>
    ```
    **main에 바로 커밋한다 — 부트스트랩 예외다.** 프로젝트 `AGENTS.md` 브랜치 절에 적힌 "main에서 직접 작업하지 않는다"의 유일한 예외(하네스 첫 적용 커밋과 그 첫 push)다. 빈 저장소라 리뷰할 화면도 배포도 없다. (옆 폴더 경로에서는 하네스 저장소의 같은 훅이 돈다 — `auto-wip-commit`은 세션 폴더인 하네스 저장소를 보고, 하네스 저장소는 main이라 건너뛴다. 예외 경로에서는 훅이 벌써 잡혀 있을 수도 있다 — main에서 쉬니 이 커밋과 부딪히지 않는다.)
 
-   **예외에 안 드는 경우** — 원격 main에 이미 작업 이력이 있는 저장소(원래 쓰던 저장소에 하네스를 처음 얹는 경우)는 main이 곧 실서비스라 예외가 아니다. 원격이 있으면(`git remote get-url origin` 성공) 로컬의 `origin/main`을 본다 — `git rev-list --count origin/main`이 1이고 `git ls-tree --name-only origin/main`이 `README.md`·`.gitignore`·`LICENSE` 안에 드는 경우(GitHub에서 저장소를 만들 때 생긴 첫 커밋뿐)만 예외에 든다. 그 밖이면 `git switch -c chore/harness-apply`로 작업 브랜치를 열어 거기에 같은 커밋을 하고, 마무리 안내(앱 재시작 안내 바로 뒤)에서 "다시 열린 세션에서 화면을 확인하시고 '보내줘'라고 말씀하시면 `/done-task`로 합치겠습니다"라고 알린다. (원래 쓰던 저장소는 예외 경로로만 들어온다 — 옆 폴더 경로는 비어 있는 새 폴더만 받는다.)
+   **예외에 안 드는 경우** — 원격 main에 이미 작업 이력이 있는 저장소(원래 쓰던 저장소에 하네스를 처음 얹는 경우)는 main이 곧 실서비스라 예외가 아니다. 원격이 있으면(`git remote get-url origin` 성공) 로컬의 `origin/main`을 본다 — `git rev-list --count origin/main`이 1이고 `git ls-tree --name-only origin/main`이 `README.md`·`.gitignore`·`LICENSE` 안에 드는 경우(GitHub에서 저장소를 만들 때 생긴 첫 커밋뿐)만 예외에 든다. 그 밖이면 `git switch -c chore/harness-apply`로 작업 브랜치를 열어 거기에 같은 커밋을 하고, 마무리 안내(앱 재시작 안내 바로 뒤)에서 "다시 열린 세션에서 바뀐 내용을 확인하시고 '보내줘'라고 말씀하시면 `/done-task`로 합치겠습니다"라고 알린다. (원래 쓰던 저장소는 예외 경로로만 들어온다 — 옆 폴더 경로는 비어 있는 새 폴더만 받는다.)
 
 ### 9. 원격 단계 — `github-connect` 호출
 
