@@ -1,6 +1,6 @@
 # kstyle-flutter — K-스타일 HTML을 Flutter 앱으로 옮기는 틀
 
-K-스타일 길(`layout=v2`) 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/kstyle/out/`에 들인 K-스타일 HTML 화면(폭 375 모바일 웹 시안)을 Flutter 화면으로 옮길 때, 사람·에이전트가 손으로 채우던 자리를 기계가 만들고, 옮긴 결과를 기계가 가릅니다. 절차의 정본은 idea-to-mvp `references/3-kstyle-port.md`이고, 이 문서는 파일과 차례만 적습니다.
+idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/kstyle/out/`에 들인 K-스타일 HTML 화면(폭 375 모바일 웹 시안)을 Flutter 화면으로 옮길 때, 사람·에이전트가 손으로 채우던 자리를 기계가 만들고, 옮긴 결과를 기계가 가릅니다. 절차의 정본은 idea-to-mvp `references/3-kstyle-port.md`이고, 이 문서는 파일과 차례만 적습니다.
 
 **틀은 얇습니다** — 토큰과 골격 부품 9종만 Dart로 줍니다. 프로젝트는 한 번 복사해 와서 자기 것으로 고쳐 씁니다(다시 돌려도 덮지 않습니다). 큰 머리글·칩·세그먼트·배지·진행 막대 같은 나머지 부품은 이식 에이전트가 화면 HTML과 `components.css`를 보고 직접 짓습니다. 부품의 기준은 K-스타일 원본(`.claude/vendor/k-style-ui-ux/core/foundation/`의 `COMPONENTS.md`·`components.css`·`specimens.html`)입니다 — 이 세 파일이 바뀌면 `kstyle-sync.sh`가 이 틀을 점검하라고 알립니다.
 

@@ -38,7 +38,7 @@ jobs:
           # Flutter 판의 정본은 .fvmrc입니다. 「stable 최신」으로 두면 CI만 판이 앞서가
           # 내 컴퓨터와 빌드가 어긋납니다(이전 앱에서 확인한 교훈).
           if [ ! -f .fvmrc ]; then
-            echo "::error::.fvmrc가 없습니다 — 2-0 개발환경 준비가 Flutter 판을 .fvmrc에 적습니다"
+            echo "::error::.fvmrc가 없습니다 — idea-to-mvp 3단계 바닥 깔기가 Flutter 판을 .fvmrc에 적습니다"
             exit 1
           fi
           v=$(jq -r '.flutter // empty' .fvmrc)

@@ -1,9 +1,9 @@
 ---
 name: 2-kstyle
-description: 2단계(목업, K-스타일 길 — `layout=v2`) — K-스타일 하네스(`.claude/vendor/k-style-ui-ux/`, 고치지 않고 넣은 플러그인)가 `intent.md` 한 장으로 앱 화면 전부를 모바일 웹 시안 HTML(폭 375)로 그린다. 갈래는 둘이다 — 대화형(기본)에서는 메인이 준비(`kstyle-run.mjs setup`)·다음에 칠 한 줄 안내·결과 가져오기(`import` → `mvp/kstyle/out/`)·캔버스를 브라우저로 띄우기·세 질문·끝에 플러그인 해제(`teardown`)만 하고, 사람이 대화를 비운 뒤 go → max를 부른다. 자율 갈래는 사람이 「묻지 말고 진행」을 맡겼을 때만, 메인이 프로젝트 밖 격리 폴더에서 headless로 돌리고 세 질문을 AI가 대신 답해 기록한다. 디자인 판단은 전부 K-스타일이 한다. 입력은 `intent.md`뿐(디자인 브리프는 넘기지 않음). 산출물은 HTML/CSS 화면과 K-스타일 캔버스 그대로 — Flutter는 3단계가 옮긴다. idea-to-mvp SKILL.md §2의 2번 단계.
+description: 2단계(목업) — K-스타일 하네스(`.claude/vendor/k-style-ui-ux/`, 고치지 않고 넣은 플러그인)가 `intent.md` 한 장으로 앱 화면 전부를 모바일 웹 시안 HTML(폭 375)로 그린다. 갈래는 둘이다 — 대화형(기본)에서는 메인이 준비(`kstyle-run.mjs setup`)·다음에 칠 한 줄 안내·결과 가져오기(`import` → `mvp/kstyle/out/`)·캔버스를 브라우저로 띄우기·세 질문·끝에 플러그인 해제(`teardown`)만 하고, 사람이 대화를 비운 뒤 go → max를 부른다. 자율 갈래는 사람이 「묻지 말고 진행」을 맡겼을 때만, 메인이 프로젝트 밖 격리 폴더에서 headless로 돌리고 세 질문을 AI가 대신 답해 기록한다. 디자인 판단은 전부 K-스타일이 한다. 입력은 `intent.md`뿐(디자인 브리프는 넘기지 않음). 산출물은 HTML/CSS 화면과 K-스타일 캔버스 그대로 — Flutter는 3단계가 옮긴다. idea-to-mvp SKILL.md §2의 2번 단계.
 ---
 
-**이 단계에서 메인이 하지 않는 것** — K-스타일을 서브에이전트로 돌리거나 메인이 go·max의 일을 대신하지 않는다. 대화형 갈래에서는 사람이 비운 대화에서 `/k-style-ui-ux:go`를 부르고, 그 뒤로는 `AGENTS.md` 「K-스타일 스킬이 도는 동안」 예외대로 K-스타일의 진행 순서를 그대로 따른다(우리 규칙이 섞이면 K-스타일의 판단이 막힌다 — 웹 하네스 eval 160·161). 자율 갈래에서도 메인은 headless 구동 명령을 부를 뿐 그 안의 판단에 끼어들지 않는다. `.claude/vendor/` 안의 파일을 고치지 않는다(고칠 거리는 K-스타일 저장소로 — 갱신은 하네스 저장소에서만 쓰는 `kstyle-sync.sh`라 프로젝트에서는 돌리지 않는다). `mvp/kstyle/out/`을 손으로 고치지 않는다 — 고침은 K-스타일 방식으로 루트 `out/`에서 하고 다시 가져온다. `design-brief.md`를 K-스타일에 넘기지 않는다(SKILL.md §1.2 「K-스타일 길 2단계는 브리프를 읽지 않는다」). Flutter 앱 코드·목업 캔버스·`feature-list.md`는 이 단계에서 만들지 않는다.
+**이 단계에서 메인이 하지 않는 것** — K-스타일을 서브에이전트로 돌리거나 메인이 go·max의 일을 대신하지 않는다. 대화형 갈래에서는 사람이 비운 대화에서 `/k-style-ui-ux:go`를 부르고, 그 뒤로는 `AGENTS.md` 「K-스타일 스킬이 도는 동안」 예외대로 K-스타일의 진행 순서를 그대로 따른다(우리 규칙이 섞이면 K-스타일의 판단이 막힌다 — 웹 하네스 eval 160·161). 자율 갈래에서도 메인은 headless 구동 명령을 부를 뿐 그 안의 판단에 끼어들지 않는다. `.claude/vendor/` 안의 파일을 고치지 않는다(고칠 거리는 K-스타일 저장소로 — 갱신은 하네스 저장소에서만 쓰는 `kstyle-sync.sh`라 프로젝트에서는 돌리지 않는다). `mvp/kstyle/out/`을 손으로 고치지 않는다 — 고침은 K-스타일 방식으로 루트 `out/`에서 하고 다시 가져온다. `design-brief.md`를 K-스타일에 넘기지 않는다(SKILL.md §1.2 「2단계는 브리프를 읽지 않는다」). Flutter 앱 코드는 이 단계에서 만들지 않는다.
 
 ## 목차
 
@@ -32,14 +32,14 @@ description: 2단계(목업, K-스타일 길 — `layout=v2`) — K-스타일 �
 | 메인 몫 | `layout=v2` 적기 · 도구 점검 · `setup` · 다음에 칠 한 줄 안내 · `import` · 캔버스를 로컬 서버로 띄워 브라우저로 열어 주기 · 세 질문 · 끝 표시 · `teardown`. 자율 갈래면 headless 구동과 세 질문 대신 답하기까지(§2.6) |
 | 시간 | [실측 웹 하네스] 대화형 go 31분 + max 6분(화면 21장, 사람 개입 0), 자율 구동 12~21분 |
 
-**3단계와의 경계** — 이 단계가 넘기는 것은 위 `mvp/kstyle/out/` 폴더뿐이다. 개발환경 준비(Flutter·Xcode·Android Studio·앱 뼈대)와 화면 주소·데이터 모양·Flutter 이식은 3단계(`3-kstyle-port.md`)가 이 HTML에서 시작한다 — 옛 길(`layout=v1`)이 2단계 맨 앞에 두던 개발환경 준비(`2-0-dev-setup.md`)는 K-스타일 길에서는 3단계 맨 앞 바닥 깔기(`3-0-foundation.md`)로 미뤄진다. `feature-list.md`·목업 캔버스는 만들지 않는다.
+**3단계와의 경계** — 이 단계가 넘기는 것은 위 `mvp/kstyle/out/` 폴더뿐이다. 개발환경 준비(Flutter·Xcode·Android Studio·앱 뼈대)와 화면 주소·데이터 모양·Flutter 이식은 3단계(`3-kstyle-port.md`)가 이 HTML에서 시작한다 — 개발환경은 3단계 맨 앞 바닥 깔기(`3-0-foundation.md`)가 잡는다. 이 단계에는 앱 코드가 없다.
 
 ## 2. 진행 절차
 
 ### 2.1 들어오기
 
 1. **브랜치** — SKILL.md 머리 「2·3단계는 한 브랜치로 간다」. main이면 `/new-task`부터.
-2. **길 줄** — `.claude/harness-version`에 `layout=` 줄이 없으면 `layout=v2`를 적는다(SKILL.md §1.2 0번 — 옛 길 프로젝트는 그 판별이 먼저 가른다).
+2. **길 줄** — `.claude/harness-version`에 `layout=` 줄이 없으면 `layout=v2`를 적는다(SKILL.md §1.2).
 3. **재진입** — `mvp/kstyle/status.md`에 `2단계 끝:`이 있으면 이 단계는 지났다(SKILL.md §1.2). 루트 `out/screens.json`이나 `mvp/kstyle/out/screens.json`이 이미 있으면 §2.3부터(`"stage"`가 `max`가 아니면 같은 대화에서 `/k-style-ui-ux:max`만 다시). 둘 다 없으면 §2.2 — 단 사람이 이 단계를 AI에 맡겼으면(SKILL.md §1.6) §2.6.
 
 ### 2.2 준비와 go 안내 — 대화형 갈래
@@ -87,7 +87,7 @@ node .claude/scripts/kstyle-run.mjs import
 
 1. `mvp/kstyle/status.md`가 없으면 만들고 머리에 `2단계 끝: YYYY-MM-DD (K-스타일 <vendor VERSION의 판>, 화면 N장)`을 적는다. 이 줄과 `mvp/kstyle/out/screens.json`의 `"stage": "max"`가 함께 있어야 2단계 끝이다(SKILL.md §1.2). 자율 갈래면 줄 끝에 `(위임 — 사람 확인 아직)`을 붙인다(SKILL.md §1.6 3번).
 2. `node .claude/scripts/kstyle-run.mjs teardown` — 플러그인을 내린다(등록한 적이 없으면 「이미 해제됨」으로 끝난다). 켜 두면 3단계의 「화면 만들어줘」에 K-스타일이 저절로 불려 루트 `out/`을 다시 쓰고 `AGENTS.md`의 K-스타일 예외가 3단계로 샌다. 루트 `out/`은 지우지 않는다(2단계로 되돌아올 때 이어 쓴다 — 그때는 `setup`부터).
-3. `.claude/scripts/stage-tag.sh 2 "2단계 끝 — K-스타일 목업 가져옴"` (SKILL.md §3.2). 지난 단계 그림 찍기(`stage-shots.sh`)는 옛 길의 목업 캔버스용이라 돌리지 않는다.
+3. `.claude/scripts/stage-tag.sh 2 "2단계 끝 — K-스타일 목업 가져옴"` (SKILL.md §3.2).
 4. 캔버스 서버는 끄지 않는다 — 3단계가 HTML과 옮긴 화면을 견줄 때 다시 쓴다. 대화를 비우자고 권한다(SKILL.md §3.3).
 
 ### 2.6 자율 갈래 — 사람이 「묻지 말고 진행」을 맡겼을 때

@@ -57,7 +57,7 @@ Claude Code는 두 가지 방식으로 씁니다 — **데스크톱 앱**(대화
 
 아래 4단계는 **하네스를 프로젝트에 적용하는 사람**이 하는 일입니다. 하네스가 이미 들어 있는 프로젝트를 받아서 쓰기만 하는 팀원은 아무것도 안 해도 됩니다 — 이 저장소에 접근할 필요조차 없습니다([§5.4](#54-팀원은-무엇을-하나)).
 
-**준비물** — 맥 한 대. Flutter·Android Studio·Node 같은 개발 도구는 2단계 첫머리(2-0 개발환경 준비)에서 AI가 깔고, Xcode 설치와 약관 동의처럼 사람만 할 수 있는 일은 그때 한 단계씩 알려 드립니다. 미리 깔아 둘 것은 없습니다.
+**준비물** — 맥 한 대. Flutter·Android Studio·Node 같은 개발 도구는 3단계 첫머리(바닥 깔기)에서 AI가 깔고, Xcode 설치와 약관 동의처럼 사람만 할 수 있는 일은 그때 한 단계씩 알려 드립니다. 미리 깔아 둘 것은 없습니다.
 
 **1. 하네스 저장소 내려받기** — 컴퓨터에 **딱 한 번만**
 
@@ -104,7 +104,6 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 | 새 작업을 시작할 때 | `/new-task` |
 | 작업을 끝내고 main에 합칠 때 | `/done-task` |
 | 잘못된 작업을 되돌릴 때 | `/rewind-task` |
-| 화면·색·간격 같은 디자인을 다룰 때 | `/design-system` |
 | 백엔드(Firebase)를 실서비스에 올릴 때 | "백엔드 올려줘" (`backend-release`) |
 | 앱을 구글 플레이에 올릴 때 | "앱 올려줘" (`store-release`) |
 
@@ -151,11 +150,11 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 
 - **단계 스킬** — 아이디어에서 MVP까지 가는 **6단계 본줄기를 진행하는 스킬**입니다. 지금은 `idea-to-mvp` 하나뿐이고, 이 하나를 여러 번 불러 단계를 하나씩 밟아 갑니다.
 - **출시 스킬** — main의 커밋을 **실서비스로 내보내는 스킬**입니다. 사용자가 "올려줘"라고 할 때만 메인 세션이 직접 부르고, 서브에이전트에 맡기지 않습니다.
-- **공통 스킬** — 몇 단계에 있든 **필요할 때마다 꺼내 쓰는 스킬**입니다. 작업을 시작하고 마무리하고 되돌리는 일, 디자인을 다루는 일처럼 단계와 상관없이 계속 반복되는 작업들입니다.
+- **공통 스킬** — 몇 단계에 있든 **필요할 때마다 꺼내 쓰는 스킬**입니다. 작업을 시작하고 마무리하고 되돌리는 일처럼 단계와 상관없이 계속 반복되는 작업들입니다.
 
 | 종류 | 이름 | 역할 |
 |---|---|---|
-| 단계 스킬 | `idea-to-mvp` | 6단계: Intent(인터뷰) · Mockup(2-0 개발환경 · 2-1 목업 · 2-2 디자인 개선 · 2-3 개성 입히기 — 대담·혁신·파격 세 판 중 고르기 · 2-4 머무는 공간(선택) — 사용자가 들어가 둘러보는 화면 하나를 따로 깊게) · FrontendBuild(플레이 내부 테스트까지) · BackendBuild(4-0~4-3 — Firebase·로그인·계측) · MarketResearch · MvpLaunch(통과 기준). 2단계부터 실제 앱과 같은 Flutter 코드로 화면을 만들어 목업 캔버스(만든 화면을 폰 두 크기로 나란히 펼쳐 아이패드 시뮬레이터에 띄우는 개발용 앱)에서 보고, 그 코드를 끝까지 이어 짓습니다 |
+| 단계 스킬 | `idea-to-mvp` | 6단계: Intent(인터뷰) · Mockup(K-스타일 하네스가 인터뷰 정리 한 장으로 앱 화면 전부를 폰 크기 웹 시안으로 그림) · FrontendBuild(바닥 깔기 → 시안을 같은 모습의 Flutter 앱으로 옮기기 → 검사·정리 → 실서비스 방식 앱 번들) · BackendBuild(4-0~4-3 — Firebase·로그인·계측) · MarketResearch · MvpLaunch(통과 기준). 3단계에서 지은 Flutter 코드를 끝까지 이어 짓습니다 |
 | 출시 스킬 | `backend-release` | main의 보안 규칙·색인·서버 함수·Hosting 웹 페이지·Remote Config를 실서비스 Firebase에 배포. 맨 앞에서 「실서비스 배포 전 확인」을 돌립니다 |
 | 출시 스킬 | `store-release` | main의 커밋으로 실서비스 앱 번들(AAB — 구글이 기기마다 알맞게 쪼개 주는 묶음 파일)을 만들어 구글 플레이 트랙에 올림 — 빌드 번호 올리기·업로드 키 연결·서명 확인·태그 |
 | 공통 스킬 | `project-init` | 프로젝트에 하네스 적용 — `payload/`를 프로젝트 루트에 복사 + 훅 등록 설정 병합 + AGENTS.md 뼈대 생성. 이미 적용된 프로젝트에서 재실행하면 최신 원본과 비교해 동기화 |
@@ -165,7 +164,6 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 | 공통 스킬 | `code-cleanup` | 지난 정리 뒤 바뀐 `lib/`·`functions/src/` 코드만 정리 — 검토 하나(재사용·단순화·효율·깊이)가 한 번 읽고, 반영 하나가 화면 동작을 바꾸지 않는 것만 고친 뒤 `chore: 코드 정리 반영` 표시 커밋 |
 | 공통 스킬 | `ship-task` | done-task가 부르는 내부 스킬(fork) — push → PR 생성 → (오너면) CI 대기 → squash 머지 → 브랜치 정리. 직접 부를 일 없음 |
 | 공통 스킬 | `rewind-task` | 자동 저장 시점으로 되돌리기 — 후보 표를 보여 준 뒤 파일·브랜치·되감기 중 선택. 사용자만 부릅니다 |
-| 공통 스킬 | `design-system` | Flutter(Material 3) 위의 3단 토큰 계층(foundation→semantic→component) + 조립 계층(frame·pattern) 디자인 시스템 방법론 — 화면·부품·토큰을 만들거나 수정할 때 참조 |
 | 공통 스킬 | `harness-diet` | 지시 문서(AGENTS.md·스킬·에이전트·rules)의 군살·중복·모순 검토 → 보고서 + 사람 결정 목록 (수정은 결정 후 별도) |
 | 공통 스킬 | `deep-research` | 질문을 여러 각도로 나눠 병렬 조사 → 주장마다 반박 시도 → 깨지지 않은 것만 출처·검증 상태를 달아 보고 |
 | 공통 스킬 | `transfer-ownership` | 프로젝트 소유를 다른 소유로 옮김 — 저장소·Firebase 두 프로젝트·플레이 앱·소셜 로그인 앱·AppsFlyer·AI 키를 순서대로 이전하고 계정 표를 다시 씀 |
@@ -214,7 +212,7 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 
 1. **폴더 이름 확인** — 영문 소문자·숫자·하이픈만 씁니다. 이 이름이 GitHub 저장소 이름이 됩니다. 다른 글자가 섞이면 바꾼 이름을 제안하고 확인받습니다(「카페 예약」 → `cafe-booking`). 같은 이름의 폴더가 이미 있고 비어 있지 않으면 멈추고 다른 이름을 묻습니다.
 2. **폴더 만들기** — 하네스 저장소 옆, 즉 같은 부모 폴더 아래(`~/dev/cafe-booking`)에 만듭니다. 세션 폴더 밖에 쓰는 일이라 클로드 코드가 명령마다 허용 창을 띄울 수 있습니다 — 뜨면 「허용」을 누릅니다.
-3. **하네스 깔기** — [§5.3](#53-프로젝트에-무엇이-생기나)의 파일들을 만듭니다. 도중에 **프로젝트 소유(개인/회사/그 밖의 조직)** 하나만 물어봅니다. 소유 답과 함께 서비스별 계정(GitHub·구글 플레이 콘솔·Firebase·광고·AI 키 등)을 물어 `AGENTS.md`의 「소유와 계정」 표를 채웁니다(모르는 항목은 `(확인 필요)` — 그 서비스가 처음 필요해지는 단계에서 채웁니다). 이후 저장소·Firebase 프로젝트·플레이 앱이 전부 그 표의 계정으로만 만들어지도록 확인이 걸립니다. 서비스 이름·한 줄 정의·타겟은 여기서 묻지 않습니다 — `/idea-to-mvp` 1단계가 물어 함께 다듬은 뒤 `AGENTS.md` 상단에 써넣습니다. 앱 패키지 이름(`app.example` 같은 앱의 고유 이름)도 여기서 정하지 않습니다 — 2단계 첫머리(2-0)에서 확인받아 적습니다.
+3. **하네스 깔기** — [§5.3](#53-프로젝트에-무엇이-생기나)의 파일들을 만듭니다. 도중에 **프로젝트 소유(개인/회사/그 밖의 조직)** 하나만 물어봅니다. 소유 답과 함께 서비스별 계정(GitHub·구글 플레이 콘솔·Firebase·광고·AI 키 등)을 물어 `AGENTS.md`의 「소유와 계정」 표를 채웁니다(모르는 항목은 `(확인 필요)` — 그 서비스가 처음 필요해지는 단계에서 채웁니다). 이후 저장소·Firebase 프로젝트·플레이 앱이 전부 그 표의 계정으로만 만들어지도록 확인이 걸립니다. 서비스 이름·한 줄 정의·타겟은 여기서 묻지 않습니다 — `/idea-to-mvp` 1단계가 물어 함께 다듬은 뒤 `AGENTS.md` 상단에 써넣습니다. 앱 패키지 이름(`app.example` 같은 앱의 고유 이름)도 여기서 정하지 않습니다 — 3단계 첫머리(바닥 깔기)에서 확인받아 적습니다.
 4. **첫 커밋과 GitHub 올리기** — main에 첫 커밋을 하고, 이어서 `github-connect`가 git 확인 → gh·jq 설치 → GitHub 토큰 → 저장소 만들기 → 첫 push까지 합니다. 가입·로그인·권한 창처럼 사람만 되는 일이 나오면 화면 이름·버튼 이름으로 한 단계씩 알려 주고 기다립니다. 이 첫 커밋·첫 push만 main에 바로 들어가는 예외입니다(빈 저장소라 리뷰할 화면도 배포도 없습니다).
 5. **새 세션 열기** — 끝나면 Claude가 "이제 `<폴더 경로>`에서 새 세션을 여세요"라고 알려 줍니다. 그 폴더에서 세션을 새로 열고 `/idea-to-mvp`를 치거나 "인터뷰 시작하자"라고 하면 1단계가 시작됩니다. 새 세션은 열 때부터 하네스가 들어 있어 스킬·에이전트·훅이 바로 잡힙니다. 하네스 저장소 세션에서는 1단계를 시작하지 않습니다 — 산출물이 하네스 저장소에 쌓입니다.
 
@@ -233,14 +231,14 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 `/project-init`이 프로젝트에 만드는 것들입니다. `.github/workflows/ci.yml`까지는 원본 `payload/`에서 같은 경로로 복사돼 오는 것이고, `AGENTS.md`부터는 스킬이 따로 만듭니다.
 
 - **`.claude/skills/`·`.claude/agents/`·`.claude/hooks/`** — 세션을 열 때 등록돼 스킬·서브에이전트·훅이 작동합니다. 스킬 본문은 부를 때마다 읽어서 고치면 다음 호출부터 바로 반영되고, 에이전트 정의는 응답을 한 번 끝낸 다음 턴부터, 훅은 바뀐 다음 명령부터 지금 세션에 잡힙니다([§6.3](#63-언제부터-적용되나)).
-- **`.claude/scripts/`** — 실행기 `with-owner.sh`(gh·Firebase CLI·fastlane처럼 키가 필요한 명령을 이 컴퓨터의 계정 장부 키로 돌립니다)와 3단계 내보내기 전 디자인 규칙 검사 `design-check.sh`, 빌드 잠금 `build-lock.sh`(한 맥에서 여러 프로젝트가 돌 때 안드로이드·iOS 빌드와 골든 테스트를 맥 전체에서 한 번에 하나만 돌립니다), 그리고 단계 이름표 `stage-tag.sh`(idea-to-mvp 단계가 끝날 때와 판을 고르기 직전에 지금 모습을 커밋하고 `stage/<이름>` 태그를 붙여 GitHub에 올립니다 — 나중에 그때 모습으로 돌아가 볼 수 있습니다), 지난 단계 그림 찍기 `stage-shots.sh`(단계 이름표의 코드를 임시 폴더에 꺼내 주요 화면의 평소 모습을 그림으로 찍습니다 — 목업 캔버스의 「단계」 보기가 이 그림으로 지난 단계와 지금 앱을 한 판에 나란히 보여 줍니다), 출시판 덮어 설치 `android-release-check.sh`(지난 APK를 `build/release-check/`에 남기고, 출시판을 빌드해 연결한 안드로이드폰에 덮어 설치한 뒤 켭니다 — 서명이 달라도 앱을 지우지 않고 멈춥니다), K-스타일 길 도구 `kstyle-run.mjs`(2단계 시안 준비·해제·가져오기)·`kstyle-tools-check.sh`(2단계 도구 확인)·`kstyle-sync.sh`(하네스 저장소 전용 — 플러그인 새 판 바꿔 끼우기).
+- **`.claude/scripts/`** — 실행기 `with-owner.sh`(gh·Firebase CLI·fastlane처럼 키가 필요한 명령을 이 컴퓨터의 계정 장부 키로 돌립니다)와 3단계 내보내기 전 디자인 규칙 검사 `design-check.sh`, 빌드 잠금 `build-lock.sh`(한 맥에서 여러 프로젝트가 돌 때 안드로이드·iOS 빌드와 골든 테스트를 맥 전체에서 한 번에 하나만 돌립니다), 그리고 단계 이름표 `stage-tag.sh`(idea-to-mvp 단계가 끝날 때와 판을 고르기 직전에 지금 모습을 커밋하고 `stage/<이름>` 태그를 붙여 GitHub에 올립니다 — 나중에 그때 모습으로 돌아가 볼 수 있습니다), 출시판 덮어 설치 `android-release-check.sh`(지난 APK를 `build/release-check/`에 남기고, 출시판을 빌드해 연결한 안드로이드폰에 덮어 설치한 뒤 켭니다 — 서명이 달라도 앱을 지우지 않고 멈춥니다), K-스타일 도구 `kstyle-run.mjs`(2단계 시안 준비·해제·가져오기)·`kstyle-tools-check.sh`(2단계 도구 확인)·`kstyle-sync.sh`(하네스 저장소 전용 — 플러그인 새 판 바꿔 끼우기).
 - **`.claude/rules/`** — 특정 종류의 파일을 다룰 때만 적용되는 세부 규칙 모음(문서 작성 규칙·보안 기본 규칙).
-- **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), 목업 캔버스(`mockup-canvas/`), 견본 지도 부품(`sample-map/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
+- **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), K-스타일 시안을 Flutter로 옮기는 틀(`kstyle-flutter/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
 - **`docs/git-workflow.md`** — 훅과 작업 스킬들이 따르는 git 작업 흐름을 사람이 읽으라고 정리해 둔 문서.
 - **`docs/account-check.md`** — 계정 확인 절차와 서비스별 함정. 첫 push·첫 배포·4단계 준비(4-0) 직전에 읽습니다.
 - **`.github/workflows/ci.yml`** — `done-task`가 머지 전에 통과를 기다리는 검사. 앱 코드는 형식·정적 분석·테스트·개발용 빌드, 서버 함수는 린트·빌드·테스트, 보안 규칙은 에뮬레이터 안 규칙 테스트를 돌립니다.
 - **`.gitignore`** — 원본의 `gitignore.template`에서 만듭니다. Flutter·Firebase 빌드 찌꺼기와 업로드 키(`*.jks`·`key.properties`)·서비스 계정 키 같은 비밀 파일을 git에서 막는 줄이 들어 있습니다. 이미 있으면 빠진 줄만 끝에 덧붙입니다.
-- **`AGENTS.md`** — 그 프로젝트의 **규칙 정본**입니다. Claude뿐 아니라 Codex 같은 다른 AI 도구도 읽고, 세션을 열 때 자동으로 읽히며 컴팩션(`/compact`·자동) 때 다시 읽힙니다 — 세션 중에 고친 건 다음 컴팩션이나 `/clear`부터 반영됩니다. 이것만은 그대로 복사되지 않고, 원본의 `AGENTS.md.template`에 소유·계정 답을 채워 만듭니다(서비스 정의 줄은 1단계가, 앱 패키지 이름 줄은 2-0이 채웁니다). 내용은 `<!-- BEGIN:project-rules -->` 마커 구역 안에 들어가고, 빈 자리는 프로젝트가 채워 나갑니다. 이미 있으면 덮어쓰지 않고 우리 구역만 덧붙입니다.
+- **`AGENTS.md`** — 그 프로젝트의 **규칙 정본**입니다. Claude뿐 아니라 Codex 같은 다른 AI 도구도 읽고, 세션을 열 때 자동으로 읽히며 컴팩션(`/compact`·자동) 때 다시 읽힙니다 — 세션 중에 고친 건 다음 컴팩션이나 `/clear`부터 반영됩니다. 이것만은 그대로 복사되지 않고, 원본의 `AGENTS.md.template`에 소유·계정 답을 채워 만듭니다(서비스 정의 줄은 1단계가, 앱 패키지 이름 줄은 3단계 바닥 깔기가 채웁니다). 내용은 `<!-- BEGIN:project-rules -->` 마커 구역 안에 들어가고, 빈 자리는 프로젝트가 채워 나갑니다. 이미 있으면 덮어쓰지 않고 우리 구역만 덧붙입니다.
 - **`CLAUDE.md`** — 내용이 `@AGENTS.md` 한 줄뿐인 포인터 파일. 규칙은 담지 않습니다. 클로드 코드가 버전·실행 환경에 따라 `AGENTS.md`를 혼자 읽지 못하는 경우가 있어서, 어디서 열어도 규칙이 읽히도록 이 한 줄을 둡니다.
 - **`.claude/settings.json`** — 원본의 `settings-hooks.json`에 적힌 훅 등록 내용이 이 파일에 합쳐집니다. 이미 있던 다른 설정은 그대로 둡니다.
 - **`.claude/harness-version`** — 지금 적용한 하네스가 어느 버전인지 적어 두는 표시 파일입니다([§6.4](#64-적용한-버전이-파일로-남는다)).
@@ -254,7 +252,7 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 
 **하네스 쪽으로는 아무것도 안 해도 됩니다.** 하네스 저장소는 내려받을 필요가 없습니다 — 프로젝트 저장소만 받으면 하네스를 다 씁니다.
 
-프로젝트 저장소를 내려받거나(clone) 당겨오면(pull) `.claude/` 안에 스킬·서브에이전트·훅·설정이 이미 커밋돼 있어서, 세션을 여는 순간 그대로 작동합니다. 개발 도구(Flutter·Android Studio 등)는 각자의 맥에 있어야 하니, 처음이면 2-0 개발환경 준비의 도구 점검만 돌리면 됩니다. 하네스가 개선돼서 프로젝트에 반영되는 일은 [§6](#6-업데이트--새-버전-받기)대로 한 사람이 해 두면 되고, 나머지 팀원은 프로젝트를 당겨오기만 하면 됩니다.
+프로젝트 저장소를 내려받거나(clone) 당겨오면(pull) `.claude/` 안에 스킬·서브에이전트·훅·설정이 이미 커밋돼 있어서, 세션을 여는 순간 그대로 작동합니다. 개발 도구(Flutter·Android Studio 등)는 각자의 맥에 있어야 하니, 처음이면 3단계 바닥 깔기의 도구 점검(`3-0-foundation.md` §2.1)만 돌리면 됩니다. 하네스가 개선돼서 프로젝트에 반영되는 일은 [§6](#6-업데이트--새-버전-받기)대로 한 사람이 해 두면 되고, 나머지 팀원은 프로젝트를 당겨오기만 하면 됩니다.
 
 ### 5.5 자주 막히는 두 가지
 
@@ -370,14 +368,15 @@ docs/harness-testing.md               # 하네스 시험하는 법 — 시험 �
 docs/eval-scenarios.md                # 실사고 재현 색인 — 스킬·에이전트·rules를 크게 고칠 때 되짚는다
 docs/design-notes.md                  # 설계 노트 — 지시 문서에서 덜어 낸 설계 이유가 옮겨 가는 자리
 docs/harness-plan-*.md                # 큰 개편 때 쓴 계획서 — 이력 문서라 고치지 않는다
+old-harness/                          # 닫은 옛 길(2단계를 Flutter 목업 캔버스로 만들던 길) 보관함 — 프로젝트에 복사되지 않는다
 .claude/                              # 이 저장소에 적용된 하네스 — payload/.claude/와 같은 내용
 payload/                              # 프로젝트 루트의 미러 — 이 구조 그대로 프로젝트에 복사된다
 payload/.claude/skills/               # 단계 스킬·출시 스킬·공통 스킬
 payload/.claude/agents/               # 서브에이전트
 payload/.claude/hooks/                # 훅 스크립트
-payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·지난 단계 그림 찍기 stage-shots.sh·출시판 덮어 설치 android-release-check.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
+payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·출시판 덮어 설치 android-release-check.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
 payload/.claude/rules/                # 특정 파일을 다룰 때만 적용되는 세부 규칙
-payload/.claude/templates/            # 앱 뼈대·Firebase·서명·목업 캔버스·견본 지도·Hosting 웹 페이지·fastlane·스토어 등록정보 틀
+payload/.claude/templates/            # 앱 뼈대·Firebase·서명·K-스타일 이식(kstyle-flutter)·Hosting 웹 페이지·fastlane·스토어 등록정보 틀
 payload/docs/git-workflow.md          # 훅·done-task가 참조하는 작업 흐름 문서
 payload/docs/account-check.md         # 계정 확인 절차·서비스별 함정 — 첫 push·첫 배포·4-0 직전에 읽는 온디맨드 문서
 payload/.github/workflows/ci.yml      # done-task가 머지 전 통과를 기다리는 검사(앱·서버 함수·보안 규칙)
@@ -397,5 +396,5 @@ payload/gitignore.template            # (예외) 복사 아님 — 프로젝트 
 하네스를 고친 뒤에는 옆에 시험 프로젝트를 만들어 실제로 돌려 봅니다. 방법은 [`docs/harness-testing.md`](docs/harness-testing.md)에 있고, 줄기는 이렇습니다.
 
 1. **시험 범위** — 3단계의 「이 맥에서 실서비스 방식 앱 번들(AAB) 빌드」까지만 돌립니다. Firebase 프로젝트와 플레이 콘솔 앱은 만들지 않습니다.
-2. **동시에 돌리는 시험 세션은 처음엔 2개까지** — Flutter 개발은 아이패드 시뮬레이터·목업 캔버스 코멘트 서버·안드로이드 빌드 도구·USB로 연결한 폰처럼 맥 한 대에 하나뿐인 것을 나눠 씁니다. 하네스는 프로젝트 이름을 붙인 전용 시뮬레이터, 빈 포트를 찾아 뜨는 코멘트 서버, 맥 전체에서 무거운 빌드를 하나씩 돌리는 빌드 잠금으로 이 충돌을 막습니다. 폰을 어느 세션이 쓸지는 사람이 정합니다. 2개로 돌려 이 장치들이 지켜지는 것을 확인한 뒤에 늘립니다.
+2. **동시에 돌리는 시험 세션은 처음엔 2개까지** — Flutter 개발은 시뮬레이터·K-스타일 캔버스 서버 포트·안드로이드 빌드 도구·USB로 연결한 폰처럼 맥 한 대에 하나뿐인 것을 나눠 씁니다. 하네스는 프로젝트 이름을 붙인 전용 시뮬레이터, 맥 전체에서 무거운 빌드를 하나씩 돌리는 빌드 잠금으로 이 충돌을 막습니다. 폰을 어느 세션이 쓸지는 사람이 정합니다. 2개로 돌려 이 장치들이 지켜지는 것을 확인한 뒤에 늘립니다.
 3. **시험 폴더와 시험 저장소는 시험이 끝나면 사람이 정리합니다** — GitHub 저장소 삭제는 사람 몫입니다.

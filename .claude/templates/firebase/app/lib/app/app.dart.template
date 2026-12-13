@@ -9,8 +9,8 @@ import 'router.dart';
 
 /// 앱 바깥 틀 — 라우터·문구 파일·테마를 잇습니다.
 ///
-/// 테마는 디자인 시스템(`lib/core/design/`)을 들인 뒤
-/// `theme: buildAppTheme(AppTokens.light)`로 잇습니다 — 목업 캔버스와 같은 값.
+/// 테마는 이식 준비가 K-스타일 토큰을 놓은 뒤
+/// `theme: buildKsTheme(ksTokens)`로 잇습니다.
 ///
 /// [devRoutes]·[devBranchRoutes]는 라우터의 개발용 경로 주입 자리로 그대로
 /// 넘깁니다(`router.dart`). 개발용 진입점만 채웁니다.

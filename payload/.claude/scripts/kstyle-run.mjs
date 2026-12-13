@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// kstyle-run.mjs — K-스타일 길(layout=v2)의 2단계(K-스타일 목업 — 모바일 웹 시안 HTML, 폭 375)를 준비·해제하고, 결과를 기록 자리로 가져온다.
+// kstyle-run.mjs — idea-to-mvp 2단계(K-스타일 목업 — 모바일 웹 시안 HTML, 폭 375)를 준비·해제하고, 결과를 기록 자리로 가져온다.
 // Node 18 이상, 의존 없음. 화면은 HTML로 그리고, Flutter로 옮기는 일은 3단계가 한다.
 //
 // K-스타일 플러그인(.claude/vendor/k-style-ui-ux/ — 고치지 않는다)을 이 컴퓨터의 이 프로젝트에만(로컬 범위, .claude/settings.local.json) 등록한다.

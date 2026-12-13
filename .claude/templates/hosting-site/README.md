@@ -8,7 +8,7 @@
 
 1. [파일](#1-파일)
 2. [플레이 요건과 이 틀](#2-플레이-요건과-이-틀)
-3. [3단계에서 먼저 띄우기](#3-3단계에서-먼저-띄우기)
+3. [플레이 준비 때 먼저 띄우기](#3-플레이-준비-때-먼저-띄우기)
 4. [4-0에서 합치기](#4-4-0에서-합치기)
 5. [출시 단계 바꾸기 — RELEASE_PHASE](#5-출시-단계-바꾸기--release_phase)
 6. [계정 삭제 요청 처리](#6-계정-삭제-요청-처리)
@@ -63,9 +63,9 @@
 
 폼은 플레이 도움말이 허락하는 방법 중 하나입니다(폼·삭제를 시작하는 링크·고객 지원 메일). 폼을 아직 켜지 않은 3단계에는 메일 안내로 같은 요건을 맞춥니다.
 
-## 3. 3단계에서 먼저 띄우기
+## 3. 플레이 준비 때 먼저 띄우기
 
-**왜 3단계에서?** 3단계에서 첫 앱을 내부 테스트에 올리려면 플레이 「앱 콘텐츠」 신고에 개인정보처리방침 웹 주소가 필요할 수 있습니다. 그런데 Firebase는 4단계에 붙습니다. 그래서 `4-0-backend-prep.md` §3.2(Firebase 프로젝트 만들기)를 앞당겨, **실서비스 프로젝트와 Hosting만** 먼저 만듭니다. 앱은 아직 Firebase에 붙이지 않습니다.
+**왜 먼저?** 4단계 전에(3단계 끝에 「앱 올려줘」 — `4-0-backend-prep.md` §3.7) 첫 앱을 내부 테스트에 올리려면 플레이 「앱 콘텐츠」 신고에 개인정보처리방침 웹 주소가 필요할 수 있습니다. 그런데 Firebase는 4단계에 붙습니다. 그래서 `4-0-backend-prep.md` §3.2(Firebase 프로젝트 만들기)를 앞당겨, **실서비스 프로젝트와 Hosting만** 먼저 만듭니다. 앱은 아직 Firebase에 붙이지 않습니다.
 
 순서는 이렇습니다.
 
@@ -80,7 +80,7 @@
    cd hosting && fnm exec --using=../.nvmrc -- npm install --save-dev --save-exact firebase-tools && cd ..
    ```
 
-   Firebase CLI를 `hosting/`에 따로 까는 이유 — 최상위 `package.json`·`firebase.json`·`.firebaserc`는 4-0에서 앱 뼈대 틀(backend 묶음)이 넣는데, 그 스크립트는 이미 있는 파일을 덮어쓰지 않고 멈춥니다. 3단계 것을 `hosting/` 안에 가둬 두면 4-0에서 부딪히지 않습니다. `hosting/node_modules` 안의 Dart 견본 파일은 `flutter analyze`가 읽어 오류를 냅니다(앱 뼈대 틀 README 「실측 메모」). 2-0에서 앱 뼈대 틀의 분석 제외 조각(`snippets/analysis_options-exclude.yaml`)을 넣었다면 `- hosting/**`가 이미 있습니다. 없으면 `analysis_options.yaml`의 `analyzer: exclude:`에 그 한 줄을 더합니다(웹 페이지 폴더는 Dart가 아닙니다).
+   Firebase CLI를 `hosting/`에 따로 까는 이유 — 최상위 `package.json`·`firebase.json`·`.firebaserc`는 4-0에서 앱 뼈대 틀(backend 묶음)이 넣는데, 그 스크립트는 이미 있는 파일을 덮어쓰지 않고 멈춥니다. 3단계 것을 `hosting/` 안에 가둬 두면 4-0에서 부딪히지 않습니다. `hosting/node_modules` 안의 Dart 견본 파일은 `flutter analyze`가 읽어 오류를 냅니다(앱 뼈대 틀 README 「실측 메모」). 3단계 바닥 깔기에서 앱 뼈대 틀의 분석 제외 조각(`snippets/analysis_options-exclude.yaml`)을 넣었다면 `- hosting/**`가 이미 있습니다. 없으면 `analysis_options.yaml`의 `analyzer: exclude:`에 그 한 줄을 더합니다(웹 페이지 폴더는 Dart가 아닙니다).
 5. **[AI] 내용을 채웁니다** — `site-config.js`는 `releasePhase: 'pre-register'`, `deletionForm: false`. 개인정보처리방침은 **지금 앱이 실제로 하는 것**만 적습니다 — 3단계 앱은 데이터를 폰 안에만 저장하고 서버로 보내지 않으므로, 위탁·국외 이전·광고 ID 줄은 지금 해당이 없으면 지우고 4단계에서 다시 넣습니다(`4-2-backend-auth.md` §9).
 6. **[사람] 내 컴퓨터에서 열어 봅니다** — `python3 -m http.server --directory hosting/public 8080`을 AI가 띄우고, 사람이 `http://localhost:8080/privacy.html` 등을 엽니다. 주소에서 `.html`을 빼는 것(`/privacy`)은 Hosting에서만 됩니다. 다 보면 AI가 띄운 그 서버만 끕니다.
 7. **머지** — 3단계 브랜치를 합칠 때 함께 들어갑니다(`/done-task`).
