@@ -84,11 +84,16 @@ def run(out: Path, shot=None):
             page.click("#zoom")          # 처음 배율·위치로
             page.wait_for_timeout(200)
 
-            # (3) 카드 클릭 → 모달, Esc → 닫힘
-            box = page.evaluate("""() => { const pr = document.getElementById('screens').getBoundingClientRect();
-                for (const c of document.querySelectorAll('.cover')) { const r = c.getBoundingClientRect();
-                  if (r.top > pr.top && r.top + 40 < pr.bottom && r.left > pr.left && r.right < pr.right) return {x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, (pr.bottom - r.top) / 2)}; }
-                return null; }""")
+            # (3) 카드 클릭 → 모달, Esc → 닫힘 (판 위 글이 길어 첫 위치에 카드가 없으면 휠로 내려 찾는다)
+            box = None
+            for _ in range(12):
+                box = page.evaluate("""() => { const pr = document.getElementById('screens').getBoundingClientRect();
+                    for (const c of document.querySelectorAll('.cover')) { const r = c.getBoundingClientRect();
+                      if (r.top > pr.top && r.top + 40 < pr.bottom && r.left > pr.left && r.right < pr.right) return {x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, (pr.bottom - r.top) / 2)}; }
+                    return null; }""")
+                if box:
+                    break
+                page.mouse.move(700, 500); page.mouse.wheel(0, 300); page.wait_for_timeout(150)
             if box:
                 page.mouse.click(box["x"], box["y"])
                 page.wait_for_timeout(250)

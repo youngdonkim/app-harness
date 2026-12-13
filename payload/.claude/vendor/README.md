@@ -3,6 +3,7 @@
 K-스타일 UI/UX 플러그인(`k-style-ui-ux/`)을 **고치지 않고** 통째로 넣어 둔 자리입니다. 2단계(목업)가 이 플러그인을 씁니다.
 
 - `k-style-ui-ux/` — 플러그인 원본 그대로. **이 안의 파일은 고치지 않는다.** 고칠 거리가 있으면 K-스타일 저장소(`vmc-inner-circle/k-style-ui-ux`)에 올려 반영한 뒤 받는다.
+  - **예외 하나 — 아직 K-스타일 저장소에 안 합쳐진 로컬 수정이 있다:** `core/scripts/canvas_template.html`의 캔버스 첫머리(큰 제목·누구를 위한 앱인가·핵심 장치·정한 것 뺀 것)를 읽기 쉽게 고친 것. 같은 수정이 K-스타일 원본 브랜치 `feat/canvas-intro-readability`에 있다. 첫머리가 길어져 처음 위치에서 폰 화면이 안 보일 수 있어, `core/scripts/canvas_test.py`의 카드 누르기 검사에 K-스타일 0.19.2와 같은 「안 보이면 휠로 내려 찾기」도 넣었다. `kstyle-sync.sh`로 다시 받으면 이 수정이 덮어써지니, 받기 전에 받을 판에 이 수정이 들어 있는지 확인한다. 들어 있으면 이 줄을 지운다.
 - `LICENSE-kstyle.txt` — K-스타일 라이선스. 폴더와 함께 다닌다.
 - `k-style-ui-ux.VERSION` — 출처 저장소·버전·커밋·받은 날. 갱신 때 스크립트가 다시 쓴다.
 - `sim_user.md` — 자동 시험(loop)의 가상 사용자 지시문. K-스타일 `loop/sim_user.md` 사본이고 `kstyle-run.mjs headless`만 읽는다(플러그인 폴더 밖에 둔 이유: 플러그인 파일을 건드리지 않으려고).
