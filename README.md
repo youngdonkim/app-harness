@@ -172,7 +172,6 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 | 서브에이전트 | `git-flow` | `new-task`·`ship-task`·`rewind-task`의 실제 실행자 |
 | 서브에이전트 | `harness-auditor` | `harness-diet`의 회차별 감사관 — 지시 문서를 읽기 전용으로 정독해 판정만 반환 |
 | 서브에이전트 | `ux-writing-reviewer` | 화면 문구(`.dart`·`.arb`)와 스토어 등록정보 문구를 UX writing 원칙과 대조해 직접 교정 |
-| 서브에이전트 | `delegation-integrator` | 타 코딩 에이전트 연동 조사·설치·테스트·위임 스킬 생성/갱신 |
 | 훅 | `no-main-push` | main 브랜치에 바로 올리는 것을 차단 (PR 검토 흐름 강제). 예외는 원격에 main이 아직 없을 때의 첫 push 하나 |
 | 훅 | `owner-runner-guard` | 키가 필요한 CLI(gh·Firebase CLI·FlutterFire CLI·fastlane)를 실행기 없이 부르면 차단 — 컴퓨터에 남은 다른 계정 로그인으로 도는 것을 막음 |
 | 훅 | `auto-wip-commit` | 응답이 끝날 때마다 작업 브랜치에 진행 중 커밋(wip)을 자동 생성. 이름이 비밀 파일 꼴(`.env`·`*.key`·`*.pem`·`credentials.json` 등)인 파일은 커밋에서 뺌 |
@@ -236,7 +235,7 @@ git clone https://github.com/youngdonkim/app-harness.git ~/dev/app-harness
 - **`.claude/skills/`·`.claude/agents/`·`.claude/hooks/`** — 세션을 열 때 등록돼 스킬·서브에이전트·훅이 작동합니다. 스킬 본문은 부를 때마다 읽어서 고치면 다음 호출부터 바로 반영되고, 에이전트 정의는 응답을 한 번 끝낸 다음 턴부터, 훅은 바뀐 다음 명령부터 지금 세션에 잡힙니다([§6.3](#63-언제부터-적용되나)).
 - **`.claude/scripts/`** — 실행기 `with-owner.sh`(gh·Firebase CLI·fastlane처럼 키가 필요한 명령을 이 컴퓨터의 계정 장부 키로 돌립니다)와 3단계 내보내기 전 디자인 규칙 검사 `design-check.sh`, 빌드 잠금 `build-lock.sh`(한 맥에서 여러 프로젝트가 돌 때 안드로이드·iOS 빌드와 골든 테스트를 맥 전체에서 한 번에 하나만 돌립니다), 그리고 단계 이름표 `stage-tag.sh`(idea-to-mvp 단계가 끝날 때와 판을 고르기 직전에 지금 모습을 커밋하고 `stage/<이름>` 태그를 붙여 GitHub에 올립니다 — 나중에 그때 모습으로 돌아가 볼 수 있습니다), 지난 단계 그림 찍기 `stage-shots.sh`(단계 이름표의 코드를 임시 폴더에 꺼내 주요 화면의 평소 모습을 그림으로 찍습니다 — 목업 캔버스의 「단계」 보기가 이 그림으로 지난 단계와 지금 앱을 한 판에 나란히 보여 줍니다), 출시판 덮어 설치 `android-release-check.sh`(지난 APK를 `build/release-check/`에 남기고, 출시판을 빌드해 연결한 안드로이드폰에 덮어 설치한 뒤 켭니다 — 서명이 달라도 앱을 지우지 않고 멈춥니다).
 - **`.claude/rules/`** — 특정 종류의 파일을 다룰 때만 적용되는 세부 규칙 모음(문서 작성 규칙·보안 기본 규칙).
-- **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), 목업 캔버스(`mockup-canvas/`), 견본 지도 부품(`sample-map/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`), `delegation-integrator`가 쓰는 문서 틀(sources·status).
+- **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), 목업 캔버스(`mockup-canvas/`), 견본 지도 부품(`sample-map/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
 - **`docs/git-workflow.md`** — 훅과 작업 스킬들이 따르는 git 작업 흐름을 사람이 읽으라고 정리해 둔 문서.
 - **`docs/account-check.md`** — 계정 확인 절차와 서비스별 함정. 첫 push·첫 배포·4단계 준비(4-0) 직전에 읽습니다.
 - **`.github/workflows/ci.yml`** — `done-task`가 머지 전에 통과를 기다리는 검사. 앱 코드는 형식·정적 분석·테스트·개발용 빌드, 서버 함수는 린트·빌드·테스트, 보안 규칙은 에뮬레이터 안 규칙 테스트를 돌립니다.
@@ -378,7 +377,7 @@ payload/.claude/agents/               # 서브에이전트
 payload/.claude/hooks/                # 훅 스크립트
 payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·지난 단계 그림 찍기 stage-shots.sh·출시판 덮어 설치 android-release-check.sh
 payload/.claude/rules/                # 특정 파일을 다룰 때만 적용되는 세부 규칙
-payload/.claude/templates/            # 앱 뼈대·Firebase·서명·목업 캔버스·견본 지도·Hosting 웹 페이지·fastlane·스토어 등록정보 틀, delegation-integrator 문서 틀
+payload/.claude/templates/            # 앱 뼈대·Firebase·서명·목업 캔버스·견본 지도·Hosting 웹 페이지·fastlane·스토어 등록정보 틀
 payload/docs/git-workflow.md          # 훅·done-task가 참조하는 작업 흐름 문서
 payload/docs/account-check.md         # 계정 확인 절차·서비스별 함정 — 첫 push·첫 배포·4-0 직전에 읽는 온디맨드 문서
 payload/.github/workflows/ci.yml      # done-task가 머지 전 통과를 기다리는 검사(앱·서버 함수·보안 규칙)

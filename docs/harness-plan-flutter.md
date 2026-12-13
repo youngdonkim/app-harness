@@ -154,7 +154,6 @@
 | `agents/git-flow.md` | 그대로 | |
 | `agents/harness-auditor.md` | 일부 고침 | 점검 F의 「Next.js + `src/` 구조에서 글롭이 걸리는지」를 Flutter·Firebase 구조(`lib/`·`android/`·`ios/`·`functions/`·`firestore.rules`) 기준으로 |
 | `agents/ux-writing-reviewer.md` | 일부 고침 | 설명 줄의 「Next.js 화면·컴포넌트」를 「Flutter 화면(.dart)과 다국어 문구 파일(.arb)」로. 스토어 등록정보 문구(`fastlane/metadata/`)와 Hosting 페이지 문구도 검토 대상이라고 더합니다 |
-| `agents/delegation-integrator.md` | 그대로 | |
 
 ### 2.6 훅·스크립트·틀
 
@@ -167,7 +166,6 @@
 | `scripts/design-check.sh` | 새로 씀 | grep 검사를 Dart 코드 기준으로 다시 짭니다(§3.5) |
 | `templates/mockup-canvas/` 전체 | 새로 씀 | Next.js 라우트·iframe 캔버스·Playwright → iPad 시뮬레이터용 Flutter 캔버스 진입점·코멘트 서버·Dart 도구 스크립트(§3.6). 옛 `.tsx`·`.ts`·`.mjs` 틀은 전부 삭제 |
 | `templates/sample-map/` 전체 | 새로 씀 | MapLibre GL JS(웹) → Flutter 지도 부품. 키 없는 OpenFreeMap 스타일과 「출처 표시를 지우지 않는다」는 결정은 그대로 둡니다 |
-| `templates/status-template.md`·`sources-template.md` | 그대로 | |
 
 ### 2.7 새로 생기는 파일
 

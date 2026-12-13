@@ -118,8 +118,8 @@ wip: <사용자 프롬프트 힌트> — <파일1>, <파일2> 외 N개 (X files 
 
 | # | 커밋번호 | 언제      | 무슨 얘기 하다가 (힌트) | 바뀐 파일 · 증감                                |
 | - | -------- | --------- | ----------------------- | ----------------------------------------------- |
-| 1 | `ed3523a` | 3시간 전  | ㅇㅇ                    | components.md, App.jsx 외 1개 (+55 −9) |
-| 2 | `3797c4d` | 4시간 전  | 색깔 이거 말고 다른거… | components.md, HomeScreen.jsx (+37 −12)          |
+| 1 | `ed3523a` | 3시간 전  | ㅇㅇ                    | components.md, app.dart 외 1개 (+55 −9) |
+| 2 | `3797c4d` | 4시간 전  | 색깔 이거 말고 다른거… | components.md, home_screen.dart (+37 −12)          |
 
 **힌트만 보여주지 마라.** 힌트는 사용자의 마지막 말을 60글자로 자른 것이라 `ㅇㅇ`, `ㄱㄱ` 같은 짧은 승인일 때가 많다. (구버전 훅이 만든 옛 커밋에는 한글이 중간에서 잘려 깨진 힌트도 남아 있을 수 있다.) **시각·파일 목록·증감 숫자를 같이 보여줘야** 사용자가 어느 시점인지 알아본다. 이게 이 스킬의 핵심이다.
 
@@ -205,7 +205,7 @@ git log $(git merge-base origin/main recover-<N>)..recover-<N> --format='%h|%ar|
     → 가장 확실하지만 되돌린 뒤 작업이 사라집니다. 아직 GitHub에 밀어넣지(push) 않은 브랜치에서만 안전합니다.
 
 재호출 예시:
-  `/rewind-task 3번으로 src/screens/HomeScreen.jsx 만 되살려줘`
+  `/rewind-task 3번으로 lib/features/home/home_screen.dart 만 되살려줘`
   `/rewind-task 3번을 새 브랜치 fix/home-retry 로 살려줘`
   `/rewind-task 3번으로 통째로 되감아줘`
 ```
