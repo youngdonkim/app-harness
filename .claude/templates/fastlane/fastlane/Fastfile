@@ -1,6 +1,6 @@
 # Fastfile — 플레이에 올리는 일을 이 한 파일에 모읍니다.
 #
-# 부르는 꼴 (프로젝트 맨 위, main에서만, 실행기를 앞에 붙여서):
+# 부르는 꼴 (프로젝트 맨 위, 보낸 커밋(HEAD = origin/main)에서만, 실행기를 앞에 붙여서):
 #   .claude/scripts/with-owner.sh bundle exec fastlane <lane> [이름:값 ...]
 #
 # lane 목록
@@ -16,7 +16,7 @@
 # 트랙 이름(플레이 API 기준): internal(내부 테스트) · alpha(비공개 테스트) · beta(공개 테스트) · production(프로덕션)
 #
 # 지키는 것
-#   - main에서만, 커밋 안 된 변경이 없을 때만 돕니다(before_all). 감시 훅도 main이 아니면 막습니다.
+#   - HEAD = origin/main이고 커밋 안 된 변경이 없을 때만 돕니다(before_all). 감시 훅도 같은 조건으로 막습니다.
 #   - 서비스 계정 키는 장부의 PLAY_SERVICE_ACCOUNT_FILE(실행기가 넣음)로만 받습니다. 키 내용·비밀번호를 여기 적지 않습니다.
 #   - 앱 번들이 개발용(debug) 서명이면 올리지 않습니다.
 #   - 스토어 정보는 git으로 관리하는 metadata/ 폴더가 정본입니다. 콘솔에서 바꾼 것은 다음 listing 때 덮입니다.
@@ -82,7 +82,11 @@ def check_upload_signature!(aab)
 end
 
 before_all do
-  ensure_git_branch(branch: "^main$")
+  # 보낸 커밋 위에서만 올린다 — 브랜치 이름이 아니라 「HEAD = origin/main」으로 본다(owner-runner-guard 훅과 같은 뜻).
+  # 로컬 main에는 보내지 않은 wip가 있을 수 있고, 급한 고침·되돌리기 폴더는 브랜치가 없을 수 있다.
+  head = `git -C "#{ROOT}" rev-parse HEAD`.strip
+  sent = `git -C "#{ROOT}" rev-parse -q --verify refs/remotes/origin/main`.strip
+  UI.user_error!("HEAD가 GitHub main(origin/main)과 다릅니다 — 「보내줘」로 보낸 커밋에서만 올립니다") if sent.empty? || head != sent
   ensure_git_status_clean
   key = ENV["PLAY_SERVICE_ACCOUNT_FILE"].to_s
   UI.user_error!("서비스 계정 키가 없습니다 — 실행기(.claude/scripts/with-owner.sh)를 앞에 붙여 부르고, 장부의 PLAY_SERVICE_ACCOUNT_FILE을 확인하세요") unless !key.empty? && File.file?(key)

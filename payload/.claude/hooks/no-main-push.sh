@@ -1,10 +1,12 @@
 #!/bin/bash
 # no-main-push.sh — PreToolUse(Bash) guard
 #
-# main 브랜치에 직접 push 차단. PR 워크플로 우회 방지.
+# main 직접 push와 force push를 막는다. main 보내기는 「보내줘」 뒤 sync-main만 한다.
+# (스크립트 안의 push는 이 훅이 보지 않는다 — 훅은 Bash 명령 줄만 본다. 그래서
+#  .claude/scripts/sync-main.sh send … 명령 줄은 git 명령이 아니라 그대로 통과한다.)
 #
 # 차단 대상:
-#   - git push to main (PR 워크플로 우회 차단)
+#   - git push to main (검사·묶기를 건너뛰는 직접 보내기 차단)
 #       - 명령어에 main이 명시된 경우 (예: git push origin main)
 #       - refspec으로 main을 겨냥하는 경우 (예: git push origin HEAD:main,
 #         git push origin feature:refs/heads/main, git push origin --delete main)
@@ -49,13 +51,14 @@
 # 각 sub-command의 첫 토큰이 git일 때만 검사.
 # → commit message 등 quote 안 텍스트의 우연한 매칭 회피.
 #
-# 이 저장소는 앱이라 main에 머지해도 저절로 어디에 배포되지는 않는다. 실서비스로
-# 나가는 것(플레이 트랙 올리기·실서비스 Firebase 배포)은 언제나 main의 커밋에서
-# store-release·backend-release 절차로 만든다. 그래서 main은 「PR로 검토를 거친
-# 커밋만 있는 자리」여야 하고, main 직접 push 차단이 그 보장의 본질이다.
+# 이 저장소는 앱이라 GitHub main에 올려도 저절로 어디에 배포되지는 않는다. 실서비스로
+# 나가는 것(플레이 트랙 올리기·실서비스 Firebase 배포)은 언제나 GitHub main의 커밋에서
+# store-release·backend-release 절차로 만든다. 그래서 GitHub main은 「「보내줘」로 사람이
+# 본 커밋만 있는 자리」여야 하고 — 그 길이 sync-main 스크립트다 — main 직접 push 차단이
+# 그 보장의 본질이다. reset --hard·branch -D는 여기서 막지 않는다(규칙으로 둔다).
 # 실서비스 Firebase·fastlane 명령 자체를 막는 일은 owner-runner-guard.sh가 맡는다.
 #
-# 자세히: docs/git-workflow.md
+# 자세히: .claude/scripts/sync-main.sh 머리 주석
 
 set -euo pipefail
 
@@ -289,7 +292,7 @@ BLOCKED: force push 금지 (대상 브랜치 무관).
 사라질 수 있음. 이 저장소에서 실제로 그런 사고가 있었음.
 필요하면 새 커밋을 쌓거나, 정말 필요한 경우 사람이 직접 판단해서 처리할 것.
 
-자세히: docs/git-workflow.md
+자세히: .claude/scripts/sync-main.sh 머리 주석
 MSG
   exit 2
 fi
@@ -308,19 +311,20 @@ main 직접 push라서 막은 것이 아닙니다. 첫 push(부트스트랩)인�
      (git credential fill 에 username=x-access-token 이 나와야 합니다)
   3) 원격 주소(git remote get-url ${main_push_remote})와 네트워크
 
-자세히: docs/git-workflow.md
+자세히: .claude/scripts/sync-main.sh 머리 주석
 MSG
   exit 2
 fi
 
 if [ "$block_reason" = "main-push" ]; then
   cat >&2 <<'MSG'
-BLOCKED: main branch 직접 push 금지.
+BLOCKED: main 직접 push 금지.
 
-이유: 모든 변경은 PR 워크플로를 거쳐야 함 (CI 통과 관문).
-feature branch → push -u → PR → CI → merge 흐름 사용.
+보내기는 「보내줘」 뒤 sync-main: .claude/scripts/sync-main.sh send <메시지 파일>
+이유: 직접 올리면 검사·묶기를 건너뛰어 wip 커밋이 GitHub main에 그대로 올라간다.
+GitHub main은 사람이 최종 보고를 보고 「보내줘」라고 한 커밋만 있는 자리다.
 
-자세히: docs/git-workflow.md
+자세히: .claude/scripts/sync-main.sh 머리 주석
 MSG
   exit 2
 fi

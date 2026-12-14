@@ -23,7 +23,7 @@ fastlane(스토어 올리기를 명령으로 하는 도구)으로 구글 플레�
 | `Gemfile` | 프로젝트 맨 위 `Gemfile` — fastlane 판을 묶습니다. `bundle install`이 만드는 `Gemfile.lock`과 함께 git에 올립니다 |
 | `fastlane/Appfile` | `fastlane/Appfile` — 패키지 이름과 서비스 계정 키 경로(장부의 환경변수). `__PACKAGE_NAME__`을 실서비스 패키지 이름으로 바꿉니다 |
 | `fastlane/Fastfile` | `fastlane/Fastfile` — 올리기·트랙 지정·단계적 출시·멈추기·트랙 옮기기를 한곳에 모은 lane들. 맨 위 주석이 lane 목록입니다 |
-| `fastlane/check_metadata.rb` | `fastlane/check_metadata.rb` — 스토어 정보 점검(글자 수·틀 자리 표시·그림 크기·투명 채널·변경 내역 파일). fastlane 없이 `ruby`로 어느 브랜치에서나 돕니다. Fastfile도 올리기 전에 부릅니다 |
+| `fastlane/check_metadata.rb` | `fastlane/check_metadata.rb` — 스토어 정보 점검(글자 수·틀 자리 표시·그림 크기·투명 채널·변경 내역 파일). fastlane 없이 `ruby`로 어느 자리에서나 돕니다. Fastfile도 올리기 전에 부릅니다 |
 | `fastlane/metadata/android/ko-KR/` | 같은 자리 — 스토어 정보 폴더(§4). 지금은 한국어만 둡니다 |
 | `fastlane/screenshots/frame.html` | 같은 자리 — 스크린샷 한 장의 HTML 틀(1080×1920) |
 | `fastlane/screenshots/slides.tsv` | 같은 자리 — 스크린샷 목록(그림·문구) |
@@ -31,7 +31,7 @@ fastlane(스토어 올리기를 명령으로 하는 도구)으로 구글 플레�
 
 ## 2. 프로젝트에 넣는 차례
 
-작업 브랜치에서, 프로젝트 맨 위 폴더에서 합니다. 서비스 계정 만들기·플레이 콘솔 권한은 `store-release` 스킬 「fastlane 처음 켜기」가 정합니다.
+보내기 전에(main에서), 프로젝트 맨 위 폴더에서 합니다. 서비스 계정 만들기·플레이 콘솔 권한은 `store-release` 스킬 「fastlane 처음 켜기」가 정합니다.
 
 ① **복사합니다** — `Gemfile`은 프로젝트 맨 위로, `fastlane/` 폴더는 통째로 프로젝트 맨 위에 복사합니다.
 
@@ -48,7 +48,7 @@ bundle exec fastlane --version
 
 ⑤ **`.gitignore`를 확인합니다** — `fastlane/report.xml`·`fastlane/README.md`(fastlane이 lane 목록으로 자동으로 쓰는 파일)는 올리지 않아도 됩니다. **`fastlane/metadata/`는 무시 목록에 넣지 않습니다** — 이전 앱에서 확인한 교훈입니다(§6).
 
-⑥ **PR로 합칩니다.** 그다음 main에서 `store-release`의 「fastlane 처음 켜기」 5번(키 확인)부터 이어 갑니다.
+⑥ **보냅니다** — 보고 → 「보내줘」 → `/sync-main`. 그다음 보낸 커밋(HEAD = GitHub main)에서 `store-release`의 「fastlane 처음 켜기」 5번(키 확인)부터 이어 갑니다.
 
 ## 3. 부르는 꼴
 
@@ -57,14 +57,14 @@ bundle exec fastlane --version
 ```
 
 - **실행기를 앞에 붙입니다** — 실행기가 계정 장부의 `PLAY_SERVICE_ACCOUNT_FILE`을 환경변수로 넣어 줍니다. 빼면 감시 훅이 막고, 훅을 지나도 Fastfile이 키가 없다고 멈춥니다.
-- **main에서만 돕니다** — 감시 훅이 main이 아니면 막고, Fastfile의 `before_all`도 main·깨끗한 작업 트리를 확인합니다. 그래서 스토어 정보를 고칠 때는 작업 브랜치 → PR로 고치고, 올리기는 합친 뒤 main에서 합니다.
+- **보낸 커밋에서만 돕니다** — 감시 훅이 「HEAD = origin/main이고 깨끗함」이 아니면 막고, Fastfile의 `before_all`도 같은 것을 확인합니다(브랜치 이름은 보지 않습니다). 그래서 스토어 정보를 고칠 때는 main에서 고치고 보고 → 「보내줘」 → `/sync-main`으로 보내고, 올리기는 보낸 뒤 합니다.
 - **lane 목록과 옵션은 `fastlane/Fastfile` 맨 위 주석**이 정본입니다. 어떤 lane을 언제 쓰는지는 `store-release` 스킬이 정합니다.
 - 실제로 올리기 전에 `dry_run:true`로 플레이에 「검사만」 요청할 수 있습니다(fastlane의 `validate_only`).
 - `upload` lane은 스토어 정보를 바꾸지 않습니다 — 앱 번들과 그 빌드 번호의 변경 내역만 올립니다. 스토어 정보는 `listing` lane으로 따로 올립니다. 6단계 측정 기간에 스토어 정보가 실수로 바뀌지 않게 하려는 것입니다.
 
 ## 4. 스토어 정보 폴더
 
-**git으로 관리합니다.** 스토어 정보도 코드처럼 브랜치·PR로 고칩니다. 콘솔에서 손으로 바꾼 것은 다음 `listing` 때 이 폴더 내용으로 덮이니, 콘솔에서 바꿨으면 같은 내용을 이 폴더에도 옮깁니다.
+**git으로 관리합니다.** 스토어 정보도 코드처럼 고치고 보고 → 「보내줘」 → `/sync-main`으로 보냅니다. 콘솔에서 손으로 바꾼 것은 다음 `listing` 때 이 폴더 내용으로 덮이니, 콘솔에서 바꿨으면 같은 내용을 이 폴더에도 옮깁니다.
 
 ```
 fastlane/metadata/android/ko-KR/
@@ -107,5 +107,5 @@ fastlane/metadata/android/ko-KR/
 ## 7. 지켜야 할 것
 
 - **키·비밀번호를 이 폴더 어디에도 적지 않습니다** — 서비스 계정 키 파일은 장부 폴더의 `keys/`에, 경로는 장부에만 둡니다. Fastfile·Appfile·주석·커밋 메시지에 키 내용이나 비밀번호를 적지 않습니다. 감시 훅이 `"private_key":` 같은 줄을 커밋 전에 막습니다.
-- **올리기는 main에서, 실행기를 붙여, `store-release` 절차로만 합니다.**
+- **올리기는 보낸 커밋(HEAD = GitHub main)에서, 실행기를 붙여, `store-release` 절차로만 합니다.**
 - **Fastfile을 고칠 일이 생기면 하네스 틀도 같이 고칩니다** — 프로젝트마다 따로 고치면 다음 프로젝트가 같은 문제를 다시 만납니다. 프로젝트마다 바뀌는 것은 `Appfile`의 패키지 이름, 스토어 정보 폴더, 스크린샷 목록·색·서체뿐입니다.

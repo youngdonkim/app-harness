@@ -2,12 +2,17 @@
 # auto-wip-commit.sh — Stop hook
 #
 # Claude 응답이 끝날 때마다 자동으로 변경된 파일을 wip 커밋으로 저장.
-# 푸시는 안 함. main 브랜치에선 작동 안 함.
+# 푸시는 안 함. main에서도 커밋한다 — 로컬 main의 wip는 「보내줘」 뒤 sync-main이
+# 커밋 하나로 묶어 GitHub main에 보낸다(.claude/scripts/sync-main.sh send).
+# 작업 폴더(.claude/worktrees/<주제>)에서 도는 세션이면 그 폴더의 브랜치에 커밋한다.
 #
 # Skip 조건 (안전 우선):
-#   1. 현재 브랜치 = main   → PR 워크플로 강제, 자동 커밋이 main 오염 금지
-#   2. merge/rebase 진행 중 → conflict marker가 wip 커밋에 섞이는 사고 방지
-#   3. 변경 없음            → 커밋 안 함 (빈 커밋을 만들지 않는다)
+#   1. 첫 커밋 전 저장소     → 하네스 적용의 첫 커밋(chore: … 하네스 적용)이 wip가 되지 않게.
+#      (예방 — 실사고 아님: 첫 커밋 전에는 rev-parse --abbrev-ref HEAD가 main이 아니라 HEAD라,
+#       main 건너뛰기를 없애면 project-init 예외 경로에서 wip가 첫 커밋이 될 수 있었다)
+#   2. 브랜치 없음(detached) → 커밋이 어느 브랜치에도 안 남는다
+#   3. merge/rebase 진행 중  → conflict marker가 wip 커밋에 섞이는 사고 방지
+#   4. 변경 없음             → 커밋 안 함 (빈 커밋을 만들지 않는다)
 #
 # 시크릿 파일 처리 (skip이 아니라 제외):
 #   커밋 전체를 포기하지 않는다 — .env 등 시크릿 패턴에 걸리는 파일만 staging에서
@@ -69,10 +74,13 @@ cd "$PROJECT_DIR" 2>/dev/null || exit 0
 # git repo 아니면 조용히 종료
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-# 1. main branch 가드
-current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
-if [ "$current_branch" = "main" ] || [ -z "$current_branch" ]; then
-  echo "[auto-wip] main branch 또는 detached HEAD — skip" >&2
+# 1. 첫 커밋 전·브랜치 없음 가드 (main은 건너뛰지 않는다)
+if ! git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+  echo "[auto-wip] 첫 커밋 전 — skip" >&2
+  exit 0
+fi
+if ! git symbolic-ref -q HEAD >/dev/null 2>&1; then
+  echo "[auto-wip] detached HEAD — skip" >&2
   exit 0
 fi
 

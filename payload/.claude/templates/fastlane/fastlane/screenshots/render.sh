@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # render.sh — slides.tsv의 줄마다 frame.html을 1080×1920으로 찍어 스토어 스크린샷 폴더에 PNG로 둡니다.
 #
-# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 브랜치에서나):
+# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 자리에서나):
 #   bash fastlane/screenshots/render.sh                 # 찍어서 fastlane/metadata/android/ko-KR/images/phoneScreenshots/에
 #   bash fastlane/screenshots/render.sh --out <폴더>    # 다른 폴더에(먼저 보고 고를 때)
 #   bash fastlane/screenshots/render.sh --locale ko-KR  # 로케일 폴더(기본 ko-KR)

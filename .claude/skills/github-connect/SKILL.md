@@ -5,7 +5,7 @@ description: 이 컴퓨터에서 이 프로젝트가 GitHub에 올라갈 수 있
 
 # github-connect — 이 프로젝트를 GitHub에 잇기
 
-목표는 하나다: **이 컴퓨터에서 이 프로젝트가 GitHub에 올라갈 수 있는 상태.** 끝나면 `new-task`(`git pull origin main`)와 `ship-task`(push·PR)가 바로 돈다.
+목표는 하나다: **이 컴퓨터에서 이 프로젝트가 GitHub에 올라갈 수 있는 상태.** 끝나면 보내기(`sync-main` — fetch·push·팀원 PR)가 바로 돈다.
 
 메인 세션에서 돈다(fork 아님) — 중간에 사람 몫이 끼어 있어 사용자와 말을 주고받아야 해서다.
 
@@ -55,7 +55,7 @@ v=$(<값을 내는 명령>) && [ -n "$v" ] && { grep -v '^GH_TOKEN=' "$f" 2>/dev
 | ⑥ 계정 확인 | (매번 한다) | — | [AI] |
 | ⑦ push 인증 방식 | 로컬 도우미 설정이 아래와 같고 `git credential fill`이 `username=x-access-token`을 냄 | 로컬 git 설정 (혼자 먼저 실행) | [AI] |
 | ⑧ 원격 저장소 | `git remote get-url origin` 성공 | `gh repo create` | [AI] |
-| ⑨ 첫 push | 원격 main = 로컬 main | `git push -u origin main` | [AI] |
+| ⑨ 첫 push | 원격 main = 로컬 main의 첫 커밋 (원격 main에 작업 이력이 있으면 건너뜀) | `git push origin <첫 커밋>:refs/heads/main` | [AI] |
 
 시작 전에 둘을 본다.
 
@@ -78,7 +78,7 @@ v=$(<값을 내는 명령>) && [ -n "$v" ] && { grep -v '^GH_TOKEN=' "$f" 2>/dev
 
 ### ② gh 확인·자동 설치
 
-gh는 GitHub을 터미널에서 다루는 공식 도구(GitHub CLI)다. 작업 보내기(`done-task`)가 이 도구로 돈다.
+gh는 GitHub을 터미널에서 다루는 공식 도구(GitHub CLI)다. 보내기(`sync-main`)의 역할 조회·팀원 PR·PR 합치기가 이 도구로 돈다.
 
 **확인은 진짜 실행 파일로 한다** — `command gh --version`(zsh·bash 공통). 셸 설정에 `gh`라는 이름의 함수(편의 함수)를 둔 컴퓨터에서는 `which gh`·`command -v gh`가 실행 파일이 없어도 함수를 찾아 「있음」처럼 보인다. `command`는 함수를 건너뛰고 실행 파일만 부른다. 되면 건너뛴다.
 
@@ -264,33 +264,37 @@ printf 'protocol=https\nhost=github.com\n\n' | GIT_TERMINAL_PROMPT=0 git credent
 4. 같은 이름 저장소가 이미 있다고 실패하면 다시 시도하지 않는다 — 그 저장소에 이을지, 다른 이름으로 만들지 사용자에게 묻는다.
 5. `--push`는 붙이지 않는다 — push는 ⑨에서 `no-main-push` 훅이 검사하는 `git push`로, 따로 한 호출에서 한다.
 
-### ⑨ 첫 push
+### ⑨ 첫 push — 첫 커밋만
 
 **확인** — 올릴 게 없거나 이미 올라가 있으면 건너뛴다.
 
 ```bash
 git rev-parse --verify -q main                    # 비면 로컬 main에 커밋이 없다 → 건너뜀
-git ls-remote --heads origin main                 # 원격 main의 sha
+git ls-remote --heads origin main                 # 원격 main의 sha — 있으면 아래 「원격 main이 있음」
+git rev-list --reverse main | head -1             # 로컬 main의 첫 커밋(하네스 적용 커밋)
+git rev-list --count main                         # 커밋 수 — 1보다 크면 나머지는 보내기 몫
 ```
 
-원격 main sha가 로컬 main과 같으면 건너뛴다.
-
-**이 push는 하네스 첫 적용의 부트스트랩 예외다** — "main에 직접 push하지 않는다"의 유일한 예외로, 프로젝트 `AGENTS.md` 브랜치 절에 적혀 있다. 예외가 되는 건 **원격 main이 없거나, GitHub에서 저장소를 만들 때 생긴 첫 커밋(README·.gitignore·LICENSE)뿐일 때**만이다. 원격 main에 이미 이 프로젝트의 작업 이력이 있으면 예외가 아니다 — 멈추고 브랜치 흐름(`/new-task` → `/done-task`)으로 안내한다.
+**올리는 것은 첫 커밋 하나뿐이다.** GitHub 연결이 늦어진 프로젝트는 그사이 자동 임시 저장 훅이 로컬 main에 `wip:` 커밋을 쌓아 둔다. `git push -u origin main`으로 통째로 올리면 검사·묶기·「보내줘」가 모두 빠진 채 wip가 GitHub main에 실린다. 그래서 첫 커밋만 올리고, 나머지는 사람이 보고를 본 뒤 「보내줘」 → `sync-main`이 커밋 하나로 묶어 올린다.
 
 - **원격 main 없음** →
   ```bash
-  git push -u origin main
+  git push origin <첫 커밋 sha>:refs/heads/main
+  git fetch -q origin && git branch --set-upstream-to=origin/main main
   ```
-- **원격에 GitHub이 만든 첫 커밋이 있음** → 먼저 그 위로 올린 뒤 push한다. 충돌이 나면 `git rebase --abort`로 되돌리고 멈춰 보고한다. 강제 push(force push)는 하지 않는다.
+  커밋이 하나뿐이면 `<첫 커밋 sha>` 자리에 `main`을 써도 같다.
+- **원격에 GitHub이 저장소를 만들 때 생긴 첫 커밋(README·.gitignore·LICENSE)만 있음** → 먼저 그 위로 올린 뒤 첫 커밋을 올린다. 충돌이 나면 `git rebase --abort`로 되돌리고 멈춰 보고한다. 강제 push(force push)는 하지 않는다.
   ```bash
   git pull --rebase origin main
-  git push -u origin main
+  git push origin "$(git rev-list --reverse origin/main..main | head -1)":refs/heads/main
+  git fetch -q origin && git branch --set-upstream-to=origin/main main
   ```
+- **원격 main에 이 프로젝트의 작업 이력이 있음** → 첫 push가 아니다. 건너뛰고, 로컬 커밋은 「보내줘」 뒤 `sync-main`으로 보낸다고 알린다.
 
-**`no-main-push` 훅** — 훅은 원격에 main이 아직 없을 때만 이 첫 push를 허용한다(강제 push는 제외). project-init 옆 폴더 경로에서는 하네스 저장소 세션의 같은 훅이 `cd <대상> && git push -u origin main`을 대상 폴더 기준으로 검사한다 — `cd` 없이 부르면 하네스 저장소의 원격 main을 보고 막는다. 예외 경로 직후 같은 세션에서는 훅이 잡혀 있을 수도, 아닐 수도 있다. 훅이 막으면 메시지로 이유를 가른다.
+**`no-main-push` 훅** — 훅은 원격에 main이 아직 없을 때만 이 첫 push를 허용한다(강제 push는 제외). 그 뒤 main 보내기는 `sync-main`만 한다. project-init 옆 폴더 경로에서는 하네스 저장소 세션의 같은 훅이 `cd <대상> && git push origin <sha>:refs/heads/main`을 대상 폴더 기준으로 검사한다 — `cd` 없이 부르면 하네스 저장소의 원격 main을 보고 막는다. 예외 경로 직후 같은 세션에서는 훅이 잡혀 있을 수도, 아닐 수도 있다. 훅이 막으면 메시지로 이유를 가른다.
 
 - **「원격 main 조회 실패 — 저장소를 찾지 못했습니다」** → main push 금지가 아니라 키 문제일 수 있다. `.claude/scripts/with-owner.sh --check`와 ⑦ 「설정 확인」을 다시 보고, 고친 뒤 같은 push를 한 번 더 한다.
-- **「main branch 직접 push 금지」** → 원격 main이 이미 있다. **부트스트랩으로 밀어붙이지 않는다** — 우회하지 말고 브랜치 흐름(`/new-task` → `/done-task`)으로 간다. 다른 명령 형태(`gh repo create --push` 등)로 피해 가지 않는다.
+- **「main 직접 push 금지」** → 원격 main이 이미 있다. 밀어붙이지 않는다 — 우회하지 말고(다른 명령 형태, `gh repo create --push` 등으로 피해 가지 않는다) 멈춰 알린다. 로컬 커밋은 「보내줘」 뒤 `sync-main`으로 보낸다.
 
 push가 `refusing to allow an OAuth App to create or update workflow` 류로 거부되면 토큰에 `workflow` 스코프가 없는 것이다 — 같은 push를 되풀이하지 말고 ⑤로 돌아가 스코프를 갖춘 토큰으로 바꾼다.
 
@@ -310,5 +314,5 @@ push가 `refusing to allow an OAuth App to create or update workflow` 류로 거
 - ❌ 프로젝트 안에 키 파일 만들기 — 키는 장부(`~/.config/harness/`)에만 둔다
 - ❌ 전역 설정 변경 — `git config --global`, `gh auth switch`, 전역 `gh auth setup-git`
 - ❌ 공개 저장소 기본 생성 — 사용자가 말했을 때만 공개
-- ❌ 강제 push, 훅 우회 — 막히면 브랜치 흐름으로
-- ❌ 부트스트랩이 아닌 main push — 원격 main에 작업 이력이 있으면 브랜치 흐름으로
+- ❌ 강제 push, 훅 우회 — 막히면 멈추고 알린다
+- ❌ 첫 커밋 말고 더 올리기 — 나머지와 원격 main에 작업 이력이 있을 때의 로컬 커밋은 「보내줘」 뒤 `sync-main` 몫

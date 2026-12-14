@@ -1,6 +1,6 @@
 ---
 name: code-cleanup
-description: 지난 정리 뒤 이 브랜치에서 바뀐 코드 파일만 골라 한 번 검토하고(재사용·단순화·효율·깊이 네 관점을 한 보고서로), 화면 동작을 바꾸지 않는 것만 반영해 「chore: 코드 정리 반영」 커밋으로 남긴다. 작업이 끝나 최종 보고를 내기 전에 메인이 부른다(idea-to-mvp 3단계 끝 포함) — 「보내줘」 뒤가 아니라 앞이다. 트리거 예 "코드 정리해줘", "/code-cleanup".
+description: 지난 정리 뒤 내 쪽에서 바뀐 코드 파일만(GitHub main에서 받은 남의 변경은 빼고) 골라 한 번 검토하고(재사용·단순화·효율·깊이 네 관점을 한 보고서로), 화면 동작을 바꾸지 않는 것만 반영해 「chore: 코드 정리 반영」 커밋으로 남긴다. 작업이 끝나 최종 보고를 내기 전에 메인이 부른다(idea-to-mvp 3단계 끝 포함) — 「보내줘」 뒤가 아니라 앞이다. 트리거 예 "코드 정리해줘", "/code-cleanup".
 ---
 
 # code-cleanup — 바뀐 코드만 한 번 정리하기
@@ -15,13 +15,13 @@ description: 지난 정리 뒤 이 브랜치에서 바뀐 코드 파일만 골�
 
 비어 있으면 인자 없이 호출된 것. 부른 쪽이 「3단계 끝」처럼 어디서 불렀는지 적어 줄 수 있다 — 마무리 보고에만 쓴다.
 
-**어느 자리에서 부르나** — 차례는 작업 끝 → 이 스킬 → (정리가 `lib/`를 바꿨으면) 출시판 폰 확인 → 최종 보고 → 「보내줘」 → `done-task` → `ship-task`다(`AGENTS.md` 「브랜치」의 done-task 항목). `done-task`는 이 스킬을 부르지 않고, 정리 표시가 없으면 멈추고 「정리부터」라고 알린다.
+**어느 자리에서 부르나** — 차례는 작업 끝 → 이 스킬 → (정리가 `lib/`를 바꿨으면) 출시판 폰 확인 → `sync-main.sh check` → 최종 보고 → 「보내줘」 → `sync-main`이다(`AGENTS.md` 「작업 자리와 보내기」). `sync-main`은 이 스킬을 부르지 않고, 정리 표시가 없으면 멈추고 「정리부터」라고 알린다. **메인 세션만 부른다** — 서브 에이전트·서브 세션은 부르지 않는다.
 
 ## 정리 표시 커밋
 
 - 제목은 **`chore: 코드 정리 반영 — <한 줄 요약>`** 하나다. 고칠 것이 없었으면 `chore: 코드 정리 반영 — 고칠 것 없음`.
 - **이 커밋은 ③에서 메인만 만든다.** 검토가 끝나기 전, 반영이 끝나기 전에는 만들지 않는다. `auto-wip-commit` 훅이 남기는 `wip: …` 커밋은 제목이 무엇이든 표시가 아니다.
-- `ship-task` §1.5 관문은 이 제목을 아래 정규식으로 찾는다. 제목을 바꾸면 그쪽도 같이 바꾼다.
+- `.claude/scripts/sync-main.sh`(`status`의 `정리:` 줄과 `send`의 정리 확인)가 이 제목을 아래 정규식으로 찾는다. 제목을 바꾸면 그쪽도 같이 바꾼다.
   ```bash
   git log origin/main..HEAD --no-merges --format='%H %s' | grep -E '^[0-9a-f]+ chore: 코드 정리 반영( |$)' | head -1
   ```
@@ -30,17 +30,18 @@ description: 지난 정리 뒤 이 브랜치에서 바뀐 코드 파일만 골�
 
 ### 1. 자리 확인
 
-`git branch --show-current`. main이거나 비어 있으면(detached HEAD) 멈춘다 — 정리 커밋은 작업 브랜치에만 쌓는다.
+`git branch --show-current`. 비어 있으면(detached HEAD) 멈춘다 — 정리 커밋을 쌓을 자리가 없다. main이면 그대로 돈다(main에서 바로 일하는 것이 기본이다). 작업 폴더(`.claude/worktrees/`)면 그 폴더에서 돈다.
 
 ### 2. 대상 파일 — 지난 정리 뒤 바뀐 코드 파일만
 
 ```bash
 git fetch -q origin main 2>/dev/null || true
-# 기준점: 이 브랜치의 마지막 정리 표시 커밋. 없으면 main에서 갈라진 지점.
+# 기준점: GitHub main에 아직 안 보낸 커밋 중 마지막 정리 표시 커밋. 없으면 GitHub main에서 갈라진 지점.
 base=$(git log origin/main..HEAD --no-merges --format='%H %s' | grep -E '^[0-9a-f]+ chore: 코드 정리 반영( |$)' | head -1 | cut -d' ' -f1)
-[ -n "$base" ] || base=$(git merge-base origin/main HEAD 2>/dev/null || git merge-base main HEAD)
-# 기준점 뒤 이 브랜치가 직접 고친 파일(합치기 커밋으로 들어온 남의 변경은 뺀다) + 아직 커밋 안 된 변경
-{ git log --no-merges --format= --name-only "$base"..HEAD -- lib test functions/src; git status --porcelain --untracked-files=all -- lib test functions/src | sed -E 's/^...//'; } \
+[ -n "$base" ] || base=$(git merge-base origin/main HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)
+# 기준점 뒤 내가 고친 파일 + 아직 커밋 안 된 변경. ^origin/main — catch-up으로 들어온 남의 커밋은 뺀다(합치기 커밋만 빼면 남의 커밋 자체가 잡힌다)
+not=$(git rev-parse -q --verify origin/main >/dev/null && echo ^origin/main)
+{ git log --no-merges --format= --name-only "$base"..HEAD $not -- lib test functions/src; git status --porcelain --untracked-files=all -- lib test functions/src | sed -E 's/^...//'; } \
   | sed -E 's/.* -> //' | sort -u | grep -vE '^lib/dev/|\.g\.dart$|\.freezed\.dart$|/firebase_options_[^/]*\.dart$|/app_localizations[^/]*\.dart$|\.(ico|png|jpe?g|webp|gif|svg)$' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done
 ```
 

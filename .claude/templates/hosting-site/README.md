@@ -72,7 +72,7 @@
 1. **[사람] 계정부터 대조합니다** — 4-0 §2와 §3.2 ①. Firebase 콘솔 오른쪽 위 이메일이 `AGENTS.md` 「소유와 계정」 표의 소유 계정인지 봅니다.
 2. **[사람] 실서비스 프로젝트만 만듭니다** — 4-0 §3.2 ②의 실서비스 행. 개발용 프로젝트는 4-0에서 만듭니다. Google Analytics 연결은 켭니다. 만든 뒤 실제 프로젝트 ID를 계정 표에 적습니다. **Firestore는 아직 만들지 않습니다** — 위치(리전)는 한 번 정하면 못 바꾸니 4-0 §3.2 ③에서 두 프로젝트를 함께 정합니다. Hosting만이면 요금제를 바꾸지 않아도 되는지는 그때 공식 요금 안내로 확인합니다.
 3. **[사람] Firebase CLI 로그인** — 4-0 §3.4 앞부분(`firebase login`은 사람이 자기 터미널에서). **[AI]**는 계정 장부에 `FIREBASE_ACCOUNT=<그 이메일>`을 두고 `.claude/scripts/with-owner.sh --check`로 확인합니다.
-4. **[AI] 틀을 넣습니다** — 작업 브랜치에서, 저장소 최상위 폴더에서.
+4. **[AI] 틀을 넣습니다** — 보내기 전에(main에서), 저장소 최상위 폴더에서.
 
    ```bash
    bash .claude/templates/hosting-site/apply.sh --stage3 '앱 이름=예시앱' '개발자 이름=<…>' '문의 메일=<…>' \
@@ -83,8 +83,8 @@
    Firebase CLI를 `hosting/`에 따로 까는 이유 — 최상위 `package.json`·`firebase.json`·`.firebaserc`는 4-0에서 앱 뼈대 틀(backend 묶음)이 넣는데, 그 스크립트는 이미 있는 파일을 덮어쓰지 않고 멈춥니다. 3단계 것을 `hosting/` 안에 가둬 두면 4-0에서 부딪히지 않습니다. `hosting/node_modules` 안의 Dart 견본 파일은 `flutter analyze`가 읽어 오류를 냅니다(앱 뼈대 틀 README 「실측 메모」). 3단계 바닥 깔기에서 앱 뼈대 틀의 분석 제외 조각(`snippets/analysis_options-exclude.yaml`)을 넣었다면 `- hosting/**`가 이미 있습니다. 없으면 `analysis_options.yaml`의 `analyzer: exclude:`에 그 한 줄을 더합니다(웹 페이지 폴더는 Dart가 아닙니다).
 5. **[AI] 내용을 채웁니다** — `site-config.js`는 `releasePhase: 'pre-register'`, `deletionForm: false`. 개인정보처리방침은 **지금 앱이 실제로 하는 것**만 적습니다 — 3단계 앱은 데이터를 폰 안에만 저장하고 서버로 보내지 않으므로, 위탁·국외 이전·광고 ID 줄은 지금 해당이 없으면 지우고 4단계에서 다시 넣습니다(`4-2-backend-auth.md` §9).
 6. **[사람] 내 컴퓨터에서 열어 봅니다** — `python3 -m http.server --directory hosting/public 8080`을 AI가 띄우고, 사람이 `http://localhost:8080/privacy.html` 등을 엽니다. 주소에서 `.html`을 빼는 것(`/privacy`)은 Hosting에서만 됩니다. 다 보면 AI가 띄운 그 서버만 끕니다.
-7. **머지** — 3단계 브랜치를 합칠 때 함께 들어갑니다(`/done-task`).
-8. **[메인] main에서 Hosting만 올립니다** — `backend-release` 스킬로. 3단계에는 개발용 프로젝트가 없으므로 그 스킬의 「실서비스 배포 전 확인」 중 2번은 「사람이 6번에서 페이지를 확인했다」로, 5·6·8번은 해당 없음으로 봅니다. 명령은 `hosting/` 안에서 부릅니다.
+7. **보내기** — 3단계를 보낼 때 함께 들어갑니다(보고 → 「보내줘」 → `/sync-main`).
+8. **[메인] 보낸 커밋(HEAD = GitHub main)에서 Hosting만 올립니다** — `backend-release` 스킬로. 3단계에는 개발용 프로젝트가 없으므로 그 스킬의 「실서비스 배포 전 확인」 중 2번은 「사람이 6번에서 페이지를 확인했다」로, 5·6·8번은 해당 없음으로 봅니다. 명령은 `hosting/` 안에서 부릅니다.
 
    ```bash
    cd hosting && ../.claude/scripts/with-owner.sh fnm exec --using=../.nvmrc -- npx firebase deploy --only hosting --project prod
@@ -99,7 +99,7 @@
 1. **[AI]** `hosting/firebase.json`·`hosting/.firebaserc`·`hosting/package.json`·`hosting/package-lock.json`·`hosting/node_modules/`를 지웁니다. 별칭과 Firebase CLI는 이제 최상위 것 하나만 씁니다 — 두 벌이 있으면 언젠가 프로젝트 ID가 어긋납니다. 3단계 설정의 머리글을 손으로 바꿨다면 지우기 전에 최상위 `firebase.json`의 `hosting`에 옮깁니다.
 2. 3단계를 건너뛰고 4-0에서 처음 넣는 경우는 `--stage3` 없이 `apply.sh`를 돌립니다. 합칠 것은 없습니다.
 3. **Hosting용 웹 앱 등록은 하지 않습니다.** 폼은 Firestore SDK나 REST API를 쓰지 않고 같은 사이트의 서버 함수 주소로만 보냅니다. 그래서 웹 API 키도, 콘솔 「프로젝트 설정 → 내 앱」의 웹 앱도 필요 없습니다. 이 사이트에 Firebase 웹 SDK(로그인·분석 등)를 들이게 되면 그때 등록합니다.
-4. **삭제 요청 폼은 서버 함수 `deletionRequest`와 그 재작성 규칙이 실서비스에 나간 뒤에 켭니다** — `site-config.js`의 `deletionForm: true`로 바꿔 작업 브랜치 → 머지 → `backend-release`. 같은 출시에 함께 나간다면 순서는 보안 규칙 → 서버 함수 → Hosting입니다. 함수가 없는데 폼부터 켜면 요청이 전부 실패합니다.
+4. **삭제 요청 폼은 서버 함수 `deletionRequest`와 그 재작성 규칙이 실서비스에 나간 뒤에 켭니다** — `site-config.js`의 `deletionForm: true`로 바꿔 보내고(「보내줘」 → `/sync-main`) → `backend-release`. 같은 출시에 함께 나간다면 순서는 보안 규칙 → 서버 함수 → Hosting입니다. 함수가 없는데 폼부터 켜면 요청이 전부 실패합니다.
 5. **개인정보처리방침을 4단계에서 실제로 붙은 것에 맞게 고칩니다** — Firebase(인증·DB·분석·오류 수집), AppsFlyer, 국외 이전, 광고 ID(`4-2-backend-auth.md` §9). 플레이 콘솔 「앱 콘텐츠 → 데이터 보안」의 「데이터 삭제」 질문에 `https://<실서비스 프로젝트 ID>.web.app/delete-account`를 넣습니다.
 
 ## 5. 출시 단계 바꾸기 — RELEASE_PHASE
@@ -112,7 +112,7 @@
 | `beta` | 4단계 비공개 테스트 트랙 | 「지금은 시험 중입니다」, `betaJoinUrl`이 있으면 참가 버튼 |
 | `production` | 6단계 정식 출시 | 플레이 스토어 버튼 |
 
-바꾸면 작업 브랜치 → 머지 → `backend-release`(Hosting만). 6단계 측정 기간에는 랜딩 문구도 「스토어 등록정보 수정 금지」와 같은 이유로 고치지 않습니다. 지금 단계를 `mvp/backend-build.md` 「배포 정보」에 적습니다.
+바꾸면 보고 → 「보내줘」 → `/sync-main` → `backend-release`(Hosting만). 6단계 측정 기간에는 랜딩 문구도 「스토어 등록정보 수정 금지」와 같은 이유로 고치지 않습니다. 지금 단계를 `mvp/backend-build.md` 「배포 정보」에 적습니다.
 
 ## 6. 계정 삭제 요청 처리
 
@@ -127,7 +127,7 @@
 
 **처리는 사람이 합니다.** 실서비스 데이터를 지우는 일이라 AI가 하지 않습니다(감시 훅도 막음).
 
-1. **[사람]** 실서비스 콘솔에서 새 요청을 봅니다. 알림이 필요하면 새 문서가 생길 때 운영자에게 메일을 보내는 서버 함수를 따로 만듭니다(작업 브랜치 → `backend-release`).
+1. **[사람]** 실서비스 콘솔에서 새 요청을 봅니다. 알림이 필요하면 새 문서가 생길 때 운영자에게 메일을 보내는 서버 함수를 따로 만듭니다(만들어 보낸 뒤 → `backend-release`).
 2. **[사람] 본인 확인** — 폼은 누구나 남의 이메일을 적을 수 있습니다. 그 이메일로 확인 메일을 보내 답을 받은 뒤에만 지웁니다. 확인 없이 지우면 남이 남의 계정을 지우게 됩니다.
 3. **[사람] 지우기** — 앱 안 탈퇴와 같은 범위(`4-2-backend-auth.md` §11.4 — 사용자 문서·올린 파일·Firebase 계정·카카오 연결 끊기)로 지웁니다. 같은 일을 하는 서버 함수가 있으면 그것을 부르는 것이 빠뜨림이 없습니다.
 4. **[사람] 처리 결과를 메일로 알리고**, 요청 문서는 개인정보처리방침에 적은 기간이 지나면 지웁니다.
@@ -166,7 +166,7 @@ App Check는 「우리 앱에서 온 요청인지」를 확인하는 장치입�
 
 ## 10. 지켜야 할 것
 
-- **실서비스 Hosting은 main에서 `backend-release`로만 올립니다.** 작업 브랜치에서는 `--project dev`로 확인합니다.
+- **실서비스 Hosting은 보낸 커밋(HEAD = GitHub main)에서 `backend-release`로만 올립니다.** 보내기 전에는 `--project dev`로 확인합니다.
 - **개인정보처리방침·이용약관은 AI 초안입니다.** 초안 표시를 지우는 것은 사람이 법률 검토를 받은 뒤입니다(`4-2-backend-auth.md` §9).
 - **사실만 적습니다** — 안 받는 정보를 적지 않고, 받는 정보는 빠뜨리지 않습니다. 앱에 수집이 더해지면(계측·MMP·결제) 같은 작업에서 이 페이지도 고칩니다.
 - **폼에 프로젝트 값을 적지 않습니다** — 같은 사이트 주소(`/api/deletion-request`)로만 보냅니다. 필드나 길이를 바꾸려면 서버 함수의 검사·그 단위 테스트·이 폼을 한 커밋에서 함께 고칩니다.

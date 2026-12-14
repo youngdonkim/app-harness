@@ -70,7 +70,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 
 ### 2.1 단계 시작
 
-1. **브랜치** — 2단계 브랜치 그대로(SKILL.md 「2·3단계는 한 브랜치로 간다」).
+1. **자리** — 2단계와 같은 자리(대개 main) 그대로. 1·2단계는 따로 보내지 않았으니 3단계 끝에 함께 보낸다(SKILL.md 「1~3단계는 3단계 끝에 한 번 보낸다」).
 2. **얼린 HTML 확인** — `node .claude/scripts/kstyle-run.mjs verify`. 실패면 누가 `mvp/kstyle/out/`을 고친 것이다 — 고치지 말고 사람에게 알리고, 2단계 결과를 루트 `out/`에서 다시 가져온다(`kstyle-run.mjs import`).
 3. **어디서 이어 가나** — 처음부터 다시 하지 않는다. `mvp/kstyle/status.md` 머리 줄과 파일로 고른다.
    - 루트 `pubspec.yaml`이 없거나 `3-0-foundation.md` §3이 덜 찼으면 → ① 바닥(§2.2).
@@ -301,21 +301,21 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
 
 **3단계 끝은 실서비스와 같은 방식으로 앱 번들(AAB — 구글이 기기마다 알맞게 쪼개 주는 묶음 파일)이 만들어지는 것까지다.** 지금 앱은 백엔드 없이 데이터가 폰 안에만 있는 워킹 프로토타입이고, 그래도 실서비스 빌드에서 깨지는 곳이 없는지 여기서 본다.
 
-1. 버전 번호 — `pubspec.yaml`의 `version: 0.1.0+1`(이미 다른 값이면 그대로). 꼴은 `x.y.z+N`이다 — `+` 뒤 N이 빌드 번호(안드로이드 versionCode)이고, **플레이에 올릴 때마다 반드시 커져야 하며 같은 번호는 두 번 못 올린다.** 앞의 `x.y.z`는 사람이 보는 판 이름이다(3단계 `0.x`, 6단계 정식 출시 때 `1.0.0`). 첫 판은 이 브랜치에서 적어 함께 합치고, 그 뒤 판은 `store-release`가 올린다.
-2. 번들을 만든다(이 브랜치에서 — 확인용):
+1. 버전 번호 — `pubspec.yaml`의 `version: 0.1.0+1`(이미 다른 값이면 그대로). 꼴은 `x.y.z+N`이다 — `+` 뒤 N이 빌드 번호(안드로이드 versionCode)이고, **플레이에 올릴 때마다 반드시 커져야 하며 같은 번호는 두 번 못 올린다.** 앞의 `x.y.z`는 사람이 보는 판 이름이다(3단계 `0.x`, 6단계 정식 출시 때 `1.0.0`). 첫 판은 여기서 적어 3단계와 함께 보내고, 그 뒤 판은 `store-release`가 올린다.
+2. 번들을 만든다(보내기 전 — 확인용):
 
    ```bash
    .claude/scripts/build-lock.sh fvm flutter build appbundle --release --flavor prod -t lib/main_prod.dart
    unzip -l build/app/outputs/bundle/prodRelease/app-prod-release.aab | grep -c kstyle_dev   # 0이어야 한다
    ```
 
-   업로드 키가 아직 없으면 개발용 서명으로 만들어진다 — 확인용 번들이라 괜찮다. 플레이에 올리는 번들은 main에서 `store-release`가 업로드 키로 만든다.
+   업로드 키가 아직 없으면 개발용 서명으로 만들어진다 — 확인용 번들이라 괜찮다. 플레이에 올리는 번들은 보낸 커밋(HEAD = 원격 main)에서 `store-release`가 업로드 키로 만든다.
 3. **폰에서 실서비스 모습을 본다** — AI가 `.claude/scripts/android-release-check.sh --flavor prod`로 깔아 사진 자리에 빈 그림 틀이 들어갔는지, 「개발」 띠가 없는지 찍어 보고 보고한다. 폰이 없으면 「확인 못 함: 폰 없음」.
-4. `mvp/kstyle/status.md`에 `3단계 끝: YYYY-MM-DD (번들 <판>)` · `node .claude/scripts/kstyle-run.mjs verify`(끝 확인) · 이름표 `.claude/scripts/stage-tag.sh 3 "3단계 끝, 합치기 전"`.
+4. `mvp/kstyle/status.md`에 `3단계 끝: YYYY-MM-DD (번들 <판>)` · `node .claude/scripts/kstyle-run.mjs verify`(끝 확인) · 이름표 `.claude/scripts/stage-tag.sh 3 "3단계 끝, 보내기 전"`.
 
 **플레이에 올리기는 이 단계 밖이다** — 플레이 콘솔 계정·사업자 정보·앱 만들기·개인정보처리방침 주소·업로드 키·스토어 정보는 사람 계정이 필요한 일이라, 사람이 「앱 올려줘」라고 할 때 `4-0-backend-prep.md` §3.7(따로 불러도 되는 절)의 차례로 한다. 올리지 않고 4단계로 가도 된다 — 4단계 준비가 같은 절을 한다.
 
-합치기는 **AI가 본 결과를 보고하고 사용자가 「보내」라고 한 뒤에만** 부른다 — 「보고를 확인하셨다면 보내도 되겠습니까?」라고 먼저 묻는다.
+보내기(`/sync-main`)는 **AI가 본 결과를 보고하고 사용자가 「보내줘」라고 한 뒤에만** 부른다. 최종 보고 전에 `.claude/scripts/sync-main.sh check`를 돌려 두고(통과한 모습이면 보낼 때 다시 검사하지 않는다), 「보고를 확인하셨다면 보내도 되겠습니까?」라고 먼저 묻는다.
 
 ### 2.10 자율 진행 — 사람 없이 끝까지 갈 때
 
@@ -335,7 +335,7 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
    - ⑥ 검사의 원본에서 온 보고(접근성·문구)
    - 건너뛴 ⑤와 그 까닭
    - 1·2단계도 AI가 대신 답했으면 맨 앞에 「근거 약함 — 기획서와 화면 검토가 AI의 짐작 위에 있습니다」
-8. 합치기·플레이 올리기는 하지 않는다(SKILL.md §1.6 7번) — 목록과 함께 「보고를 확인하셨다면 보내도 되겠습니까?」로 끝낸다.
+8. 보내기·플레이 올리기는 하지 않는다(SKILL.md §1.6 7번) — 목록과 함께 「보고를 확인하셨다면 보내도 되겠습니까?」로 끝낸다.
 
 ## 3. 완료 체크리스트
 
@@ -356,16 +356,16 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
 
 **넘어가기 전에 지인·팀 동료와 보고 고치기 (건너뛰어도 됨)** — 관문이 아니고 산출물도 없다. 마땅한 사람이 없으면 통째로 건너뛴다.
 
-1. main에 서 있으면 `/new-task`로 작업 브랜치를 연다.
+1. `.claude/scripts/sync-main.sh status`로 자리와 GitHub main 대비 앞·뒤를 본다(뒤가 있으면 `catch-up`).
 2. 무엇을 왜 바꾸는지 **화면 id로** 정리해서 시작한다(예: 「`home`의 안내 카드를 빼고 바로 목록으로 — 이유: 본 사람 대부분이 그 카드에서 멈췄다」). 화면 구조가 통째로 뒤집히는 수준이면 피드백 반영이 아니라 2단계로 돌아가 K-스타일에게 다시 그리게 한다(SKILL.md §2.2).
 3. 화면을 더하거나 고치면 그 화면의 다른 모습(빈 상태·오류·로딩)이 `?state=`로 뜨는지도 코드에서 확인한다.
-4. §2.7 검사를 다시 → 코드 정리(§2.8) → 폰에서 확인(§2.5.5 2번) → 최종 보고 → 사람의 「보내줘」로 합친다. 플레이에 올린 앱이면 `store-release`로 더 높은 빌드 번호를 붙여 다시 올린다.
+4. §2.7 검사를 다시 → 코드 정리(§2.8) → 폰에서 확인(§2.5.5 2번) → `sync-main.sh check` → 최종 보고 → 사람의 「보내줘」 뒤 `/sync-main`으로 보낸다. 플레이에 올린 앱이면 `store-release`로 더 높은 빌드 번호를 붙여 다시 올린다.
 
 ## 4. 산출물 스펙
 
 **① 앱 코드** — 프로젝트 루트(`pubspec.yaml`·`lib/`·`test/`·`android/`·`ios/`·`assets/`). 스택은 `3-0-foundation.md`(판은 `.fvmrc`·`pubspec.lock`, 근거는 `mvp/adr.md`). 범위는 `ROUTES.md`의 모든 줄 — 기본 화면은 주소로, 다른 모습은 `?state=`로. 데이터는 기기 안 저장소. **④ 관문 뒤부터 화면 생김새·흐름·상태의 정본**이고, 화면 문구는 `.arb`가, 토큰 값은 `ks_tokens.g.dart`(K-스타일 그대로) + `ks_tokens_override.dart`(사람이 고친 값)가 정본이다. 버리는 시제품이 아니라 실서비스가 될 본체다.
 
-**② 확인용 실서비스 앱 번들** — `build/app/outputs/bundle/prodRelease/app-prod-release.aab`(git에 올리지 않음). 플레이에 올리는 판은 main에서 `store-release`가 만든다.
+**② 확인용 실서비스 앱 번들** — `build/app/outputs/bundle/prodRelease/app-prod-release.aab`(git에 올리지 않음). 플레이에 올리는 판은 보낸 커밋(HEAD = GitHub main)에서 `store-release`가 만든다.
 
 **곁 파일** — `mvp/kstyle/ROUTES.md`·`DATA.md`·`status.md`(머리 줄 `2단계 끝:`·`데이터 끝:`·`이식 끝:`·`순간 끝:`·`3단계 끝:`, 자율이면 「사람이 볼 목록」)·`port/brief.md`(생성)·`port/allow.md`(사람이 정한 것)·`compare/`(나란히 그림, 다시 만들 수 있음). 2단계 산출물 `mvp/kstyle/out/`은 기록으로 얼려 둔다.
 

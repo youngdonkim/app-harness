@@ -2,7 +2,7 @@
 
 # check_metadata.rb — 스토어 정보 폴더(fastlane/metadata/android/<로케일>/)를 플레이에 올리기 전에 점검합니다.
 #
-# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 브랜치에서나 — fastlane이 아니라 그냥 ruby로 돕니다):
+# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 자리에서나 — fastlane이 아니라 그냥 ruby로 돕니다):
 #   ruby fastlane/check_metadata.rb                    # 글자 수·자리 표시·그림 크기
 #   ruby fastlane/check_metadata.rb --version-code 12  # 위 + changelogs/12.txt가 있는지
 #

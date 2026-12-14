@@ -21,8 +21,8 @@
 #     ② --project dev·--project prod(-P·--project= 꼴 포함)가 없거나 값이 별칭 dev·prod가
 #        아닐 때. 기본 프로젝트에 기대거나 프로젝트 ID를 직접 쓰면 엉뚱한 쪽에 붙기 쉽다.
 #     ③ firebase use — 기본 프로젝트를 바꾸는 명령이라 언제나 막는다(.firebaserc의 별칭을 쓴다).
-#     ④ --project prod인데 바꾸는 명령(deploy·functions:secrets:set 등)이고 현재 브랜치가
-#        main이 아닐 때. 읽기만 하는 명령(아래 PROD_READONLY)은 브랜치와 무관하게 통과.
+#     ④ --project prod인데 바꾸는 명령(deploy·functions:secrets:set 등)이고 보낸 커밋 위가
+#        아닐 때(아래 「보낸 커밋 위」). 읽기만 하는 명령(아래 PROD_READONLY)은 언제나 통과.
 #     ⑤ --project prod로 데이터를 지우는 명령(firestore:delete 등) — 언제나.
 #     ⑥ functions:secrets:access — 비밀값을 화면에 내므로 언제나.
 #     예외(실행기·프로젝트 없이 통과): 조각 어디든 --version·-V·--help·-h가 있는 도움말·판 확인, help·login·login:*·logout.
@@ -31,8 +31,12 @@
 #   flutterfire …(fvm dart pub global run flutterfire_cli:flutterfire 포함)
 #     실행기 없이 부를 때, configure에 --project(-p)가 없을 때. 예외: --version·--help·-h·help(--help·-h는 어느 자리든).
 #   fastlane …(bundle exec fastlane 포함)
-#     실행기 없이 부를 때, 현재 브랜치가 main이 아닐 때.
+#     실행기 없이 부를 때, 보낸 커밋 위가 아닐 때.
 #     예외: --version·-v·help·lanes·list, --help·-h(어느 자리든).
+#   「보낸 커밋 위」 = HEAD가 origin/main과 같고(로컬 참조 비교, 네트워크 없음) 작업 트리가 깨끗함.
+#     브랜치 이름은 보지 않는다 — 로컬 main에는 보내지 않은 wip가 있을 수 있고, 급한 고침
+#     폴더·되돌리기 폴더(브랜치 없음)는 main이 아니어도 보낸 커밋 위면 통과해야 한다.
+#     fastlane/Fastfile의 before_all도 같은 뜻으로 본다.
 #   데이터 지우기 스크립트
 #     조각 안에 delete·cleanup·wipe·purge·reset·truncate·drop이 든 낱말과 실서비스 표시
 #     (prod 낱말, =prod, .firebaserc의 prod 프로젝트 ID)가 함께 있으면 — 언제나.
@@ -49,7 +53,7 @@
 # 통과시키는 것:
 #   - 명령이 실행될 폴더와 그 위 폴더 어디에도 .claude/scripts/with-owner.sh가 없는 경우
 #     (하네스 밖 폴더). functions/·fastlane/ 같은 하위 폴더에서 불러도 위로 올라가 찾는다.
-#   - jq가 없을 때(검사를 못 하니 통과 — main push는 no-main-push가 따로 막는다)
+#   - jq가 없을 때(검사를 못 하니 통과 — main 직접 push는 no-main-push가 막는다)
 #
 # 정밀화: 따옴표 안 글(커밋 메시지 등)과 리다이렉션을 먼저 지우고, shell separator
 #   (&&, ||, ;, |, &, $( , ( , ), 백틱)로 조각을 나눠 조각마다 첫 실행 낱말만 본다.
@@ -84,7 +88,14 @@ find_root() {
   return 1
 }
 
-current_branch() { git -C "$1" branch --show-current 2>/dev/null || true; }
+# 보낸 커밋 위인가 — 통과면 빈 출력, 아니면 이유 한 줄(머리 주석 「보낸 커밋 위」)
+not_sent() {
+  local h o
+  h=$(git -C "$1" rev-parse -q --verify HEAD 2>/dev/null) || { echo "커밋이 없음"; return; }
+  o=$(git -C "$1" rev-parse -q --verify refs/remotes/origin/main 2>/dev/null) || { echo "GitHub main(origin/main)을 모름"; return; }
+  [ "$h" = "$o" ] || { echo "HEAD가 GitHub main과 다름 — 보내지 않은 커밋이 있으면 먼저 「보내줘」, 뒤처졌으면 sync-main.sh catch-up"; return; }
+  [ -z "$(git -C "$1" status --porcelain 2>/dev/null)" ] || echo "커밋 안 된 파일이 있음"
+}
 
 prod_id() {
   [ -f "$1/.firebaserc" ] || return 0
@@ -273,9 +284,9 @@ while IFS= read -r sub; do
           break ;;
         esac
         case "$PROD_READONLY" in *" $fsub "*) continue ;; esac
-        br=$(current_branch "$ROOT")
-        if [ "$br" != "main" ]; then
-          block rule "firebase ${fsub} --project prod" "실서비스 Firebase를 바꾸는 명령은 main에서만, backend-release 절차(실서비스 배포 전 확인)를 거쳐 실행합니다. 지금 브랜치: ${br:-알 수 없음}. 작업 브랜치에서는 --project dev로 배포해 확인합니다."
+        why=$(not_sent "$ROOT")
+        if [ -n "$why" ]; then
+          block rule "firebase ${fsub} --project prod" "실서비스 Firebase를 바꾸는 명령은 보낸 커밋 위(HEAD = origin/main, 깨끗함)에서만, backend-release 절차(실서비스 배포 전 확인)를 거쳐 실행합니다. 지금: ${why}. 보내기 전에는 --project dev로 배포해 확인합니다."
           break
         fi
       fi ;;
@@ -307,9 +318,9 @@ while IFS= read -r sub; do
       if [ "$runner" -eq 0 ]; then
         block runner "fastlane $a1" ""; break
       fi
-      br=$(current_branch "$ROOT")
-      if [ "$br" != "main" ]; then
-        block rule "fastlane $a1" "플레이에 올리는 일은 main의 커밋에서, store-release 절차로만 합니다. 지금 브랜치: ${br:-알 수 없음}."
+      why=$(not_sent "$ROOT")
+      if [ -n "$why" ]; then
+        block rule "fastlane $a1" "플레이에 올리는 일은 보낸 커밋 위(HEAD = origin/main, 깨끗함)에서, store-release 절차로만 합니다. 지금: ${why}."
         break
       fi ;;
 

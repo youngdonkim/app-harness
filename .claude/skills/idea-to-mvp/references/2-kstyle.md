@@ -38,7 +38,7 @@ description: 2단계(목업) — K-스타일 하네스(`.claude/vendor/k-style-u
 
 ### 2.1 들어오기
 
-1. **브랜치** — SKILL.md 머리 「2·3단계는 한 브랜치로 간다」. main이면 `/new-task`부터.
+1. **자리** — `.claude/scripts/sync-main.sh status`로 확인하고 그 자리(대개 main)에서 한다. 2단계는 따로 보내지 않고 3단계 끝에 함께 보낸다(SKILL.md 머리 「1~3단계는 3단계 끝에 한 번 보낸다」).
 2. **길 줄** — `.claude/harness-version`에 `layout=` 줄이 없으면 `layout=v2`를 적는다(SKILL.md §1.2).
 3. **재진입** — `mvp/kstyle/status.md`에 `2단계 끝:`이 있으면 이 단계는 지났다(SKILL.md §1.2). 루트 `out/screens.json`이나 `mvp/kstyle/out/screens.json`이 이미 있으면 §2.3부터(`"stage"`가 `max`가 아니면 같은 대화에서 `/k-style-ui-ux:max`만 다시). 둘 다 없으면 §2.2 — 단 사람이 이 단계를 AI에 맡겼으면(SKILL.md §1.6) §2.6.
 
