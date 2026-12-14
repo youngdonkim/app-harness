@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # design-check.sh — 「디자인 규칙 검사」(Flutter/Dart 코드 기준) 19개를 한 번에 돌린다.
 #
-# 규칙 정본: .claude/skills/design-system/SKILL.md 「디자인 규칙 검사가 잡는 것」 표 (번호가 같다).
-#   판정 기준·예외 처리는 idea-to-mvp 3단계 문서의 배포 전 검사 ①을 본다.
+# 지금 하네스가 쓰는 번호는 5·13·14·15·16 다섯이다(idea-to-mvp `3-kstyle-port.md` §2.7 검사 ①). 규칙은 아래가 정본이다.
+#   5  `onSubmitted`·`onEditingComplete`·`TextInputAction.done/send/search`를 쓰는 곳을 찍는다 — 걸린 곳마다 열어
+#      한글 조합 중 제출을 막았는지 확인한다(`3-flutter-quality.md` 「한국어라서 챙길 것」).
+#   13 `lib/main_prod.dart`와 그것이 부르는 파일이 `lib/dev/`를 import하는 곳 0건 — 실서비스 앱에 개발용 코드가 안 들어가게.
+#   14 `lib/features`·`lib/shared`에서 Firebase `.instance` 직접 호출 0건 — Firebase 객체는 provider로 받는다(앱 뼈대 틀 README §1).
+#   15 앱 글자 배율을 막는 코드(`TextScaler.noScaling`·`textScaleFactor`·`MediaQuery.withNoTextScaling`·`TextScaler.linear(1)`) 0건
+#      (`ui/`·`lib/app/` 포함) — `3-flutter-quality.md` Q16.
+#   16 화면·부품에 글자를 직접 쓴 `Text('…')`·`Text("…")` 0건 (`lib/features`·`lib/shared/components`·`lib/app`, `ui/`·`lib/dev` 제외)
+#      — 문구는 `.arb`에서 꺼낸다.
+#   나머지 번호는 닫은 옛 길(세 층 토큰 디자인 시스템)의 검사라 지금 하네스는 돌리지 않는다. 규칙 원문은 하네스 저장소 `old-harness/`.
 #   이 스크립트는 명령만 실행하고 판정은 하지 않는다. 늘 exit 0 이다.
 #
 # 쓰는 법 (프로젝트 최상위 폴더에서):
@@ -31,7 +39,7 @@
 #
 # 17·18·19번은 대상이 아직 없으면 「해당 없음」으로 따로 적는다 — 통과와 다르다.
 # 제외: 생성 파일(*.g.dart, *.freezed.dart), 주석 줄(// 로 시작). 못 잡는 것(여러 줄에 걸친 EdgeInsets 등)은
-#   SKILL.md 「grep으로 못 잡는 것」과 사람 확인 몫이다.
+#   걸린 곳을 열어 보는 메인 몫이다.
 # bash 3.2(macOS 기본)에서 돌고, BSD grep/sed 로 돈다. 12·6-가·13·16 은 perl(macOS 기본 포함)을 쓴다.
 
 ONLY=""
@@ -173,7 +181,7 @@ c4() { # 부품 파일 ↔ 인벤토리 색인
   done
 }
 
-c5() { # 제출 동작 — 한글 조합 가드는 사람이 확인 (ui 포함: 감싸개에 가드가 있을 수 있다)
+c5() { # 제출 동작 — 한글 조합 가드는 걸린 곳마다 열어 확인 (ui 포함: 감싸개에 가드가 있을 수 있다)
   ex "${PRODUCT[@]}"; [ ${#EX[@]} -eq 0 ] && return
   ga "onSubmitted|onEditingComplete|TextInputAction\.(done|send|search)" "${EX[@]}"
 }

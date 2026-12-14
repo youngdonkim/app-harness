@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kstyle-tools-check.sh — K-스타일 길(layout=v2 — 2단계를 K-스타일 하네스로 그림)의 2단계가 쓰는 도구를 확인한다. 읽기만 한다(아무것도 깔지 않는다).
+# kstyle-tools-check.sh — idea-to-mvp 2단계(K-스타일 하네스로 화면을 그림)가 쓰는 도구를 확인한다. 읽기만 한다(아무것도 깔지 않는다).
 #
 # K-스타일 스크립트는 파이썬 + Pillow + Playwright(chromium을 channel="chrome"으로 부름 → 구글 크롬이 깔려 있어야 함) + 인터넷(빙 이미지·폰트)을 쓴다.
 # 준비·가져오기 스크립트(kstyle-run.mjs)는 Node 18 이상과 Claude Code 명령줄(claude — 플러그인 등록·자율 구동)을 쓴다.
@@ -20,7 +20,7 @@ chrome=""
 for c in "/Applications/Google Chrome.app" "$HOME/Applications/Google Chrome.app"; do [ -d "$c" ] && chrome="$c"; done
 [ -z "$chrome" ] && command -v google-chrome >/dev/null 2>&1 && chrome="$(command -v google-chrome)"
 if [ -n "$chrome" ]; then say "Google Chrome" "있음" "$chrome"; else say "Google Chrome" "없음" "https://www.google.com/chrome 에서 설치 (K-스타일이 chromium을 channel=\"chrome\"으로 부른다)"; miss=1; fi
-# Node — PATH의 node가 18 이상이면 된다. 없으면 fnm(2-0-dev-setup.md §2.2와 같은 Node 판 관리 도구)으로 받는 길을 알린다.
+# Node — PATH의 node가 18 이상이면 된다. 없으면 fnm(idea-to-mvp 3-0-foundation.md §2.2와 같은 Node 판 관리 도구)으로 받는 길을 알린다.
 NODE="$(command -v node || true)"
 if [ -n "$NODE" ] && "$NODE" -e 'process.exit(+process.versions.node.split(".")[0] >= 18 ? 0 : 1)' 2>/dev/null; then
   say "Node" "있음" "$NODE ($("$NODE" -v))"
@@ -29,7 +29,7 @@ else
   if [ -n "$FNM" ]; then
     say "Node" "없음" "PATH에 18 이상 없음 — $FNM install 22 뒤 kstyle-run.mjs를 '$FNM exec --using=22 -- node .claude/scripts/kstyle-run.mjs …'로 부른다"
   else
-    say "Node" "없음" "brew install fnm && fnm install 22 (Homebrew가 없으면 2-0-dev-setup.md §2.2의 fnm 받기), 그 뒤 'fnm exec --using=22 -- node …'로 부른다"
+    say "Node" "없음" "brew install fnm && fnm install 22 (Homebrew가 없으면 3-0-foundation.md §2.2의 fnm 받기), 그 뒤 'fnm exec --using=22 -- node …'로 부른다"
   fi
   miss=1
 fi

@@ -17,7 +17,7 @@
 | `signing.gradle.kts.snippet` | `android/app/build.gradle.kts`에 손으로 넣는 조각 둘. 조각 ①은 파일 맨 위, 조각 ②는 기존 `buildTypes { … }` 자리 |
 | `key.properties.example` | `key.properties`의 모양. 값 자리는 `<…>`로 비워 두었습니다 |
 
-## 넣는 순서 (2-0 개발환경 준비)
+## 넣는 순서 (3단계 바닥 깔기)
 
 ① `signing.gradle.kts.snippet`의 조각 ①을 `android/app/build.gradle.kts`의 `plugins { … }` 위에 넣습니다.
 

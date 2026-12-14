@@ -2,10 +2,10 @@
 
 새 앱의 뼈대를 만드는 틀입니다. 두 번에 나눠 넣습니다.
 
-- **`app/` 묶음 — 2-0 개발환경 준비에서.** 개발용·실서비스용 두 벌 빌드(flavor), 진입점 둘, 오류 모양(`Result`·`AppError`), 화면 이동 표, 「개발」 띠, 검사 스크립트. 아직 Firebase는 붙지 않습니다.
+- **`app/` 묶음 — 3단계 바닥 깔기(`3-0-foundation.md`)에서.** 개발용·실서비스용 두 벌 빌드(flavor), 진입점 둘, 오류 모양(`Result`·`AppError`), 화면 이동 표, 「개발」 띠, 검사 스크립트. 아직 Firebase는 붙지 않습니다.
 - **`backend/` 묶음 — 4단계 준비(4-0)에서.** Firebase 연결, Firebase 객체 공급자, 계측 이벤트 파일, 보안 규칙, 서버 함수, 보안 규칙 테스트, Remote Config 틀, Hosting 설정.
 
-안드로이드 서명은 옆 폴더 `../android-signing/`에 따로 있습니다. 2-0에서 함께 넣습니다.
+안드로이드 서명은 옆 폴더 `../android-signing/`에 따로 있습니다. 바닥 깔기에서 함께 넣습니다.
 
 아래 예시 값은 가상의 앱 「예시앱」의 것입니다 — 패키지 이름 `app.example`(개발용 `app.example.dev`), Firebase 프로젝트 `example-dev`·`example-prod`, 리전 `asia-northeast3`(서울).
 
@@ -16,7 +16,7 @@
    - [2.1 app 묶음](#21-app-묶음)
    - [2.2 backend 묶음](#22-backend-묶음)
    - [2.3 손으로 넣는 조각과 복사 스크립트](#23-손으로-넣는-조각과-복사-스크립트)
-3. [2-0에서 넣는 순서](#3-2-0에서-넣는-순서)
+3. [바닥 깔기에서 넣는 순서](#3-바닥-깔기에서-넣는-순서)
 4. [4-0에서 넣는 순서](#4-4-0에서-넣는-순서)
 5. [검사](#5-검사)
 6. [실측 메모](#6-실측-메모)
@@ -80,19 +80,18 @@ MeetingRepository meetingRepository(Ref ref) =>
 | `lib/app/bootstrap.dart` | 진입점 공통 시작 순서 — 바탕 준비 → 백엔드 준비 → 앱 그리기 |
 | `lib/app/flavor.dart` | `AppFlavor`(dev·prod)와 그 값을 읽는 `appFlavorProvider` |
 | `lib/app/app.dart` | 앱 바깥 틀 — 라우터·문구 파일을 잇고, 화면을 옮길 때마다 지금 주소를 기록 |
-| `lib/app/router.dart` | `createAppRouter({initialLocation, devRoutes, devBranchRoutes})` — 화면 이동 표(go_router). 목업 캔버스도 이 함수를 부릅니다. `devRoutes`·`devBranchRoutes`는 개발용 경로 주입 자리 — 셸 밖에 더할 경로와 하단 탭 이름별로 그 탭 가지 안에 끼울 경로(2-3 비교안이 하단 탭과 함께 뜨게)입니다. 개발용 진입점(`main_dev.dart`·`main_canvas.dart`)만 넘기고 `main_prod.dart`는 넘기지 않습니다. 셸을 만들 때 가지마다 `...?devBranchRoutes['탭 이름']`을 경로 끝에 펼쳐 넣습니다 |
+| `lib/app/router.dart` | `createAppRouter({initialLocation, devRoutes, devBranchRoutes})` — 화면 이동 표(go_router). `devRoutes`·`devBranchRoutes`는 개발용 경로 주입 자리(특별판 등) — 셸 밖에 더할 경로와 하단 탭 이름별로 그 탭 가지 안에 끼울 경로(하단 탭과 함께 뜨게)입니다. 개발용 진입점(`main_dev.dart`)만 넘기고 `main_prod.dart`는 넘기지 않습니다. 셸을 만들 때 가지마다 `...?devBranchRoutes['탭 이름']`을 경로 끝에 펼쳐 넣습니다 |
 | `lib/app/current_location.dart` | 지금 열린 화면의 주소(경로 + `?질의`) |
 | `lib/core/result/result.dart`·`app_error.dart` | `Result<T>`·`AppError` |
 | `lib/core/firebase/backend_init.dart` | 백엔드 준비 자리 — 이 묶음에서는 아무것도 하지 않습니다. 4-0에서 Firebase 판으로 바뀝니다 |
 | `lib/dev/dev_flavor_banner.dart` | 「개발」 띠 |
-| `lib/dev/dev_route_state.dart` | 주소의 `?state=`·`?as=guest`를 상태 흉내(`devStateProvider`·`devGuestProvider`)에, `?state=` 값 그대로를 화면 모습 흉내(`devViewProvider` — K-스타일 길에서 화면이 스스로 그리는 모습)에, 머무는 공간(2-4)의 `?focus=`·`?state=many`를 `devFocusProvider`·`devManyProvider`에 넣는 덮어쓰기 |
+| `lib/core/dev_state/dev_state.dart` | 상태 흉내 — `devStateProvider`·`devGuestProvider`·`devViewProvider`와 저장·조회 함수 맨 앞에서 부르는 `devStateAnswer` |
+| `lib/dev/dev_route_state.dart` | 주소의 `?state=`·`?as=guest`를 상태 흉내(`devStateProvider`·`devGuestProvider`)에, `?state=` 값 그대로를 화면 모습 흉내(`devViewProvider` — 화면이 스스로 그리는 모습)에 넣는 덮어쓰기 |
 | `lib/l10n/app_ko.arb`, `l10n.yaml` | Flutter 공식 다국어 설정과 한국어 문구 파일. `lib/l10n/app_localizations.dart`의 `AppLocalizations`가 만들어집니다 |
-| `test/…` | `Result`·「개발」 띠·라우터(화면 목록의 경로마다 맞는 길이 있는지 — 3단계에서 `screenPaths`에 경로를 채웁니다, 동시에 둘 만들기, `?state=` 읽기, 실서비스는 꺼짐) 테스트 |
+| `test/…` | `Result`·「개발」 띠·라우터(`mvp/kstyle/ROUTES.md`의 경로마다 맞는 길이 있는지 — 3단계에서 `screenPaths`에 경로를 채웁니다, 동시에 둘 만들기, `?state=` 읽기, 실서비스는 꺼짐) 테스트 |
 | `tool/check_firebase_config.dart` | 설정 파일 대조와 flavor 경계 검사(§5) |
 | `tool/check_analytics_events.dart` | 계측 이벤트 「정의 + 호출」 검사(§5) |
 | `tool/ios_flavors.rb` | iOS 쪽 flavor 설정을 만드는 스크립트(§3 ⑨) |
-
-`lib/dev/dev_route_state.dart`는 목업 캔버스 틀의 `lib/core/dev_state/dev_state.dart`를 씁니다. 그래서 2-0에서 그 파일 하나를 먼저 함께 넣습니다(§3 ⑤).
 
 ### 2.2 backend 묶음
 
@@ -139,7 +138,7 @@ MeetingRepository meetingRepository(Ref ref) =>
 | `저장소 이름` | 최상위 `package.json` 이름 앞부분 | `example` |
 | `Node 주 판` | 서버 함수 실행 판 — `.nvmrc`와 같은 주 판. Cloud Functions가 지원하는 판인지 공식 문서로 확인 | `.nvmrc` 값 |
 
-## 3. 2-0에서 넣는 순서
+## 3. 바닥 깔기에서 넣는 순서
 
 명령은 모두 저장소 최상위 폴더에서 부릅니다. `flutter`·`dart` 앞에는 `fvm`을 붙입니다.
 
@@ -160,7 +159,7 @@ fvm flutter pub add flutter_riverpod riverpod_annotation go_router intl dev:rive
 fvm flutter pub add 'flutter_localizations:{"sdk":"flutter"}'
 ```
 
-⑤ **상태 흉내 파일을 넣습니다** — 목업 캔버스 틀의 `lib/core/dev_state/dev_state.dart.template`을 `lib/core/dev_state/dev_state.dart`로 복사합니다. 캔버스 나머지는 2-1에서 넣어도 됩니다.
+⑤ **상태 흉내 파일** — ③ app 묶음이 `lib/core/dev_state/dev_state.dart`를 함께 넣습니다. 따로 할 일은 없습니다.
 
 ⑥ **`pubspec.yaml`과 `analysis_options.yaml`을 고칩니다**
 
@@ -182,8 +181,6 @@ ruby tool/ios_flavors.rb app.example 예시앱
 
 빌드 설정 여섯 개(`Debug-dev`·`Profile-dev`·`Release-dev`와 `-prod` 셋), scheme `dev`·`prod`, 번들 ID·홈 화면 이름, 「Firebase 설정 파일 복사」 빌드 단계를 만듭니다. 여러 번 돌려도 결과가 같습니다. `xcodeproj`(Xcode 프로젝트 파일을 고치는 Ruby 도구 — FlutterFire CLI도 씁니다)가 필요합니다. 없으면 `gem install xcodeproj`.
 
-flavor마다 만드는 빌드 설정 파일(`ios/Flutter/Debug-dev.xcconfig` 등)은 목업 캔버스의 `DeviceFamily.xcconfig`를 이미 include합니다. 그래서 캔버스를 넣을 때(캔버스 README 「프로젝트에 넣는 차례」 ⑥)는 기본 `Debug.xcconfig`·`Release.xcconfig` 두 파일에만 줄을 더하면 됩니다. 캔버스 파일이 아직 없어도 빌드는 됩니다(없으면 건너뛰는 include).
-
 ⑩ **만들고 검사합니다**
 
 ```bash
@@ -200,7 +197,7 @@ fvm dart run tool/check_analytics_events.dart
 .claude/scripts/build-lock.sh fvm flutter build ios --simulator --debug --flavor prod -t lib/main_prod.dart
 ```
 
-⑪ **화면 이동·테마를 채웁니다** — `lib/app/router.dart`의 첫 화면 자리를 실제 화면으로, `lib/app/app.dart`에 `theme: buildAppTheme(AppTokens.light)`를 디자인 시스템을 들인 뒤 잇습니다(`test/app/router_test.dart`의 `_testApp`에 주석으로 둔 `theme:` 줄도 함께 풉니다). 라우터의 내비게이터 열쇠는 함수 안에서 만듭니다(파일 맨 위 전역 값 금지 — 캔버스가 라우터를 여러 개 동시에 만듭니다).
+⑪ **화면 이동·테마를 채웁니다** — `lib/app/router.dart`의 첫 화면 자리를 실제 화면으로, `lib/app/app.dart`에 `theme: buildKsTheme(ksTokens)`를 이식 준비 뒤(`3-kstyle-port.md` §2.5.1 3번) 잇습니다(`test/app/router_test.dart`의 `_testApp`에 주석으로 둔 `theme:` 줄도 함께 풉니다). 라우터의 내비게이터 열쇠는 함수 안에서 만듭니다(파일 맨 위 전역 값 금지 — 테스트가 라우터를 여러 개 동시에 만듭니다).
 
 ## 4. 4-0에서 넣는 순서
 
@@ -280,5 +277,5 @@ cd rules-test && fnm exec --using=../.nvmrc -- npm install -D @firebase/rules-un
 - **비밀값(AI 제공사 키·결제 비밀값)은 앱에 넣지 않습니다.** 서버 함수 비밀값(Secret Manager)에 프로젝트마다 넣습니다.
 - **보호 필드를 바꿀 때는 보안 규칙·보호 필드 표·규칙 테스트를 한 커밋에서 함께 고칩니다.**
 - **계측 이벤트는 `events.dart`에만 정의하고, 만든 작업에서 부르는 곳도 함께 만듭니다.**
-- **`lib/dev/`는 개발용 진입점과 캔버스 진입점에서만 부릅니다.**
+- **`lib/dev/`는 개발용 진입점(과 테스트)에서만 부릅니다.**
 - **`appFlavorProvider`는 진입점이 덮어써야 값이 생깁니다.** 덮어쓰지 않은 채 읽으면 실패합니다 — flavor를 모르는 채로 도는 일을 막으려는 것입니다.

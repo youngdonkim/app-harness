@@ -14,6 +14,11 @@
 #   .claude/scripts/android-release-check.sh --wait <초>         켠 뒤 기다리는 시간 (기본 12)
 #   .claude/scripts/android-release-check.sh --dart-define KEY=VALUE   빌드에 넘긴다. 여러 번 쓸 수 있다.
 #       이렇게 만든 APK는 확인용이다. 스토어에 올리지 않는다 (파일 이름에 -test가 붙는다).
+#   env/<flavor>.json이 있으면(4단계부터) 자동으로 --dart-define-from-file=env/<flavor>.json을 붙인다. 없으면(3단계) 붙이지 않는다.
+#
+# 서명 주의: 이 출시판은 디버그 서명이다. 플레이에서 받은 앱(플레이 서명) 위에는 서명이 달라 덮어 깔리지 않는다.
+#   그러면 스크립트는 앱을 지우지 않고 종료 코드 2로 멈춘다. 그때: 폰의 앱을 지워도 되는지(로그인·폰 안 데이터가 사라진다) 사람에게 묻고,
+#   된다고 하면 사람이 지운 뒤 다시 돌린다. 안 된다고 하면 폰에 깔린 앱 대신 에뮬레이터·다른 폰에서 본다.
 #
 # 하는 일 (순서):
 #   ① 폰을 찾는다 — 없거나 여러 대인데 안 골랐으면 멈추고 안내한다.
@@ -42,7 +47,7 @@ while [[ $# -gt 0 ]]; do
     --serial) SERIAL="${2:?--serial 뒤에 기기 번호}"; shift 2 ;;
     --wait) WAIT="${2:?--wait 뒤에 초}"; shift 2 ;;
     --dart-define) DEFINES+=("--dart-define=${2:?--dart-define 뒤에 KEY=VALUE}"); shift 2 ;;
-    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,35p' "$0"; exit 0 ;;
     *) echo "모르는 옵션: $1 (쓰는 법: $0 --help)" >&2; exit 64 ;;
   esac
 done
@@ -51,6 +56,9 @@ case "$FLAVOR" in dev|prod) ;; *) echo "flavor는 dev 또는 prod만 된다: $FL
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "git 저장소 안에서 돌려야 한다." >&2; exit 64; }
 cd "$ROOT"
 ENTRY="lib/main_$FLAVOR.dart"
+ENVFILE="env/$FLAVOR.json"
+ENVARGS=()
+[[ -f "$ENVFILE" ]] && ENVARGS=("--dart-define-from-file=$ENVFILE") || true
 [[ -f "$ENTRY" ]] || { echo "$ENTRY 가 없다. 이 프로젝트에 flavor $FLAVOR 가 아직 없다." >&2; exit 64; }
 if [[ -e android/key.properties ]]; then
   echo "android/key.properties가 있어 업로드 키로 서명된다. 기기 앱과 서명이 달라 덮어 깔 수 없어 멈춘다." >&2
@@ -101,7 +109,7 @@ fi
 # ③ 빌드
 echo "== $FLAVOR 출시판 빌드 ($SHA)"
 if ! .claude/scripts/build-lock.sh fvm flutter build apk --release --flavor "$FLAVOR" -t "$ENTRY" \
-     ${DEFINES[@]+"${DEFINES[@]}"} > "$LOG" 2>&1; then
+     ${ENVARGS[@]+"${ENVARGS[@]}"} ${DEFINES[@]+"${DEFINES[@]}"} > "$LOG" 2>&1; then
   echo "빌드 실패. 로그: $LOG" >&2
   tail -20 "$LOG" >&2
   exit 1

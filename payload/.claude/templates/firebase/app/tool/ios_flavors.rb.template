@@ -10,8 +10,7 @@
 #    기존 Debug·Profile·Release를 본떠 만듭니다. 기존 셋은 그대로 둡니다.
 # 2. 각 빌드 설정에 번들 ID(개발용은 끝에 .dev)와 홈 화면 이름(개발용은 「[앱 이름] 개발」)을 넣고,
 #    Info.plist의 표시 이름을 그 값(APP_DISPLAY_NAME)으로 바꿉니다.
-# 3. 빌드 설정마다 ios/Flutter/<설정>.xcconfig를 만들어 연결합니다. CocoaPods 설정과, 목업 캔버스로
-#    빌드할 때만 아이패드를 켜는 DeviceFamily.xcconfig(목업 캔버스 틀)를 include합니다 — 둘 다 없으면 건너뜁니다.
+# 3. 빌드 설정마다 ios/Flutter/<설정>.xcconfig를 만들어 연결합니다. CocoaPods 설정을 include합니다 — 없으면 건너뜁니다.
 # 4. Xcode scheme 「dev」·「prod」를 Runner scheme을 본떠 만듭니다.
 #    Flutter는 --flavor dev일 때 scheme dev와 빌드 설정 *-dev를 씁니다.
 # 5. 빌드 단계 「Firebase 설정 파일 복사」를 넣습니다 — ios/config/<flavor>/GoogleService-Info.plist를
@@ -74,7 +73,6 @@ BASES.each do |base, type|
         // tool/ios_flavors.rb가 만든 파일 — 빌드 설정 #{name}
         #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.#{name.downcase}.xcconfig"
         #include "Generated.xcconfig"
-        #include? "DeviceFamily.xcconfig"
       XC
       # Flutter 그룹은 폴더 경로가 없어서, 기존 Debug.xcconfig처럼 경로에 Flutter/를 붙입니다.
       ref = flutter_group.files.find { |r| r.path.to_s.end_with?("#{name}.xcconfig") } ||

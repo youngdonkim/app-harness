@@ -3,9 +3,9 @@ name: 3-flutter-quality
 description: 3단계 배포 전 검사 ②(코드 품질 검사)의 점검표. Flutter 앱에서 화면을 눌러 봐서는 안 드러나고 실제로 잘 터지는 결함 — 비동기 뒤 화면 정보(BuildContext) 사용, 정리(dispose) 누락, 목록 key, 큰 이미지, build 안의 무거운 일, 기기 저장소 읽기 실패, 실시간 구독, 항목마다 따로 읽기, Result·생성자 주입·글자 배율·문구 파일 규칙, 패키지 최근 발행 확인. 메인이 「점검표」 절을 sonnet 에이전트 하나의 지시서에 그대로 붙여 리뷰·수정을 맡긴다. 4단계 이후 코드를 크게 고쳤을 때도 같은 표로 다시 돌린다.
 ---
 
-이 문서는 3단계 배포 전 검사 ②(`3-frontend-build.md` §2.5.3)에서 쓰는 **코드 품질 점검표**입니다. 점검표에 든 것은 화면을 눌러 봐서는 안 보이지만, 실제 앱에서 멈춤·느려짐·데이터 꼬임·비용으로 터지는 것들입니다. 이전 앱에서 확인한 교훈과 Flutter 공식 문서가 권하는 것을 함께 담았습니다.
+이 문서는 3단계 배포 전 검사 ②(`3-kstyle-port.md` §2.7)에서 쓰는 **코드 품질 점검표**입니다. 점검표에 든 것은 화면을 눌러 봐서는 안 보이지만, 실제 앱에서 멈춤·느려짐·데이터 꼬임·비용으로 터지는 것들입니다. 이전 앱에서 확인한 교훈과 Flutter 공식 문서가 권하는 것을 함께 담았습니다.
 
-**쓰는 법** — 메인이 이 문서를 읽고, 아래 「점검표」 절을 sonnet 에이전트 하나의 지시서 `<data>`에 그대로 붙입니다. 에이전트는 항목마다 `lib/`(생성 파일 `*.g.dart`·`*.freezed.dart` 제외)를 보고 위반을 고칩니다. 「패키지」 항목은 웹을 조회해야 해서 메인이 직접 합니다. 화면 겉모습·문구·디자인 값은 바꾸지 않습니다 — 그것은 검사 ①·③과 사람의 눈이 맡습니다.
+**쓰는 법** — 메인이 이 문서를 읽고, 아래 「점검표」 절을 sonnet 에이전트 하나의 지시서 `<data>`에 그대로 붙입니다. 에이전트는 항목마다 `lib/`(생성 파일 `*.g.dart`·`*.freezed.dart` 제외)를 보고 위반을 고칩니다. 「패키지」 항목은 웹을 조회해야 해서 메인이 직접 합니다. 화면 겉모습·문구·디자인 값은 바꾸지 않습니다 — 그것은 검사 ①·③과 메인의 폰 확인이 맡습니다.
 
 **언제 다시 돌리나** — 3단계 배포 전에 한 번, 그 뒤로는 화면이나 저장·조회 코드를 크게 고친 라운드마다 돌립니다. 4단계 이후에는 「4단계부터」 표시가 붙은 항목도 봅니다.
 
@@ -53,6 +53,15 @@ description: 3단계 배포 전 검사 ②(코드 품질 검사)의 점검표. F
 - 찾는 법: `flutter analyze`의 `prefer_const_constructors` 계열 안내.
 - 고치는 법: 안내대로 `const`를 붙입니다. 이것 때문에 구조를 바꾸지는 않습니다.
 
+**Q23. 「동작 줄이기」에서 움직임이 깨지지 않는다**
+
+- 왜: 폰 설정에서 움직임을 줄여 달라고 켠 사람(`MediaQuery.disableAnimationsOf`가 참)에게 움직임 길이를 0으로 주면, 몇 자리에서 오류가 나거나 움직임이 멈추지 않습니다.
+- 찾는 법: `AnimatedSize`·`AnimationController(`·`.repeat(`·`Future.delayed`가 있는 파일.
+- 고치는 법:
+  - 길이가 0인 `AnimatedSize`는 접기·펼치기에서 오류를 냅니다(실측). 길이가 0이면 `AnimatedSize`를 거치지 않고 끝 크기를 바로 그립니다.
+  - 끝없이 도는 움직임(`AnimationController.repeat`)은 길이가 0이어도 멈추지 않습니다. 동작 줄이기일 때는 시작하지 않고 첫 모습으로 둡니다. 시작 전 지연도 0으로 합니다.
+  - Material 부품 자체의 움직임(화면 넘김·물결 효과)이 이 설정을 따르는지는 Flutter 판마다 다릅니다(실측). 거슬리면 테마(`buildKsTheme`)에서 그 부품 테마로 맞춥니다.
+
 ### 1.2 목록과 이미지
 
 **Q5. 순서가 바뀌거나 항목이 빠지는 목록에는 key를 준다**
@@ -90,7 +99,7 @@ description: 3단계 배포 전 검사 ②(코드 품질 검사)의 점검표. F
 **Q10. 화면은 저장소를 직접 부르지 않는다**
 
 - 왜: 화면이 `SharedPreferences`(4단계부터는 Firestore)를 직접 부르면 그 화면만 상태 흉내(`?state=`)가 안 먹고, 4단계에서 저장소를 바꿀 때 그 화면만 따로 고쳐야 합니다.
-- 찾는 법: `grep -rn 'SharedPreferences' lib/features/*/screens lib/features/*/widgets lib/shared`(2-1·3단계 문서와 같은 명령).
+- 찾는 법: `grep -rn 'SharedPreferences' lib/features/*/screens lib/features/*/widgets lib/shared`.
 - 고치는 법: 그 흐름의 `data/`로 옮기고 provider로 꺼냅니다.
 
 **Q11. 바깥 객체는 생성자로 받는다**
@@ -101,7 +110,7 @@ description: 3단계 배포 전 검사 ②(코드 품질 검사)의 점검표. F
 
 **Q12. 상태 흉내는 저장·조회 코드 맨 앞 한 곳에서만 읽는다**
 
-- 왜: 화면이 상태 흉내 값을 직접 읽으면, 캔버스에서 본 상태 화면이 실제 처리 경로와 다르게 그려집니다.
+- 왜: 화면이 상태 흉내 값을 직접 읽으면, 개발용 앱에서 `?state=`로 본 상태 화면이 실제 처리 경로와 다르게 그려집니다. 화면이 스스로 그리는 모습(시트 열림 등)만 `devViewProvider`로 화면이 읽습니다.
 - 찾는 법: `devStateProvider`·`devGuestProvider`를 `lib/features/*/screens`·`widgets`에서 읽는 곳.
 - 고치는 법: 저장·조회 함수 맨 앞의 `devStateAnswer`로 옮깁니다.
 
@@ -122,16 +131,20 @@ description: 3단계 배포 전 검사 ②(코드 품질 검사)의 점검표. F
 **Q15. 경로는 경로 모음에서 꺼낸다**
 
 - 왜: 화면마다 `'/meetings/…'`를 글자로 쓰면, 경로를 바꿀 때 한 곳이 빠져 죽은 이동이 생깁니다.
-- 찾는 법: `context.go('`·`context.push('`·`GoRoute(path: '` 중 `lib/app/paths.dart` 밖에서 글자로 쓴 경로.
-- 고치는 법: `paths.dart`의 이름으로 바꿉니다.
+- 찾는 법: `context.go('`·`context.push('`·`GoRoute(path: '` 중 `lib/app/ks_paths.g.dart`의 `KsPaths` 밖에서 글자로 쓴 경로.
+- 고치는 법: `KsPaths`의 이름으로 바꿉니다.
 
 ### 1.5 글자와 문구
 
 **Q16. 글자 배율에 견딘다**
 
 - 왜: 폰 설정에서 글자를 키운 사람에게 글자가 잘리거나 겹칩니다. 이전 앱에서 확인한 교훈: 넘치는 곳은 거의 늘 세 자리였습니다.
-- 찾는 법: ① 높이를 숫자로 고정한 상자 안의 `Text`(디자인 규칙 검사 12번) ② `Row` 안의 `Text`가 `Expanded`·`Flexible` 없이 있는 곳 ③ `GridView`의 `childAspectRatio`. 그리고 화면마다 글자 배율 2.0 위젯 테스트가 있는지.
-- 고치는 법: ① 최소 높이만 둡니다 ② `Expanded`·`Flexible`로 감싸거나 줄바꿈을 허용하고, `maxLines`를 쓰면 `overflow: TextOverflow.ellipsis`를 같이 ③ 비율을 글자 배율에 맞춰 바꾸거나 내용 높이를 따르는 배치로. 빠진 화면에는 배율 2.0 테스트를 더합니다(design-system 스킬 bootstrap-project.md §1.7의 도우미). 앱 전체에서 글자 배율을 막는 코드는 넣지 않습니다.
+- 찾는 법: ① 높이를 숫자로 고정한 상자 안의 `Text` ② `Row` 안의 `Text`가 `Expanded`·`Flexible` 없이 있는 곳 ③ `GridView`의 `childAspectRatio`. 그리고 모든 여는 주소가 넘침 테스트(`test/kstyle/ks_overflow_test.dart` — 글자 배율 2.0까지)에 들어 있는지.
+- 고치는 법:
+  - ① 높이를 고정하지 않고 최소 높이만 둡니다(`BoxConstraints(minHeight: …)`). 버튼·입력칸의 48dp도 「최소」입니다.
+  - ② `Expanded`·`Flexible`로 감싸거나 줄바꿈을 허용합니다. 줄 수를 막을 때(`maxLines`)는 `overflow: TextOverflow.ellipsis`를 같이 줍니다.
+  - ③ 비율을 글자 배율에 맞춰 바꾸거나, 높이를 내용에 맞추는 배치(`Wrap`, 내용 높이를 따르는 목록)로 바꿉니다.
+  - 앱 전체에서 글자 배율을 막는 코드는 넣지 않습니다(디자인 규칙 검사 15번). 언어가 늘어 글자가 길어져도 처방은 같습니다.
 
 **Q17. 화면 글자는 문구 파일에서 꺼낸다**
 
@@ -144,6 +157,24 @@ description: 3단계 배포 전 검사 ②(코드 품질 검사)의 점검표. F
 - 왜: `print`는 실서비스 앱의 기기 기록에도 남아, 개인정보가 섞이면 새어 나갑니다.
 - 찾는 법: `print(`(`flutter analyze`의 `avoid_print`).
 - 고치는 법: 지우거나 `debugPrint`로 바꿉니다. 개인정보·토큰은 어느 쪽으로도 찍지 않습니다.
+
+**Q22. 한국어라서 챙길 것 — 확정 키와 줄바꿈**
+
+- 왜: 한글은 글자를 만드는 중(조합 중)에도 키보드의 확정 키(완료·보내기·검색)가 올 수 있습니다. 막지 않으면 마지막 글자가 빠지거나 한 번 더 들어갑니다. 댓글창만이 아니라 태그·검색·주소 입력란 전부입니다.
+- 찾는 법: 디자인 규칙 검사 5번(`onSubmitted`·`onEditingComplete`·`TextInputAction.done/send/search`)이 찍은 곳. 골격 부품 `KsField`는 이미 막으니, 직접 짠 입력칸만 봅니다.
+- 고치는 법:
+  - 확정 키로 제출하는 입력칸마다 조합 확인을 답니다. 입력값의 조합 범위(`TextEditingValue.composing`)가 비어 있지 않으면 아직 조합 중입니다.
+
+    ```dart
+    onSubmitted: (_) {
+      if (controller.value.composing.isValid && !controller.value.composing.isCollapsed) return; // 조합 중
+      submit();
+    },
+    ```
+
+  - 기기·키보드 앱(삼성 키보드·Gboard·iOS 기본 키보드)마다 확정 키를 누를 때 조합을 먼저 끝내 주는지가 다릅니다. 실제 폰에서 다르게 움직이면 이 항목을 고칠 문안을 `[하네스 제안]`으로 보고합니다.
+  - 제목 입력칸은 `TextInputAction.next`로 두어 확정 키가 본문 칸으로 넘어가게 합니다. 한글을 확정하려 누른 키가 그대로 발행이 되면 본문이 빈 글이 올라갑니다.
+  - 짧은 제목·버튼 글자가 낱말 가운데서 끊기는지 봅니다. Flutter는 한글을 글자 단위로 줄바꿈해서 「추천 여행 코-스」처럼 끊길 수 있습니다(웹의 `keep-all` 같은 설정이 없음). 고칠 때는 짧은 표시 글(제목·버튼·탭 이름)에만, 낱말 안 글자 사이에 보이지 않는 문자 U+2060(그 자리에서 줄을 바꾸지 말라는 표시)을 넣는 도우미 하나를 `lib/shared/` 한 곳에 두고 씁니다 — `text.split(' ').map((w) => w.runes.map(String.fromCharCode).join('\u2060')).join(' ')`. 본문·사용자가 쓴 글에는 쓰지 않습니다(복사·검색에 보이지 않는 문자가 섞임).
 
 ### 1.6 Firebase (4단계부터)
 
