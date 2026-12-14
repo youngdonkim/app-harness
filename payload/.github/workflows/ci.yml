@@ -1,8 +1,9 @@
 name: CI
 
 # 화면을 열지 않는 검사만 돕니다. 화면은 사람이 시뮬레이터·폰으로 봅니다.
-# 세 묶음은 서로 기다리지 않고 함께 돕니다.
-#   flutter    — 앱 코드: 형식·정적 분석·생성 코드 최신·단위/위젯 테스트·설정 파일 대조·계측 검사·디버그 빌드
+# 네 묶음은 서로 기다리지 않고 함께 돕니다.
+#   flutter    — 앱 코드: 형식·정적 분석·생성 코드 최신·단위/위젯 테스트·설정 파일 대조·계측 검사
+#   android    — 개발용 디버그 빌드: PR에서는 빌드에 닿는 파일이 바뀐 때만, main에 합친 뒤에는 언제나
 #   functions  — 서버 함수: 린트·빌드·단위 테스트
 #   rules      — 보안 규칙 테스트: 이 저장소에서 에뮬레이터를 쓰는 유일한 자리
 # 각 묶음은 해당 파일이 아직 없으면(앱 뼈대를 만들기 전 등) 검사할 것이 없어 통과로 끝납니다.
@@ -49,7 +50,6 @@ jobs:
           echo "flutter_version=$v" >> "$GITHUB_OUTPUT"
           grep -q 'build_runner' pubspec.yaml && echo "codegen=true" >> "$GITHUB_OUTPUT" || echo "codegen=false" >> "$GITHUB_OUTPUT"
           [ -d test ] && echo "has_test=true" >> "$GITHUB_OUTPUT" || echo "has_test=false" >> "$GITHUB_OUTPUT"
-          [ -f lib/main_dev.dart ] && echo "has_dev=true" >> "$GITHUB_OUTPUT" || echo "has_dev=false" >> "$GITHUB_OUTPUT"
 
       - if: steps.app.outputs.present == 'true'
         uses: subosito/flutter-action@v2
@@ -115,17 +115,62 @@ jobs:
             echo "tool/check_analytics_events.dart 없음 — 건너뜀"
           fi
 
-      # 디버그 빌드는 개발용 flavor로 합니다. 업로드 키가 없으면 Gradle 설정이 debug 서명으로
-      # 빌드하므로 CI에서도 됩니다. 안드로이드 빌드 도구(Gradle)가 쓰는 자바를 먼저 깝니다.
-      - if: steps.app.outputs.present == 'true' && steps.app.outputs.has_dev == 'true'
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 화면 코드만 바꾼 PR에서는 안드로이드 빌드가 깨질 일이 거의 없습니다 — Dart 코드 오류는
+      # flutter 묶음의 정적 분석이 먼저 잡습니다. 그래서 PR에서는 빌드에 닿는 파일이 바뀐 때만
+      # 빌드하고, main에 합친 뒤(push)에는 언제나 빌드해 놓친 것을 잡습니다.
+      - name: 빌드할지 정하기
+        id: need
+        run: |
+          if [ ! -f pubspec.yaml ] || [ ! -f lib/main_dev.dart ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "앱 뼈대나 개발용 진입점이 없어 빌드를 건너뜀 (통과)"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if printf '%s\n' "$changed" | grep -qE '^(android/|assets/|pubspec\.(yaml|lock)$|\.fvmrc$|\.github/workflows/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "빌드에 닿는 파일(android/·assets/·pubspec·.fvmrc·CI 설정)이 안 바뀌어 건너뜀 — main에 합친 뒤 빌드합니다"
+          fi
+
+      - name: Flutter 판 읽기
+        id: fv
+        if: steps.need.outputs.run == 'true'
+        run: echo "flutter_version=$(jq -r '.flutter' .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - if: steps.need.outputs.run == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fv.outputs.flutter_version }}
+          channel: stable
+          cache: true
+
+      # 안드로이드 빌드 도구(Gradle)가 쓰는 자바를 깝니다. cache: gradle은 Gradle이 받은
+      # 라이브러리를 다음 실행에 다시 씁니다. 업로드 키가 없으면 debug 서명으로 빌드됩니다.
+      - if: steps.need.outputs.run == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
       - name: 디버그 빌드(개발용)
-        if: steps.app.outputs.present == 'true' && steps.app.outputs.has_dev == 'true'
-        run: flutter build apk --debug --flavor dev -t lib/main_dev.dart
+        if: steps.need.outputs.run == 'true'
+        run: |
+          flutter pub get
+          flutter build apk --debug --flavor dev -t lib/main_dev.dart
 
   functions:
     runs-on: ubuntu-latest
