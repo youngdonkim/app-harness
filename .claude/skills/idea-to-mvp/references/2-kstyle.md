@@ -51,7 +51,7 @@ bash .claude/scripts/kstyle-tools-check.sh   # 읽기만 함 — 없으면 까�
 node .claude/scripts/kstyle-run.mjs setup
 ```
 
-- 도구(파이썬 3·Pillow·Playwright·Google Chrome·Node 18 이상·Claude Code 명령줄 `claude`·인터넷)가 빠졌으면 찍힌 명령으로 메인이 깔고(묻지 않고 결과로 알림) 다시 확인한다. 같은 실패 2회면 사람에게. Node가 PATH에 없어 fnm으로 받았으면 이 문서의 `node …` 줄을 모두 점검이 알려 준 `fnm exec --using=22 -- node …` 모양으로 부른다.
+- 도구(파이썬 3·Pillow·Playwright·Google Chrome(스크립트가 창 없이 화면을 찍는 데만 쓴다 — 웹을 보는 브라우저가 아니다)·Node 18 이상·Claude Code 명령줄 `claude`·인터넷)가 빠졌으면 찍힌 명령으로 메인이 깔고(묻지 않고 결과로 알림) 다시 확인한다. 같은 실패 2회면 사람에게. Node가 PATH에 없어 fnm으로 받았으면 이 문서의 `node …` 줄을 모두 점검이 알려 준 `fnm exec --using=22 -- node …` 모양으로 부른다.
 - `setup`은 `.gitignore` 세 줄(`/out/`·`/.claude/settings.local.json`·`/.claude/vendor/.claude-plugin/`), 이 프로젝트 이름의 마켓플레이스 등록 파일, 플러그인 로컬 범위 등록(이 컴퓨터의 이 프로젝트에만 — 묻지 않는다), `mvp/intent.md` 옛 머리말(「정본은 design-brief」에 단계 구분이 없는 문장)을 「3단계부터 …」 새 머리말로 고치기를 하고 다음에 칠 한 줄을 찍는다(옛 머리말을 본 K-스타일이 브리프를 읽고 따라간 사고 — 웹 하네스 eval 187). 실패하면 그 말대로 고치고 다시 돌린다. 같은 실패 2회면 사람에게.
 - **go 앞에 대화를 비운다** — 이 스킬 본문이 대화에 남아 있으면 K-스타일 판단에 섞인다. 그래서 메인은 go를 부르지 않고 안내만 낸다(안내 골자):
 

@@ -1,0 +1,4 @@
+# 윈도우 git은 받을 때 줄 끝을 CRLF로 바꾼다 — 그러면 훅·스크립트(.sh)가 안 돈다. 어디서 받아도 LF로 둔다
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

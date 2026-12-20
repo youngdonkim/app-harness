@@ -14,7 +14,8 @@
 //    의 프로젝트 ID가 .firebaserc의 같은 이름 별칭과 같은가, 그리고 안드로이드 패키지
 //    이름·iOS 번들 ID가 그 flavor의 것(개발용은 끝에 .dev)인가.
 //    한 flavor의 파일이 셋 다 없으면 아직 만들기 전으로 보고 건너뜁니다.
-//    하나라도 있으면 셋 다 있어야 합니다.
+//    하나라도 있으면 셋 다 있어야 합니다. 예외: Dart 설정 파일에 iOS가 없으면(안드로이드만 설정)
+//    iOS 파일은 없어도 됩니다.
 //
 // 바깥 패키지 없이 dart:io만 씁니다.
 
@@ -172,7 +173,15 @@ void _checkFirebaseConfig() {
       problems.add('.firebaserc의 projects에 별칭 "$flavor"가 없습니다');
       continue;
     }
+    // 윈도우에서 만든 프로젝트는 안드로이드만 설정한다 — Dart 설정에 iOS가 없으면 iOS 파일도 없는 것이 맞다.
+    final androidOnly =
+        dartFile.existsSync() &&
+        !dartFile.readAsStringSync().contains('iosBundleId');
+    if (androidOnly && !iosFile.existsSync()) {
+      notes.add('$flavor: 안드로이드만 설정됨 — iOS 설정 파일 대조를 건너뜀');
+    }
     for (final f in files) {
+      if (f == iosFile && androidOnly) continue;
       if (!f.existsSync()) {
         problems.add('$flavor: ${f.path} 없음 — 세 설정 파일은 함께 있어야 합니다');
       }

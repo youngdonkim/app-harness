@@ -181,7 +181,7 @@ alias_id() {
   local a="$1"
   [ -f "$FIREBASERC" ] || return 0
   if command -v jq >/dev/null 2>&1; then
-    jq -r --arg a "$a" '.projects[$a] // empty' "$FIREBASERC" 2>/dev/null || true
+    { jq -r --arg a "$a" '.projects[$a] // empty' "$FIREBASERC" 2>/dev/null || true; } | tr -d '\r'   # 윈도우용 jq는 줄 끝에 \r을 붙인다
   else
     sed -n "s/.*\"$a\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$FIREBASERC" | head -1
   fi
@@ -449,7 +449,7 @@ fb_kind=""
 args=("$@")
 j=0
 while [ "$j" -lt "${#args[@]}" ]; do
-  base="${args[$j]##*/}"
+  base="${args[$j]##*/}"; base="${base%.cmd}"; base="${base%.bat}"   # 윈도우는 firebase.cmd·npx.cmd로 부른다
   case "$base" in
     firebase|firebase-tools|firebase-tools@*) fb_at=$j; fb_kind=firebase; break ;;
     flutterfire|flutterfire_cli:flutterfire) fb_at=$j; fb_kind=flutterfire; break ;;
@@ -487,7 +487,7 @@ if [ "$fb_at" -lt 0 ]; then
   n=${#args[@]}
   # fnm exec … -- 와 env·NAME=값 앞붙이기를 건너뛴다
   while [ "$p" -lt "$n" ]; do
-    base="${args[$p]##*/}"
+    base="${args[$p]##*/}"; base="${base%.exe}"
     case "$base" in
       fnm)
         q=$((p + 1))
@@ -499,7 +499,7 @@ if [ "$fb_at" -lt 0 ]; then
     esac
   done
   prog="${args[$p]:-}"
-  prog="${prog##*/}"
+  prog="${prog##*/}"; prog="${prog%.cmd}"; prog="${prog%.exe}"
   case "$prog" in
     npm|npx|node|tsx|ts-node)
       targets=""

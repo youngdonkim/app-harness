@@ -35,7 +35,7 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PLUGIN_NAME = "k-style-ui-ux"
@@ -356,7 +356,7 @@ const BUILD_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Agent", "Bash(pyt
 function shoot(html, png) {
   // 화면을 보여 주는 질문용 — Playwright가 없으면 그림 없이 간다
   const py = `import sys\nfrom playwright.sync_api import sync_playwright\nwith sync_playwright() as p:\n b=p.chromium.launch(channel="chrome");pg=b.new_page(viewport={"width":1440,"height":900});pg.goto(sys.argv[1]);pg.wait_for_timeout(1500);pg.screenshot(path=sys.argv[2],full_page=True);b.close()`
-  const r = spawnSync("python3", ["-c", py, "file://" + html, png], { encoding: "utf8" })
+  const r = spawnSync("python3", ["-c", py, pathToFileURL(html).href, png], { encoding: "utf8" })
   return r.status === 0
 }
 

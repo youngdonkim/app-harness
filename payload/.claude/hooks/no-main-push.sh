@@ -76,8 +76,12 @@ if ! command -v jq >/dev/null 2>&1; then
   fi
   exit 0
 fi
+# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 걷는다
+jq() { command jq "$@" | tr -d '\r'; }
 COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
 HOOK_CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null || echo "")
+# 윈도우의 cwd는 C:\… 모양이라 Git Bash 경로(/c/…)로 바꾼다
+command -v cygpath >/dev/null 2>&1 && [ -n "$HOOK_CWD" ] && HOOK_CWD=$(cygpath -u "$HOOK_CWD")
 
 # Bash 명령이 실제로 실행될 폴더 = stdin의 cwd (세션이 실제로 앉은 폴더).
 # CLAUDE_PROJECT_DIR은 세션 시작 폴더에 고정된 값이라 폴백으로만 쓴다 —
@@ -125,6 +129,8 @@ while IFS= read -r sub; do
   tokens=()
   IFS=$' \t' read -r -a tokens <<< "$sub_trimmed"
   n=${#tokens[@]}
+  # 윈도우에서는 npx.cmd·git.exe처럼 부른다 — 끝을 떼고 같은 이름으로 본다(안 떼면 검사를 그냥 지나간다)
+  for ((k = 0; k < n; k++)); do case "${tokens[$k]}" in *.cmd|*.exe|*.bat) tokens[$k]="${tokens[$k]%.*}" ;; esac; done
 
   # `cd <폴더>` 조각은 뒤 조각이 실행될 폴더를 바꾼다 — refspec 미지정 push의
   # 폴백 검사가 세션 폴더가 아니라 cd한 폴더의 브랜치를 보게 기억해 둔다.
@@ -133,7 +139,7 @@ while IFS= read -r sub; do
     cd_to="${tokens[1]:-$HOME}"
     cd_to="${cd_to/#\~/$HOME}"
     case "$cd_to" in
-      /*) BASE_DIR="$cd_to" ;;
+      /*|[A-Za-z]:*) BASE_DIR="$cd_to" ;;
       *)  BASE_DIR="$BASE_DIR/$cd_to" ;;
     esac
     continue
@@ -240,7 +246,7 @@ while IFS= read -r sub; do
   check_dir="$BASE_DIR"
   if [ -n "$target_dir" ]; then
     case "$target_dir" in
-      /*) check_dir="$target_dir" ;;
+      /*|[A-Za-z]:*) check_dir="$target_dir" ;;
       *)  check_dir="$BASE_DIR/$target_dir" ;;
     esac
   fi

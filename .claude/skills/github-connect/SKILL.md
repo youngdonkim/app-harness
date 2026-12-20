@@ -21,7 +21,7 @@ description: 이 컴퓨터에서 이 프로젝트가 GitHub에 올라갈 수 있
 - **전역 설정은 건드리지 않는다** — `git config --global`, `gh auth switch`를 쓰지 않는다. 같은 컴퓨터에 소유가 다른 프로젝트가 있을 수 있다(`docs/account-check.md` 원칙 ②).
 - **한 번에 한 단계씩 실행한다** — 단계 여럿을 한 Bash 호출에 `&&`로 묶지 않는다. 훅이 명령 하나를 막으면 묶인 앞 단계까지 통째로 실행되지 않는다(특히 ⑦·⑧·⑨).
 - **모든 명령은 대상 폴더에서** — 대상 폴더가 세션 폴더와 다르면 이 스킬의 모든 명령(git·실행기·`.claude/owner` 읽기 포함)을 **매 호출마다 `cd <대상 절대 경로> && <명령>` 한 줄**로 부른다. 클로드 코드는 세션 폴더 밖으로 `cd`한 셸을 다음 호출 전에 되돌리니(실측 2026-10-20) 처음에 한 번 `cd`하는 것으로는 안 된다. 경로는 따옴표·`~`·변수 없이 절대 경로 그대로 쓴다 — 훅(`no-main-push`·`owner-runner-guard`)이 `cd` 조각을 글자 그대로 읽어 그 폴더 기준으로 검사한다. 이 `cd`는 단계를 묶는 것이 아니다. `AGENTS.md`는 `<대상>/AGENTS.md`를 읽고 쓰고, 파일 도구에는 절대 경로를 준다. 아래 명령 예시는 대상 폴더 안에서 부르는 모양으로 적었다.
-- **윈도우** — 클로드 코드 윈도우판은 명령을 Git Bash에서 돌린다. 아래 명령(`sed`·`env` 포함)과 하네스 훅·실행기도 Git Bash에서 돌 것으로 보이지만 실측은 아직 없다 — 막히면 그 자리에서 멈추고 보고한다. 윈도우에서는 `chmod`가 파일 권한을 막지 못한다(사용자 폴더 권한에 기댄다).
+- **윈도우** — 클로드 코드 윈도우판은 명령을 Git Bash에서 돌린다. 아래 명령(`sed`·`env` 포함)과 하네스 훅·실행기도 Git Bash에서 돈다(윈도우 컴퓨터 실측은 아직 없다) — 막히면 그 자리에서 멈추고 보고한다. 윈도우에서는 `chmod`가 파일 권한을 막지 못한다(사용자 폴더 권한에 기댄다).
 
 ### 계정 장부와 실행기 — gh 명령에만
 
@@ -72,9 +72,9 @@ v=$(<값을 내는 명령>) && [ -n "$v" ] && { grep -v '^GH_TOKEN=' "$f" 2>/dev
 없으면 "git(코드 변경 이력을 저장하는 도구)을 설치해도 되겠습니까?" 한 번 묻고, 허락받으면:
 
 - **맥** — [AI] `xcode-select --install` → [사람] 뜨는 창에서 「설치」를 누르고 사용권 계약에 「동의」. 끝나면 "됐어"라고 말해 달라고 한다. 맥은 `git --version`만 쳐도 이 창이 먼저 뜰 수 있다 — 그 창이면 그대로 설치하면 된다.
-- **윈도우** — [AI] `winget install --id Git.Git -e` → [사람] "이 앱이 디바이스를 변경하도록 허용하시겠어요?" 창에서 「예」. 클로드 코드 윈도우판은 Git for Windows(Git Bash)가 있어야 돌아서 보통 이미 깔려 있다(최신 확인 — 쓴 시점 기준).
+- **윈도우** — [AI] `winget install --id Git.Git -e --source winget` → [사람] "이 앱이 디바이스를 변경하도록 허용하시겠어요?" 창에서 「예」. gh·jq도 없으면 이때 함께 깐다(②·③의 윈도우 줄) — 앱을 한 번만 껐다 켜면 되게 하려는 것이다. **깐 뒤에는 꼭 이렇게 안내하고 멈춘다**: 「Git을 깔았습니다. Claude 앱을 완전히 종료했다가 다시 켜 주세요(창만 닫으면 안 꺼질 수 있습니다 — 작업 표시줄 오른쪽 아래에 Claude 아이콘이 남아 있으면 오른쪽 클릭해 종료합니다). 다시 켜서 이 대화에 「계속」이라고 해 주시면 이어서 하겠습니다」. 앱은 켜질 때 본 도구만 알아서, 다시 켜기 전에는 하네스의 훅과 스크립트가 돌지 않는다. AI가 앱을 대신 껐다 켤 수는 없다.
 
-설치 뒤 `command git --version`으로 다시 확인한다. 윈도우에서 새로 깔았는데 인식이 안 되면 앱을 껐다 켜 달라고 한다(명령 경로가 새 창에서만 잡힌다).
+설치 뒤 `command git --version`으로 다시 확인한다(윈도우는 앱을 다시 켠 뒤에).
 
 ### ② gh 확인·자동 설치
 
@@ -86,7 +86,7 @@ gh는 GitHub을 터미널에서 다루는 공식 도구(GitHub CLI)다. 보내�
 
 - **맥, brew 있음** (`brew --version` 성공) — [AI] `brew install gh`
 - **맥, brew 없음** — brew를 새로 들이지 않는다. [사람] `https://cli.github.com` 에서 「Download for Mac」 → 받은 `.pkg` 파일을 열어 「계속」 → 「설치」 → 맥 로그인 비밀번호 입력. 끝나면 "됐어". (맥 로그인 비밀번호는 사람만 넣을 수 있어 이 갈래만 사람 몫이다.)
-- **윈도우** — [AI] `winget install --id GitHub.cli -e` → [사람] 권한 창에서 「예」. 인식이 안 되면 앱을 껐다 켠다.
+- **윈도우** — [AI] `winget install --id GitHub.cli -e --source winget` → [사람] 권한 창에서 「예」. 명령을 못 찾으면 AI가 `idea-to-mvp` `references/windows.md` §1의 「새로 깐 명령 찾기」로 푼다.
 
 설치 뒤 `command gh --version`으로 다시 확인한다. 같은 실패가 2번 나면 멈추고 어느 명령이 무엇으로 실패했는지 보고한다.
 
@@ -105,13 +105,13 @@ jq는 JSON(프로그램끼리 주고받는 데이터 형식)을 읽는 작은 �
   mkdir -p ~/.local/bin && curl -fsSL -o ~/.local/bin/jq "https://github.com/jqlang/jq/releases/latest/download/$f" && chmod +x ~/.local/bin/jq
   ```
   PATH에 든 사용자 폴더가 없으면 `~/.local/bin`에 받고, 그 폴더를 PATH에 넣는 한 줄(`~/.zprofile`에 `export PATH="$HOME/.local/bin:$PATH"`)은 셸 설정을 바꾸는 일이라 사용자에게 안내한다.
-- **윈도우(Git Bash)** — `winget install --id jqlang.jq -e`. winget이 없거나 실패하면 공식 릴리스의 윈도우 실행 파일을 `~/bin/jq.exe`로 받는다 — Git for Windows가 Git Bash를 열 때 `$HOME/bin`을 PATH 맨 앞에 넣는다(Git for Windows `env.sh`).
+- **윈도우(Git Bash)** — `winget install --id jqlang.jq -e --source winget`. winget이 없거나 실패하면 공식 릴리스의 윈도우 실행 파일을 `~/bin/jq.exe`로 받는다 — Git for Windows가 Git Bash를 열 때 `$HOME/bin`을 PATH 맨 앞에 넣는다(Git for Windows `env.sh`).
   ```bash
   case "${PROCESSOR_ARCHITECTURE:-AMD64}" in ARM64) f=jq-windows-arm64.exe ;; *) f=jq-windows-amd64.exe ;; esac
   mkdir -p ~/bin && curl -fsSL -o ~/bin/jq.exe "https://github.com/jqlang/jq/releases/latest/download/$f"
   ```
 
-설치 뒤 `command jq --version`으로 다시 확인한다. 깔았는데 명령을 못 찾으면 「jq를 깔았습니다. 새 명령이 잡히도록 클로드 코드를 껐다 켜 주세요」 한 줄만 알린다(명령 경로가 새 창에서만 잡힌다). 같은 실패가 2번 나면 멈추고 어느 명령이 무엇으로 실패했는지 사용자에게 보고한다 — 사람에게 넘기는 건 그때뿐이다.
+설치 뒤 `command jq --version`으로 다시 확인한다. 깔았는데 명령을 못 찾으면 「jq를 깔았습니다. 새 명령이 잡히도록 클로드 코드를 껐다 켜 주세요」 한 줄만 알린다(명령 경로가 새 창에서만 잡힌다 — 훅도 앱의 경로로 돌아 AI가 대신 풀 수 없다). 같은 실패가 2번 나면 멈추고 어느 명령이 무엇으로 실패했는지 사용자에게 보고한다 — 사람에게 넘기는 건 그때뿐이다.
 
 ### ④ GitHub 계정
 

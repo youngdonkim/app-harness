@@ -66,7 +66,9 @@ if [[ -e android/key.properties ]]; then
   exit 4
 fi
 
-SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
+SDK_DEFAULT="$HOME/Library/Android/sdk"
+[[ -n "${LOCALAPPDATA:-}" ]] && SDK_DEFAULT="$LOCALAPPDATA/Android/Sdk"   # 윈도우의 Android Studio 기본 자리
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK_DEFAULT}}"
 ADB=$(command -v adb 2>/dev/null || true)
 [[ -n "$ADB" ]] || ADB="$SDK/platform-tools/adb"
 [[ -x "$ADB" ]] || { echo "adb를 찾지 못했다 (ANDROID_HOME=$SDK). 안드로이드 SDK platform-tools 설치를 확인한다." >&2; exit 3; }
@@ -77,7 +79,7 @@ if [[ $INSTALL -eq 1 && -z "$SERIAL" ]]; then
   COUNT=$(printf '%s\n' "$DEVICES" | grep -c . || true)
   if [[ $COUNT -eq 0 ]]; then
     echo "연결된 안드로이드폰이 없다 (adb devices가 비었다)." >&2
-    echo "먼저 ioreg -p IOUSB -l | grep -i android 로 USB에 폰이 보이는지 본다. 보이는데 adb에 없으면 폰의 USB 디버깅 허용을 사람에게 부탁한다." >&2
+    echo "먼저 USB에 폰이 보이는지 본다 — 맥은 ioreg -p IOUSB -l | grep -i android, 윈도우는 장치 관리자(안 보이면 폰 제조사의 USB 드라이버). 보이는데 adb에 없으면 폰의 USB 디버깅 허용을 사람에게 부탁한다." >&2
     "$ADB" devices | awk 'NR>1 && NF && $2!="device"{print "상태 이상: "$0}' >&2
     exit 3
   elif [[ $COUNT -gt 1 ]]; then

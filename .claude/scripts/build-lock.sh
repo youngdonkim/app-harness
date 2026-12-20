@@ -45,13 +45,14 @@ holder_alive() { # holder_alive <pid>
   local pid="$1" cmd
   case "$pid" in ''|*[!0-9]*) return 1 ;; esac
   kill -0 "$pid" 2>/dev/null || return 1
-  cmd=$(ps -p "$pid" -o command= 2>/dev/null) || return 1
+  # 윈도우 Git Bash의 ps에는 -o가 없다 — /proc에서 읽는다. 못 읽으면 살아 있는 잠금을 걷어 두 빌드가 함께 돈다
+  cmd=$(ps -p "$pid" -o command= 2>/dev/null) || cmd=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null) || return 1
   case "$cmd" in *build-lock*) return 0 ;; *) return 1 ;; esac
 }
 
 dir_age() { # 잠금 폴더가 만들어진 지 몇 초인가
   local m now
-  m=$(stat -f %m "$LOCK" 2>/dev/null || stat -c %Y "$LOCK" 2>/dev/null) || { echo 0; return; }
+  m=$(stat -c %Y "$LOCK" 2>/dev/null || stat -f %m "$LOCK" 2>/dev/null) || { echo 0; return; }
   now=$(date +%s)
   echo $((now - m))
 }

@@ -33,6 +33,10 @@
 set -uo pipefail
 
 say() { printf '%s\n' "$*"; }
+jq() { command jq "$@" | tr -d '\r'; }   # 윈도우용 jq가 줄 끝에 붙이는 \r을 걷는다
+# fvm·fnm을 Homebrew 없이 깔면 명령 경로(PATH)에 없다 — 깔린 자리를 뒤에 붙인다
+PATH="$PATH:$HOME/fvm/bin:$HOME/.local/share/fnm"
+NPM=npm; case "$(uname -s)" in MINGW*|MSYS*) NPM=npm.cmd ;; esac   # 윈도우의 fnm exec는 .cmd까지 적어야 npm을 찾는다
 stop() { local rc=$1; shift; say "멈춤: $*"; exit "$rc"; }
 usage() { sed -n '4,10p' "$SELF" >&2; exit 2; }
 
@@ -71,7 +75,7 @@ fetch_or_stop() { fetch || stop 1 "GitHub에서 받아 오지 못함 — 원격�
 
 # 자동 임시 저장 훅을 그 폴더에서 한 번 돌린다 — 비밀 이름 파일은 훅이 뺀다. 브랜치 없는 폴더는 훅이 건너뛴다.
 snapshot() {
-  command -v jq >/dev/null 2>&1 || stop 1 "jq가 없음 — github-connect ③"
+  type -P jq >/dev/null 2>&1 || stop 1 "jq가 없음 — github-connect ③"
   [ -x "$HOOK" ] || stop 1 "자동 임시 저장 훅이 없음 — $HOOK"
   jq -nc --arg c "${1:-$TOP}" '{cwd:$c}' | "$HOOK" 2>&1 | sed 's/^/  /'
 }
@@ -227,10 +231,10 @@ cmd_check() {
     fi
     if [ -f functions/package.json ]; then
       if printf '%s\n' "$ch" | grep -q '^functions/'; then
-        [ -d functions/node_modules ] || run "서버 함수 패키지 받기" fnm exec --using=.nvmrc -- npm --prefix functions ci
-        fn=$(fnm exec --using=.nvmrc -- npm --prefix functions run 2>/dev/null || true)
+        [ -d functions/node_modules ] || run "서버 함수 패키지 받기" fnm exec --using=.nvmrc -- "$NPM" --prefix functions ci
+        fn=$(fnm exec --using=.nvmrc -- "$NPM" --prefix functions run 2>/dev/null || true)
         for s1 in lint build test; do
-          printf '%s\n' "$fn" | grep -q "^  $s1$" && run "서버 함수 $s1" fnm exec --using=.nvmrc -- npm --prefix functions run "$s1"
+          printf '%s\n' "$fn" | grep -q "^  $s1$" && run "서버 함수 $s1" fnm exec --using=.nvmrc -- "$NPM" --prefix functions run "$s1"
         done
       else skip "서버 함수 — functions/ 안 바뀜"; fi
     fi

@@ -30,8 +30,13 @@ HERE="$ROOT/fastlane/screenshots"
 mkdir -p "$OUT"
 
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+for c in "${PROGRAMFILES:-}/Google/Chrome/Application/chrome.exe" "${LOCALAPPDATA:-}/Google/Chrome/Application/chrome.exe"; do
+  [ -f "$c" ] && CHROME="$c"
+done
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# 윈도우의 크롬·파이썬은 /c/…를 모릅니다 — C:/… 모양으로 바꿉니다
+if command -v cygpath >/dev/null 2>&1; then ROOT=$(cygpath -m "$ROOT"); HERE=$(cygpath -m "$HERE"); OUT=$(cygpath -m "$OUT"); TMP=$(cygpath -m "$TMP"); fi
 
 # 주소 질의 값으로 넣을 수 있게 글자를 바꿉니다(python3는 맥 기본).
 enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"; }
@@ -49,11 +54,16 @@ n=0
 while IFS=$'\t' read -r order img title sub || [ -n "${order:-}" ]; do
   case "${order:-}" in ""|\#*) continue ;; esac
   [ -f "$ROOT/$img" ] || { echo "그림이 없습니다: $img (줄 $order)"; exit 1; }
-  url="file://$HERE/frame.html?img=$(enc "file://$ROOT/$img")&title=$(enc "${title:-}")&sub=$(enc "${sub:-}")"
+  url="file:///${HERE#/}/frame.html?img=$(enc "file:///${ROOT#/}/$img")&title=$(enc "${title:-}")&sub=$(enc "${sub:-}")"
   raw="$TMP/$order.png"
   shoot "$url" "$raw"
   [ -s "$raw" ] || { echo "찍지 못했습니다: 줄 $order"; exit 1; }
   # 투명 채널 빼기: JPEG로 한 번 바꿨다가 PNG로 되돌립니다(JPEG에는 투명 채널이 없음, 품질 최고로).
+  if ! command -v sips >/dev/null 2>&1; then   # 윈도우에는 sips가 없어 Pillow로 합니다
+    python3 -c 'import sys; from PIL import Image; i=Image.open(sys.argv[1]).convert("RGB"); i.save(sys.argv[2]); print("찍음: %s (%d×%d)" % (sys.argv[3], *i.size))' \
+      "$raw" "$OUT/${order}_${LOCALE}.png" "${order}_${LOCALE}.png"
+    n=$((n + 1)); continue
+  fi
   sips -s format jpeg -s formatOptions 100 "$raw" --out "$TMP/$order.jpg" >/dev/null
   sips -s format png "$TMP/$order.jpg" --out "$OUT/${order}_${LOCALE}.png" >/dev/null
   w=$(sips -g pixelWidth "$OUT/${order}_${LOCALE}.png" | awk '/pixelWidth/ {print $2}')

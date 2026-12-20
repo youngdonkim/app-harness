@@ -65,9 +65,13 @@ set -euo pipefail
 
 INPUT=$(cat)
 command -v jq >/dev/null 2>&1 || exit 0
+# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 걷는다
+jq() { command jq "$@" | tr -d '\r'; }
 
 COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
 HOOK_CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null || echo "")
+# 윈도우의 cwd는 C:\… 모양이라 Git Bash 경로(/c/…)로 바꾼다
+command -v cygpath >/dev/null 2>&1 && [ -n "$HOOK_CWD" ] && HOOK_CWD=$(cygpath -u "$HOOK_CWD")
 BASE_DIR="${HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}"
 
 [ -z "$COMMAND" ] && exit 0
@@ -151,13 +155,15 @@ while IFS= read -r sub; do
   tokens=()
   IFS=$' \t' read -r -a tokens <<< "$sub" || true
   n=${#tokens[@]}
+  # 윈도우에서는 npx.cmd·git.exe처럼 부른다 — 끝을 떼고 같은 이름으로 본다(안 떼면 검사를 그냥 지나간다)
+  for ((k = 0; k < n; k++)); do case "${tokens[$k]}" in *.cmd|*.exe|*.bat) tokens[$k]="${tokens[$k]%.*}" ;; esac; done
   [ "$n" -eq 0 ] && continue
 
   if [ "${tokens[0]}" = "cd" ]; then
     cd_to="${tokens[1]:-$HOME}"
     cd_to="${cd_to/#\~/$HOME}"
     case "$cd_to" in
-      /*) BASE_DIR="$cd_to" ;;
+      /*|[A-Za-z]:*) BASE_DIR="$cd_to" ;;
       *)  BASE_DIR="$BASE_DIR/$cd_to" ;;
     esac
     continue
@@ -331,7 +337,7 @@ while IFS= read -r sub; do
       while [ "$k" -lt "${#rest[@]}" ]; do
         t="${rest[$k]}"
         case "$t" in
-          -C) gdir="${rest[$((k + 1))]:-$gdir}"; case "$gdir" in /*) ;; *) gdir="$BASE_DIR/$gdir" ;; esac; k=$((k + 2)); continue ;;
+          -C) gdir="${rest[$((k + 1))]:-$gdir}"; case "$gdir" in /*|[A-Za-z]:*) ;; *) gdir="$BASE_DIR/$gdir" ;; esac; k=$((k + 2)); continue ;;
           -c|--git-dir|--work-tree|--namespace) k=$((k + 2)); continue ;;
           -*) k=$((k + 1)); continue ;;
           *) gsub="$t"; break ;;

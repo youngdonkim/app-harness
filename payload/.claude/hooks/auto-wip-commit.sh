@@ -56,6 +56,8 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "[auto-wip] jq가 없어 자동 wip 커밋을 건너뜁니다 — github-connect의 jq 단계(③)를 다시 돌리면 jq를 자동으로 깝니다." >&2
   exit 0
 fi
+# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 걷는다
+jq() { command jq "$@" | tr -d '\r'; }
 TRANSCRIPT_PATH=$(printf '%s' "$INPUT" | jq -r '.transcript_path // empty' 2>/dev/null || echo "")
 HOOK_CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null || echo "")
 

@@ -51,7 +51,8 @@ in_temp() {
 # 사본이 온전한가 — 이 하네스이고, main이고, 고친 것이 없는가. 아니면 이유를 낸다
 copy_problem() {
   local d=$1
-  [ "$(git -C "$d" rev-parse --show-toplevel 2>/dev/null)" = "$d" ] || { say "git 저장소의 최상위 폴더가 아님: $d"; return; }
+  # 윈도우에서는 git이 C:/…로 답한다 — 글자가 아니라 같은 폴더인지로 견준다
+  [ "$(cd "$(git -C "$d" rev-parse --show-toplevel 2>/dev/null || echo /없음)" 2>/dev/null && pwd -P)" = "$d" ] || { say "git 저장소의 최상위 폴더가 아님: $d"; return; }
   [ -f "$d/$SKILL" ] && [ -f "$d/$FLUTTER" ] || { say "이 하네스(Flutter판 app-harness)가 아님: $d"; return; }
   [ "$(git -C "$d" symbolic-ref -q --short HEAD)" = main ] || { say "main 브랜치가 아님: $d"; return; }
   [ -z "$(git -C "$d" status --porcelain)" ] || { say "받은 뒤 고친 파일이 있음: $d"; return; }
@@ -133,6 +134,8 @@ elif [ "$REC_REPO" != "$REPO" ]; then STATE="원본 바꾸기 — ${REC_REPO:-�
 else STATE="보통 동기화"
 fi
 
+# 윈도우의 파일 도구는 /tmp/…를 모른다 — Git Bash와 둘 다 아는 C:/… 모양으로 낸다
+command -v cygpath >/dev/null 2>&1 && SRC=$(cygpath -m "$SRC")
 say "원본: $SRC"
 say "repo=$REPO"
 say "commit=$(git -C "$SRC" rev-parse --short=12 HEAD)"
