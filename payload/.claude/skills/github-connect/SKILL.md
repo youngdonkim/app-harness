@@ -291,7 +291,7 @@ git rev-list --count main                         # 커밋 수 — 1보다 크�
   ```
 - **원격 main에 이 프로젝트의 작업 이력이 있음** → 첫 push가 아니다. 건너뛰고, 로컬 커밋은 「보내줘」 뒤 `sync-main`으로 보낸다고 알린다.
 
-**`no-main-push` 훅** — 훅은 원격에 main이 아직 없을 때만 이 첫 push를 허용한다(강제 push는 제외). 그 뒤 main 보내기는 `sync-main`만 한다. project-init 옆 폴더 경로에서는 하네스 저장소 세션의 같은 훅이 `cd <대상> && git push origin <sha>:refs/heads/main`을 대상 폴더 기준으로 검사한다 — `cd` 없이 부르면 하네스 저장소의 원격 main을 보고 막는다. 예외 경로 직후 같은 세션에서는 훅이 잡혀 있을 수도, 아닐 수도 있다. 훅이 막으면 메시지로 이유를 가른다.
+**`no-main-push` 훅** — 훅은 원격에 main이 아직 없을 때만 이 첫 push를 허용한다(강제 push는 제외). 그 뒤 main 보내기는 `sync-main`만 한다. project-init 옆 폴더 경로에서는 하네스 저장소 세션의 같은 훅이 `cd <대상> && git push origin <sha>:refs/heads/main`을 대상 폴더 기준으로 검사한다 — `cd` 없이 부르면 하네스 저장소의 원격 main을 보고 막는다. 프로젝트 폴더 경로로 막 적용한 세션에서는 훅이 잡혀 있을 수도, 아닐 수도 있다. 훅이 막으면 메시지로 이유를 가른다.
 
 - **「원격 main 조회 실패 — 저장소를 찾지 못했습니다」** → main push 금지가 아니라 키 문제일 수 있다. `.claude/scripts/with-owner.sh --check`와 ⑦ 「설정 확인」을 다시 보고, 고친 뒤 같은 push를 한 번 더 한다.
 - **「main 직접 push 금지」** → 원격 main이 이미 있다. 밀어붙이지 않는다 — 우회하지 말고(다른 명령 형태, `gh repo create --push` 등으로 피해 가지 않는다) 멈춰 알린다. 로컬 커밋은 「보내줘」 뒤 `sync-main`으로 보낸다.
@@ -305,7 +305,7 @@ push가 `refusing to allow an OAuth App to create or update workflow` 류로 거
 - **단계별 결과** — ①~⑨마다 「했음 / 이미 돼 있어 건너뜀 / 사람이 함」. 토큰은 몇 순위 길로 받았는지(같은 소유 장부에 이미 있어 다시 받지 않았으면 그렇게), 만료일이 있으면 그 날짜. 장부 파일 자리(`~/.config/harness/<소유>.env`)도 알린다 — 값은 알리지 않는다.
 - **원격 주소** — `https://github.com/<주인>/<이름>` (비공개/공개).
 - **남길 경고** — 전역 활성 계정이 바뀌었으면 그 사실, 표와 다른 점이 있었으면 그 내용.
-- **project-init에서 불렸으면** 이 보고를 project-init 마무리 안내와 합쳐 한 번에 한다. 마지막 말(새 세션 열기, 또는 예외 경로의 앱 재시작 한 번)은 project-init 10단계가 정한다 — 여기서 따로 붙이지 않는다.
+- **project-init에서 불렸으면** 이 보고를 project-init 마무리 안내와 합쳐 한 번에 한다. 마지막 말(새 세션 열기, 또는 프로젝트 폴더 경로의 앱 재시작 한 번)은 project-init 10단계가 정한다 — 여기서 따로 붙이지 않는다.
 
 ## 안 하는 것 (의도적)
 

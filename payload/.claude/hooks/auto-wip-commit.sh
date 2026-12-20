@@ -9,7 +9,7 @@
 # Skip 조건 (안전 우선):
 #   1. 첫 커밋 전 저장소     → 하네스 적용의 첫 커밋(chore: … 하네스 적용)이 wip가 되지 않게.
 #      (예방 — 실사고 아님: 첫 커밋 전에는 rev-parse --abbrev-ref HEAD가 main이 아니라 HEAD라,
-#       main 건너뛰기를 없애면 project-init 예외 경로에서 wip가 첫 커밋이 될 수 있었다)
+#       main 건너뛰기를 없애면 project-init 프로젝트 폴더 경로에서 wip가 첫 커밋이 될 수 있었다)
 #   2. 브랜치 없음(detached) → 커밋이 어느 브랜치에도 안 남는다
 #   3. merge/rebase 진행 중  → conflict marker가 wip 커밋에 섞이는 사고 방지
 #   4. 변경 없음             → 커밋 안 함 (빈 커밋을 만들지 않는다)
