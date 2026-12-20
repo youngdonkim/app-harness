@@ -211,7 +211,7 @@ date=<오늘 날짜 YYYY-MM-DD>
      | grep -ivE '\.(example|sample|template)$'
    ```
    출력이 있으면 그 파일을 `.gitignore`에 넣을지(이미 추적 중이면 추적에서 뺄지) 사용자에게 묻고, 정리된 뒤에 커밋한다.
-3. **첫 커밋** — 하네스가 넣은 파일과, 이미 있던 1단계 산출물(`mvp/` 안 파일 — 들고 온 `intent.md`·`design-brief.md` 등)을 담는다. `mvp/`를 빼면 미추적으로 남아 다음 턴의 자동 임시 저장 훅이 `wip:`로 따로 커밋한다. 그 밖에 원래 있던 미커밋 파일은 건드리지 않고 마무리 안내에 적는다.
+3. **첫 커밋** — 하네스가 넣은 파일과, 이미 있던 1단계 산출물(`mvp/` 안 파일 — 들고 온 `intent.md` 등)을 담는다. `mvp/`를 빼면 미추적으로 남아 다음 턴의 자동 임시 저장 훅이 `wip:`로 따로 커밋한다. 그 밖에 원래 있던 미커밋 파일은 건드리지 않고 마무리 안내에 적는다.
    ```bash
    git add -- CLAUDE.md AGENTS.md .gitignore .gitattributes .claude docs/git-workflow.md docs/account-check.md .github/workflows/ci.yml
    [ -d mvp ] && git add -- mvp
