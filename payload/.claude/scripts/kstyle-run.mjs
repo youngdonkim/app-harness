@@ -20,6 +20,10 @@
 //       mvp/kstyle/run-log.md 한 줄을 남긴다. out/screens.json 이 없으면 거부한다. stage 가 go 면 2-1 결과, max 면 2-2 결과라고 알리고, 둘 다 아니면 경고한다.
 //   verify
 //       mvp/kstyle/out/ 이 import 때 적어 둔 지문과 같은지 본다. 바뀌었으면 바뀐·더해진·사라진 파일을 보이고 1로 끝난다.
+//   login-check [--app]
+//       mvp/kstyle/out/ 의 카카오·구글 로그인 버튼이 공식 안내대로인지 본다(클래스·로고 파일·문구·색, 로고가 공식 파일에서 나온 것인지).
+//       다르면 무엇이 다른지 보이고 1로 끝난다. import 는 같은 검사를 알림으로만 하고, teardown 은 다르면 멈춘다(--force 로만 넘김).
+//       --app 은 옮긴 앱 코드(lib/)가 KsLoginButton 을 쓰는지까지 본다(3단계 검사). 규정: idea-to-mvp references/login-buttons.md
 //   headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]
 //       사람 없이 go → max 를 구동한다 — 사람이 「묻지 말고 진행」을 맡긴 자율 갈래(2-kstyle.md)와 자동 시험 전용. claude -p --plugin-dir 로
 //       돌리고 [[ASK]]는 가상 사용자(vendor/sim_user.md)가 답한 뒤 import 까지 한다. 등록하지 않는다. 12~21분쯤 걸린다.
@@ -203,7 +207,95 @@ function setup() {
   )
 }
 
+// ---- 로그인 버튼 — 카카오·구글 공식 안내 (references/login-buttons.md) ----
+const LOGIN = {
+  kakao: {
+    who: /카카오|kakao/i, logo: "kakao-symbol.svg", name: "카카오", css: "#FEE500",
+    label: /^(카카오 로그인|Login with Kakao)$/, labels: "「카카오 로그인」", widget: "KsLoginButton.kakao",
+  },
+  google: {
+    who: /구글|google/i, logo: "google-g.png", name: "구글", css: "#747775",
+    label: /^(Google 계정으로 (로그인|가입|계속하기)|(Sign in|Sign up|Continue) with Google)$/,
+    labels: "「Google 계정으로 로그인」(가입·계속하기)", widget: "KsLoginButton.google",
+  },
+}
+const LOGIN_DO = /로그인|가입|계속|시작|login|log in|sign|continue/i
+const LOGIN_NOT = /로그아웃|해제|끊기|탈퇴|약관|방침|logout|log out|sign out|disconnect/i
+
+// 화면 HTML에서 로그인 버튼을 찾아 공식 안내와 다른 점을 모은다. 돌려주는 값: { used: 쓰는 회사, bad: 다른 점, note: 알릴 것 }
+function loginProblems(dir) {
+  const used = new Set()
+  const bad = []
+  const note = []
+  const sdir = path.join(dir, "screens")
+  if (!fs.existsSync(sdir)) return { used, bad, note }
+  for (const f of fs.readdirSync(sdir).filter((x) => x.endsWith(".html")).sort()) {
+    const html = fs.readFileSync(path.join(sdir, f), "utf8").replace(/<!--[\s\S]*?-->/g, "")
+    const full = new Map()
+    for (const m of html.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+      const attr = (n) => (m[2].match(new RegExp(`\\b${n}="([^"]*)"`, "i")) || [])[1] || ""
+      const text = m[3].replace(/<svg[\s\S]*?<\/svg>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+      const cls = attr("class").split(/\s+/)
+      const said = text || attr("aria-label")
+      const marked = cls.includes("btn") && (cls.includes("kakao") || cls.includes("google"))
+      if (!marked && (said.length > 30 || !LOGIN_DO.test(said) || LOGIN_NOT.test(said))) continue
+      if (/네이버|naver|애플|apple/i.test(said)) note.push(`${f}: 「${said}」 — 이 회사의 공식 버튼 안내를 먼저 찾아 그대로 만듭니다`)
+      for (const [key, L] of Object.entries(LOGIN)) {
+        if (!(L.who.test(said) || cls.includes(key))) continue
+        used.add(key)
+        full.set(key, cls.includes("full"))
+        const wrong = []
+        if (!cls.includes("btn") || !cls.includes(key)) wrong.push(`class="btn ${key}"가 아님`)
+        if (!m[3].includes(`src="../assets/brand/${L.logo}"`)) wrong.push(`공식 로고(assets/brand/${L.logo})가 없음`)
+        if (!L.label.test(text)) wrong.push(`문구는 ${L.labels}으로 써야 함`)
+        if (wrong.length) bad.push(`${f}: 「${said}」 — ${wrong.join(" · ")}`)
+      }
+    }
+    if (full.size === 2 && full.get("kakao") !== full.get("google")) bad.push(`${f}: 두 로그인 버튼의 크기가 다름(둘 다 full이거나 둘 다 아니어야 함)`)
+  }
+  if (used.size) {
+    const cssFile = path.join(dir, "components.css")
+    const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, "utf8") : ""
+    let src = {}
+    try { src = JSON.parse(fs.readFileSync(path.join(dir, "assets", "brand", "source.json"), "utf8")) } catch { /* 아래에서 알린다 */ }
+    for (const key of used) {
+      const L = LOGIN[key]
+      const rule = (css.match(new RegExp(`\\.btn\\.${key} \\{[^}]*\\}`)) || [])[0] || ""
+      if (!rule.toUpperCase().includes(L.css)) bad.push(`components.css: .btn.${key}에 공식 색(${L.css})이 없음`)
+      const file = path.join(dir, "assets", "brand", L.logo)
+      if (!fs.existsSync(file)) bad.push(`assets/brand/${L.logo}: 파일이 없음`)
+      else if (src[L.logo]?.sha256 !== crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"))
+        bad.push(`assets/brand/${L.logo}: ${L.name} 공식 파일에서 꺼낸 로고인지 알 수 없음(source.json과 다름)`)
+    }
+  }
+  return { used, bad, note }
+}
+
+const LOGIN_FIX = "고치는 법: idea-to-mvp references/login-buttons.md — login-buttons.py setup out 뒤 버튼을 바꾸고 다시 import"
+
+function loginCheck() {
+  const dir = path.join(KDIR, "out")
+  if (!fs.existsSync(path.join(dir, "screens"))) die("mvp/kstyle/out/ 이 없습니다 — import를 먼저 돌리세요.")
+  const { used, bad, note } = loginProblems(dir)
+  note.forEach((x) => console.log(`알림: ${x}`))
+  if (args.includes("--app")) {
+    const walk = (d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : []
+    const code = walk(path.join(PROJECT, "lib")).filter((x) => x.endsWith(".dart") && !x.endsWith("ks_login_button.dart")).map((x) => fs.readFileSync(x, "utf8")).join("\n")
+    for (const key of used) if (!code.includes(`${LOGIN[key].widget}(`)) bad.push(`lib/: ${LOGIN[key].name} 로그인 버튼이 ${LOGIN[key].widget}가 아님`)
+  }
+  if (bad.length) {
+    console.error("로그인 버튼이 공식 안내와 다릅니다")
+    bad.forEach((x) => console.error(`  ${x}`))
+    console.error(LOGIN_FIX)
+    process.exit(1)
+  }
+  console.log(used.size ? `로그인 버튼: 공식 안내대로입니다 (${[...used].map((k) => LOGIN[k].name).join("·")})` : "로그인 버튼: 카카오·구글 로그인이 없는 화면입니다")
+}
+
 function teardown() {
+  const login = loginProblems(path.join(KDIR, "out")).bad
+  if (login.length && !args.includes("--force"))
+    die(`로그인 버튼이 카카오·구글 공식 안내와 달라 2단계를 끝내지 않습니다\n  ${login.join("\n  ")}\n${LOGIN_FIX}`)
   if (pluginInstalled()) {
     const r = cli(["plugin", "uninstall", PLUGIN_ID, "--scope", "local"])
     if (!r.ok) die(`플러그인 해제 실패:\n${r.out}`)
@@ -301,6 +393,9 @@ function importOut(src, extra = "") {
   if (fs.existsSync(assets)) console.log(`assets/: 파일 ${fileCount(assets)}개, ${mb(dirSize(assets))}`)
   else console.log("assets/: 없음")
   console.log(`가져옴: ${dst} (화면 ${screens}장, stage=${stage}, 전체 ${mb(total)})`)
+  const login = loginProblems(dst)
+  login.note.forEach((x) => console.log(`알림: ${x}`))
+  if (login.bad.length) console.warn(`경고: 로그인 버튼이 카카오·구글 공식 안내와 다릅니다 — 고쳐야 2단계를 끝낼 수 있습니다\n  ${login.bad.join("\n  ")}\n${LOGIN_FIX}`)
   fs.writeFileSync(HASHFILE, hashLines(dst).join("\n") + "\n")
   console.log(`지문: ${HASHFILE}`)
   const log = path.join(KDIR, "run-log.md")
@@ -450,8 +545,8 @@ function headless() {
 }
 
 const USAGE =
-  "쓰는 법: kstyle-run.mjs setup [--no-register] | teardown | reset | import [--isolated] | verify |\n" +
-  "        headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]   (공통: --project <폴더>)\n" +
+  "쓰는 법: kstyle-run.mjs setup [--no-register] | teardown [--force] | reset | import [--isolated] | verify |\n" +
+  "        login-check [--app] | headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]   (공통: --project <폴더>)\n" +
   "명령마다 하는 일은 이 파일 머리 주석에 있습니다."
 if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") console.log(USAGE)
 else if (cmd === "setup") setup()
@@ -459,5 +554,6 @@ else if (cmd === "teardown") teardown()
 else if (cmd === "reset") reset()
 else if (cmd === "import") importOut(ISOLATED ? path.join(WORK, "out") : OUT)
 else if (cmd === "verify") verify()
+else if (cmd === "login-check") loginCheck()
 else if (cmd === "headless") headless()
 else die(`모르는 명령: ${cmd}\n${USAGE}`)

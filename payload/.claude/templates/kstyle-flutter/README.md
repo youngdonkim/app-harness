@@ -2,7 +2,7 @@
 
 idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/kstyle/out/`에 들인 K-스타일 HTML 화면(폭 375 모바일 웹 시안)을 Flutter 화면으로 옮길 때, 사람·에이전트가 손으로 채우던 자리를 기계가 만들고, 옮긴 결과를 기계가 가릅니다. 절차의 정본은 idea-to-mvp `references/3-kstyle-port.md`이고, 이 문서는 파일과 차례만 적습니다.
 
-**틀은 얇습니다** — 토큰과 골격 부품 9종만 Dart로 줍니다. 프로젝트는 한 번 복사해 와서 자기 것으로 고쳐 씁니다(다시 돌려도 덮지 않습니다). 큰 머리글·칩·세그먼트·배지·진행 막대 같은 나머지 부품은 이식 에이전트가 화면 HTML과 `components.css`를 보고 직접 짓습니다. 부품의 기준은 K-스타일 원본(`.claude/vendor/k-style-ui-ux/core/foundation/`의 `COMPONENTS.md`·`components.css`·`specimens.html`)입니다 — 이 세 파일이 바뀌면 `kstyle-sync.sh`가 이 틀을 점검하라고 알립니다.
+**틀은 얇습니다** — 토큰과 골격 부품 10종만 Dart로 줍니다. 프로젝트는 한 번 복사해 와서 자기 것으로 고쳐 씁니다(다시 돌려도 덮지 않습니다). 큰 머리글·칩·세그먼트·배지·진행 막대 같은 나머지 부품은 이식 에이전트가 화면 HTML과 `components.css`를 보고 직접 짓습니다. 부품의 기준은 K-스타일 원본(`.claude/vendor/k-style-ui-ux/core/foundation/`의 `COMPONENTS.md`·`components.css`·`specimens.html`)입니다 — 이 세 파일이 바뀌면 `kstyle-sync.sh`가 이 틀을 점검하라고 알립니다.
 
 ## 목차
 
@@ -45,6 +45,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | `lib/shared/kstyle/ks_block.dart` | `KsBlock`(`.block`·`.is-list`·`.block-head`) · `KsBlockLink`(`.block-link`) |
 | `lib/shared/kstyle/ks_row.dart` | `KsRow`(`.row` — 왼쪽·가운데·오른쪽, 행의 행동 버튼 줄, is-done·is-add) · `KsRowDate`(`.row-date`) · `KsRowLead`(`.row-art`·`.row-lead`) |
 | `lib/shared/kstyle/ks_button.dart` | `KsButton`(`.btn` primary·secondary·tint·small·full·disabled·is-loading·is-done) · `KsPressable`(누르는 것 공통 — 누르는 동안 모습 바꾸기·의미 정보) |
+| `lib/shared/kstyle/ks_login_button.dart` | `KsLoginButton.kakao`·`KsLoginButton.google`(`.btn.kakao`·`.btn.google` — 두 회사의 공식 색·로고라 토큰을 쓰지 않음. idea-to-mvp `references/login-buttons.md`) |
 | `lib/shared/kstyle/ks_field.dart` | `KsField`(`.field`·`.label`·`.input`·`is-error`·`.field-msg`, textarea, 한글 조합 중 제출 막기) |
 | `lib/shared/kstyle/ks_sheet.dart` | `showKsSheet`·`KsSheetBody`(`.dim` + `.sheet`) |
 | `lib/shared/kstyle/ks_media.dart` | `KsPhoto`(`.photo` 비율·`.thumb` — 실서비스 빌드에서 개발용 전용 사진은 자리 그림) · `KsArt`(꾸밈 그림) · `KsIcon`(인라인 아이콘, `currentColor`) — §4 |
@@ -107,7 +108,7 @@ K-스타일이 검토용으로 가져온 사진(저작권 미확인 — `credits
 
 빈 Flutter 앱(Flutter 3.47, 앱 뼈대 틀 app 묶음)에 K-스타일 원본 예시 화면(`core/foundation/examples/`)으로 돌려 확인한 것입니다.
 
-- 생성 토큰과 골격 부품 9종이 `flutter analyze`·`dart analyze` 0건으로 컴파일됩니다.
+- 생성 토큰과 골격 부품 10종이 `flutter analyze`·`dart analyze` 0건으로 컴파일됩니다.
 - 손으로 옮긴 화면(목록 화면 하나, 입력 화면과 그 오류 모습)이 구조 덮임 테스트를 통과하고, 옮기지 않은 빈 화면은 빠진 것을 하나씩 찍으며 실패합니다. 넘침 테스트는 일부러 넣은 넘침을 배율마다 잡습니다.
 - `flutter test --flavor dev`로 돌려야 개발용 전용 사진이 테스트에서도 그려집니다(없이 돌리면 자리 그림으로 그려져 테스트는 그대로 통과).
 - 실서비스 빌드(`--flavor prod`) APK에는 `assets/kstyle_dev/`가 0개, 개발용 빌드에는 들어 있었습니다.

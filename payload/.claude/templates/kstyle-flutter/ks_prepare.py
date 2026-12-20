@@ -45,7 +45,7 @@ DATA_STATES = {"empty", "loading", "error", "forbidden"}  # dev_state.dart의 De
 
 # 골격 부품(lib/shared/kstyle/)이 맡는 K-스타일 클래스 — 나머지는 이식 에이전트가 HTML·CSS를 보고 짠다
 SKELETON_CLASSES = set("""page plain has-tab has-cta text-large appbar appbar-btn appbar-title tabbar tab cta block is-list
-block-head h2 block-link row row-main row-title row-sub row-trail row-lead row-art row-date is-add is-done btn primary
+block-head h2 block-link row row-main row-title row-sub row-trail row-lead row-art row-date is-add is-done btn kakao google primary
 secondary tint small full is-loading field label input field-msg is-error dim sheet photo thumb is-l is-3x4 is-1x1
 is-16x9""".split())
 

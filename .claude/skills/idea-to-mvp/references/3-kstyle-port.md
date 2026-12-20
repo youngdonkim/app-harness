@@ -53,7 +53,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 | `credits.json` | 저작권 미확인 사진 — 개발용 빌드에만 싣는다(§2.5.1, 틀 README §4) |
 | `mvp/intent.md` | 핵심 행동(⑤) · 「8. 말투와 문구」(⑥ 문구 검사 기준). 디자인 값은 K-스타일 CSS가 정한다 |
 
-**틀** — `.claude/templates/kstyle-flutter/`(토큰 변환·기계 준비·골격 부품 9종·테스트·나란히 그림). 파일과 차례의 정본은 그 폴더의 `README.md`다.
+**틀** — `.claude/templates/kstyle-flutter/`(토큰 변환·기계 준비·골격 부품 10종·테스트·나란히 그림). 파일과 차례의 정본은 그 폴더의 `README.md`다.
 
 **여기서 안 하는 것** — ❌ HTML에 없는 화면·상태 짓기(빠진 상태는 보고만 — 로딩·불러오기 실패는 3-0 §2.6 기본값) · ❌ `mvp/kstyle/out/`·vendor 폴더 고치기 · ❌ 관문 전 접근성 자동 수정(원본에서 온 것은 보고만) · ❌ 넓은 화면 배치 · ❌ 백엔드·로그인·계측(4단계) · ❌ 플레이에 올리기(사람 계정 — `store-release`) · ❌ K-스타일 토큰 밖의 디자인 값 층을 새로 만들기.
 
@@ -139,6 +139,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 
 - **HTML에 있는 것만 옮긴다** — 원본에 없는 블록·버튼·기능·문구를 짓지 않는다. 필요해 보이면 짓지 말고 보고한다. 기능을 임의로 빼지도 않는다.
 - **골격 부품부터** — `.page`·`.appbar`·`.tabbar`·`.cta`·`.block`·`.row`·`.btn`·`.field`·`.sheet`·`.photo`/`.thumb`은 `lib/shared/kstyle/`의 부품(`KsPage`·`KsAppbar`·`KsTabbar`·`KsCta`·`KsBlock`·`KsRow`·`KsButton`·`KsField`·`showKsSheet`·`KsPhoto`)으로. 원본 `<body class>`의 `plain`·`text-large`·`has-cta`는 `KsPage(plain:, textLarge:, cta:)`로.
+- **카카오·구글 로그인 버튼**(`.btn.kakao`·`.btn.google`)은 `KsLoginButton.kakao`·`KsLoginButton.google`로. 공식 색·로고·문구라 토큰이나 앱 말투로 바꾸지 않는다(`login-buttons.md` §3).
 - **골격이 맡지 않는 클래스**(`brief.md`의 화면 줄 — 큰 머리글·칩·세그먼트·배지·진행 막대·타임라인 등)는 화면 HTML과 `mvp/kstyle/out/components.css`의 그 규칙을 보고 짓는다. 한 화면만 쓰면 그 흐름의 `widgets/`에, 두 화면 이상이면 메인에 보고해 `lib/shared/kstyle/`로 모은다. 누르는 것은 `KsPressable`로.
 - **값은 `context.ks`에서만** — 색·크기·간격·둥글기·글자는 `context.ks`의 토큰(CSS 변수와 같은 이름 — `--block-pad` → `context.ks.blockPad`)과 글자 단계(`context.ks.title`·`h2`·`body`·`strong`·`sub`·`caption`)로. `Color(0x…)`·`Colors.*`를 화면에 쓰지 않는다. CSS가 변수 없이 적은 숫자(아이콘 20px, 행 왼쪽 칸 44px 등)는 그 숫자 그대로 쓴다.
 - **프로젝트 전용 CSS 규칙** — `brief.md` 「프로젝트 전용 CSS 규칙」에 있는 규칙(K-스타일이 이 프로젝트에서 `components.css`에 더하거나 바꾼 것)이 닿는 화면은 그 규칙대로 그린다.
@@ -242,6 +243,7 @@ python3 .claude/templates/kstyle-flutter/ks_side_by_side.py
 | 검사 | 명령 |
 |---|---|
 | 얼린 HTML | `node .claude/scripts/kstyle-run.mjs verify` |
+| 로그인 버튼이 공식 안내대로인가 | `node .claude/scripts/kstyle-run.mjs login-check --app` |
 | 토큰이 tokens.css와 같은가 | `python3 .claude/templates/kstyle-flutter/ks_tokens.py --check` |
 | 실서비스 진입점이 개발용 코드를 부르지 않는가 | `fvm dart run tool/check_firebase_config.dart` |
 | 개발용 빌드 | `.claude/scripts/build-lock.sh fvm flutter build apk --debug --flavor dev -t lib/main_dev.dart` |
