@@ -41,7 +41,7 @@ K-스타일(go)은 버튼을 앱 색으로 그린다. 로그인 버튼이 있는
 
 4. **가져오고 검사한다** — `kstyle-run.mjs import` 뒤 `node .claude/scripts/kstyle-run.mjs login-check`가 「공식 안내대로입니다」로 끝나야 한다. 다르면 `teardown`이 멈춰 2단계가 끝나지 않는다.
 
-- K-스타일 `audit.py`가 카카오 노란색(`off_token_colors`)과 구글 테두리(`shadow_kinds`)를 잡는다. 공식 색이라 그대로 둔다.
+- K-스타일 `audit.py`가 카카오 노란색(`off_token_colors`), 구글 테두리(`shadow_kinds`), 구글 글자 굵기 500(`font_weights`), 두 버튼의 글자 색(`gray_steps`)을 잡을 수 있다. 공식 값이라 그대로 둔다. 이 버튼 말고 다른 것이 함께 걸렸는지는 따로 본다.
 - 2-2에서 max가 로그인 화면의 오류 모습을 더하면 그 화면의 버튼도 같은 꼴인지 `login-check`로 다시 본다.
 
 ## 3. 3단계 — Flutter로 옮기기
