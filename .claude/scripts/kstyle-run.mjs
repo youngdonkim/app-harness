@@ -10,14 +10,14 @@
 //   setup [--no-register]
 //       .gitignore 세 줄(/out/ · /.claude/settings.local.json · /.claude/vendor/.claude-plugin/) · 마켓플레이스 등록 파일
 //       (.claude/vendor/.claude-plugin/marketplace.json, 이름 kstyle-<폴더 이름>-<절대 경로 해시 8자>) · 플러그인 로컬 범위 등록 ·
-//       다음에 칠 한 줄 출력. 이미 된 것은 건너뛴다(몇 번 불러도 같은 결과). --no-register 는 등록을 빼고(자동 시험용) 나머지만 한다.
+//       이미 된 것은 건너뛴다(몇 번 불러도 같은 결과). --no-register 는 등록을 빼고(자동 시험용) 나머지만 한다.
 //   teardown
 //       플러그인 해제(uninstall --scope local) + 마켓플레이스 해제. 「2단계 끝:」을 적을 때 부른다. 이미 해제됐으면 건너뛴다.
 //   reset
 //       루트 out/ 을 지운다(사람이 처음부터 다시 그리자고 할 때만).
 //   import
 //       루트 out/ 을 mvp/kstyle/out/ 으로 복사(교체)한다. .cands/ .shots/ __pycache__ 는 뺀다. 지문(mvp/kstyle/out.sha256)과
-//       mvp/kstyle/run-log.md 한 줄을 남긴다. out/screens.json 이 없으면 거부, stage 가 max 가 아니면 경고한다.
+//       mvp/kstyle/run-log.md 한 줄을 남긴다. out/screens.json 이 없으면 거부한다. stage 가 go 면 2-1 결과, max 면 2-2 결과라고 알리고, 둘 다 아니면 경고한다.
 //   verify
 //       mvp/kstyle/out/ 이 import 때 적어 둔 지문과 같은지 본다. 바뀌었으면 바뀐·더해진·사라진 파일을 보이고 1로 끝난다.
 //   headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]
@@ -194,10 +194,11 @@ function setup() {
   fixIntentHeader()
   if (args.includes("--no-register")) console.log("플러그인 등록: 건너뜀 (--no-register)")
   else register()
+  // 이 출력은 메인이 읽는다 — 사람에게 명령을 치라고 전하지 않는다(2-kstyle.md §2.2)
   console.log(
     fs.existsSync(INTENT)
-      ? `다음에 칠 한 줄 (대화를 /clear로 비운 뒤): ${GO_LINE}`
-      : `1단계(mvp/intent.md)가 끝나면 대화를 /clear로 비우고 칠 한 줄: ${GO_LINE}`,
+      ? "준비 끝 — 무엇을 하는지 사람에게 알린 뒤 메인이 2-1(go)을 직접 부른다. 기획서는 mvp/intent.md 하나다 (2-kstyle.md §2.2)"
+      : "준비 끝 — 1단계(mvp/intent.md)가 아직 없다. 1단계를 마친 뒤 메인이 2-1(go)을 직접 부른다 (2-kstyle.md §2.2)",
   )
 }
 
@@ -288,7 +289,9 @@ function importOut(src, extra = "") {
   } catch (e) {
     die("screens.json을 읽지 못했습니다: " + e.message)
   }
-  if (stage !== "max") console.warn(`경고: stage가 "${stage}"입니다 — 3단계는 max가 필요합니다. 같은 대화에서 /k-style-ui-ux:max 를 마저 부르세요.`)
+  if (stage === "go") console.log("2-1 결과입니다(기본 화면) — 사람이 다 고쳤다고 하면 2-2(오류·빈 화면)를 더합니다. 3단계는 2-2까지 끝나야 갑니다.")
+  else if (stage === "max") console.log("2-2 결과입니다(오류·빈 화면까지)")
+  else console.warn(`경고: stage가 "${stage}"입니다 — go 나 max 가 끝까지 돌지 않았습니다. out/screens.json 을 확인하세요.`)
   const dst = path.join(KDIR, "out")
   fs.rmSync(dst, { recursive: true, force: true })
   copyOut(src, dst)

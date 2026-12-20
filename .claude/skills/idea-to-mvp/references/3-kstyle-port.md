@@ -352,7 +352,7 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
 
 ### 3.1 다음 단계 핸드오프
 
-`/clear` 후 `/idea-to-mvp` 재호출을 권한다(SKILL.md §3.3). 다음은 **4단계(BackendBuild)** — 저장·조회 코드를 Firestore로 바꿀 때 `devStateAnswer`와 `?state=` 처리도 함께 옮기고, 첫 실행 예시 데이터는 걷어낸다. 4단계의 데이터 모양 입력은 `mvp/kstyle/DATA.md`와 코드다. 플레이에 아직 올리지 않았으면 4단계 준비가 플레이 콘솔 준비를 함께 한다(`4-0-backend-prep.md` §3.7).
+대화를 비우지 않고 이어 간다(SKILL.md §3.3). 다음은 **4단계(BackendBuild)** — 저장·조회 코드를 Firestore로 바꿀 때 `devStateAnswer`와 `?state=` 처리도 함께 옮기고, 첫 실행 예시 데이터는 걷어낸다. 4단계의 데이터 모양 입력은 `mvp/kstyle/DATA.md`와 코드다. 플레이에 아직 올리지 않았으면 4단계 준비가 플레이 콘솔 준비를 함께 한다(`4-0-backend-prep.md` §3.7).
 
 **넘어가기 전에 지인·팀 동료와 보고 고치기 (건너뛰어도 됨)** — 관문이 아니고 산출물도 없다. 마땅한 사람이 없으면 통째로 건너뛴다.
 
