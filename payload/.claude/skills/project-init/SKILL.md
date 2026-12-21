@@ -136,7 +136,7 @@ description: 프로젝트에 app-harness(Flutter·Firebase·안드로이드) 하
 
 ```
 <원본>/payload/.claude/  →  <프로젝트>/.claude/   (skills·agents·hooks·scripts·rules·templates·vendor — settings-hooks.json 빼고)
-<원본>/payload/docs/     →  <프로젝트>/docs/      (git-workflow.md·account-check.md)
+<원본>/payload/docs/     →  <프로젝트>/docs/      (git-workflow.md·account-check.md·doc-map.html)
 <원본>/payload/.github/  →  <프로젝트>/.github/   (workflows/ci.yml)
 ```
 
@@ -237,7 +237,7 @@ date=<오늘 날짜 YYYY-MM-DD>
 
 - 방금 대상 폴더(옆 폴더 경로면 그 절대 경로를 적는다)에 들어온 것: `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.gitattributes`, `.claude/`(skills·agents·hooks·scripts·rules·templates·vendor·settings.json·harness-version·owner), `docs/git-workflow.md`, `docs/account-check.md`, `.github/workflows/ci.yml`. `.claude/vendor/`에는 2단계 화면을 그리는 K-스타일 플러그인이 들어 있다 — 1단계가 끝나면 idea-to-mvp가 필요한 도구를 점검하고 이 프로젝트에만 등록한다. **8단계에서 첫 커밋으로 main에 들어갔고, 9단계에서 GitHub에 올라갔다** — 팀원은 프로젝트를 clone하는 것만으로 하네스를 그대로 받는다. 팀원이 하네스 저장소를 따로 받을 필요는 없다. 8단계에서 건드리지 않은 원래 파일(미커밋)이 있었으면 그 목록도 알린다.
 - 키 자리: 이 컴퓨터의 `~/.config/harness/<소유>.env` — 프로젝트 밖이라 커밋되지 않고, 같은 소유의 다른 프로젝트와 나눠 쓴다. 팀원은 clone한 뒤 자기 컴퓨터에서 「깃헙 연결해줘」로 자기 장부를 채운다.
-- 훅 3개가 자동 작동: `no-main-push`(main 직접 push·강제 push 차단 — main 보내기는 「보내줘」 뒤 `sync-main`만), `owner-runner-guard`(gh·Firebase CLI·FlutterFire CLI·fastlane 명령을 실행기 없이 부르면 차단 — 컴퓨터에 남은 다른 계정 로그인으로 도는 것을 막음. `--project dev`·`--project prod` 없는 firebase 명령, 실서비스 데이터 지우기, 평문 비밀번호·개인 키가 든 커밋도 막는다), `auto-wip-commit`(응답 끝날 때마다 지금 자리(main 또는 작업 폴더 브랜치)에 wip 커밋 — 첫 커밋 전과 브랜치 없는 폴더만 건너뛴다). 뭔가 잘못돼서 되돌리고 싶으면 `docs/git-workflow.md` §3 「되돌리기」를 본다.
+- 훅 4개가 자동 작동: `doc-sync-notify`(기획서·정책 문서·프로젝트 규칙의 사본 자리처럼 `.claude/doc-graph.json`에 적힌 정본을 고치면 함께 볼 곳을 알림 — 막지 않음), `no-main-push`(main 직접 push·강제 push 차단 — main 보내기는 「보내줘」 뒤 `sync-main`만), `owner-runner-guard`(gh·Firebase CLI·FlutterFire CLI·fastlane 명령을 실행기 없이 부르면 차단 — 컴퓨터에 남은 다른 계정 로그인으로 도는 것을 막음. `--project dev`·`--project prod` 없는 firebase 명령, 실서비스 데이터 지우기, 평문 비밀번호·개인 키가 든 커밋도 막는다), `auto-wip-commit`(응답 끝날 때마다 지금 자리(main 또는 작업 폴더 브랜치)에 wip 커밋 — 첫 커밋 전과 브랜치 없는 폴더만 건너뛴다. 커밋 전에 `doc-sync-stop`을 불러, 정본을 고치고 함께 볼 곳을 그대로 둔 턴은 한 번 막는다). 뭔가 잘못돼서 되돌리고 싶으면 `docs/git-workflow.md` §3 「되돌리기」를 본다.
 - 그다음부터는 main에서 바로 일하고, 보고를 확인하신 뒤 「보내줘」라고 하시면 `/sync-main`이 GitHub에 보낸다. (idea-to-mvp가 `mvp/` 산출물을 보고 현재 단계를 스스로 판별하니, 이미 진행한 프로젝트면 알아서 이어서 시작한다.)
 
 **옆 폴더 경로 — 마지막 말.** 재시작 안내는 하지 않는다(새 세션이 열 때부터 다 잡는다). 이렇게 끝낸다:
@@ -280,7 +280,7 @@ git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md .gi
 프로젝트에서 고치지 않는 전제의 파일들이다. 하네스가 관리하니 **원본 내용으로 교체**하는 게 기본이다.
 
 - `payload/.claude/*` ↔ `.claude/*` (skills·agents·hooks·scripts·rules·templates — `settings-hooks.json`은 아래 hooks 블록으로 따로)
-- `payload/docs/*` ↔ `docs/git-workflow.md`·`docs/account-check.md`
+- `payload/docs/*` ↔ `docs/git-workflow.md`·`docs/account-check.md`·`docs/doc-map.html`
 - `payload/.github/workflows/ci.yml` ↔ `.github/workflows/ci.yml`
 - `payload/.claude/settings-hooks.json`의 hooks 블록 ↔ `.claude/settings.json`의 hooks 블록
 

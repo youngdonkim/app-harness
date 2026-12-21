@@ -184,7 +184,8 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 | 서브에이전트 | `ux-writing-reviewer` | 화면 문구(`.dart`·`.arb`)와 스토어 등록정보 문구를 UX writing 원칙과 대조해 직접 교정 |
 | 훅 | `no-main-push` | 스크립트 밖에서 main에 직접 올리는 것과 강제 push(원격 기록을 덮어쓰기)를 차단 — main 보내기는 `sync-main`만 합니다. 예외는 원격에 main이 아직 없을 때의 첫 push 하나 |
 | 훅 | `owner-runner-guard` | 키가 필요한 CLI(gh·Firebase CLI·FlutterFire CLI·fastlane)를 실행기 없이 부르면 차단 — 컴퓨터에 남은 다른 계정 로그인으로 도는 것을 막음 |
-| 훅 | `auto-wip-commit` | 응답이 끝날 때마다 로컬 main(작업 폴더면 그 폴더의 브랜치)에 진행 중 커밋(wip)을 자동 생성. 이름이 비밀 파일 꼴(`.env`·`*.key`·`*.pem`·`credentials.json` 등)인 파일은 커밋에서 뺌 |
+| 훅 | `auto-wip-commit` | 응답이 끝날 때마다 로컬 main(작업 폴더면 그 폴더의 브랜치)에 진행 중 커밋(wip)을 자동 생성. 이름이 비밀 파일 꼴(`.env`·`*.key`·`*.pem`·`credentials.json` 등)인 파일은 커밋에서 뺌. 커밋 전에 `doc-sync-stop`을 먼저 부름 |
+| 훅 | `doc-sync-notify` · `doc-sync-stop` | 기획서·정책 문서·프로젝트 규칙의 사본 자리처럼 한 사실의 정본(`.claude/doc-graph.json`에 적힌 자리)을 고치면, 고친 직후 함께 볼 곳을 AI에게 알리고, 답을 마치기 직전 그 짝이 함께 고쳐졌는지(또는 「고칠 필요 없음」 이유가 남았는지) 확인해 한 번 막습니다. 남은 기록은 `doc-sync.sh report`가 최종 보고 표로 만듭니다 |
 
 위 표는 부품(스킬·서브에이전트·훅)만 담았고, 함께 복사되는 규칙·설정 파일과 틀은 [§5.3](#53-프로젝트에-무엇이-생기나)에 정리돼 있습니다.
 
@@ -225,6 +226,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 - **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), K-스타일 시안을 Flutter로 옮기는 틀(`kstyle-flutter/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
 - **`docs/git-workflow.md`** — 훅과 `sync-main`이 따르는 git 작업 흐름, 작업 폴더·급한 고침, 되돌리기를 사람이 읽으라고 정리해 둔 문서.
 - **`docs/account-check.md`** — 계정 확인 절차와 서비스별 함정. 첫 push·첫 배포·4단계 준비(4-0) 직전에 읽습니다.
+- **`docs/doc-map.html`** — 문서 관계도. 어느 문서가 무엇을 보고 만들어지고, 한 사실의 정본이 어디이며 고치면 어디를 함께 보는지 한 페이지로 봅니다. 자료는 `.claude/doc-graph.json`이고, 프로젝트에서 `bash .claude/scripts/doc-sync.sh map`을 돌리면 「이 프로젝트에 지금 있는 것」 표시까지 넣은 판을 만듭니다.
 - **`.github/workflows/ci.yml`** — GitHub main에 올라온 커밋과 팀원 PR에서 도는 검사. `sync-main`이 같은 검사를 보내기 전에 이 맥에서 먼저 돌립니다. 앱 코드는 형식·정적 분석·테스트·개발용 빌드, 서버 함수는 린트·빌드·테스트, 보안 규칙은 에뮬레이터 안 규칙 테스트를 돌립니다.
 - **`.gitignore`** — 원본의 `gitignore.template`에서 만듭니다. Flutter·Firebase 빌드 찌꺼기와 업로드 키(`*.jks`·`key.properties`)·서비스 계정 키 같은 비밀 파일을 git에서 막는 줄이 들어 있습니다. 이미 있으면 빠진 줄만 끝에 덧붙입니다.
 - **`.gitattributes`** — 원본의 `gitattributes.template`에서 만듭니다. 파일의 줄 끝을 한 가지로 고정해, 윈도우에서 받아도 훅과 스크립트가 돌게 합니다.
@@ -352,11 +354,12 @@ payload/                              # 프로젝트 루트의 미러 — 이 �
 payload/.claude/skills/               # 단계 스킬·출시 스킬·공통 스킬
 payload/.claude/agents/               # 서브에이전트
 payload/.claude/hooks/                # 훅 스크립트
-payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·보내기 sync-main.sh·하네스 받기 harness-fetch.sh·출시판 덮어 설치 android-release-check.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
+payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·보내기 sync-main.sh·문서 정합성 doc-sync.sh·하네스 받기 harness-fetch.sh·출시판 덮어 설치 android-release-check.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
 payload/.claude/rules/                # 특정 파일을 다룰 때만 적용되는 세부 규칙
 payload/.claude/templates/            # 앱 뼈대·Firebase·서명·K-스타일 이식(kstyle-flutter)·Hosting 웹 페이지·fastlane·스토어 등록정보 틀
 payload/docs/git-workflow.md          # 훅·sync-main이 따르는 작업 흐름·되돌리기 — 사람용
 payload/docs/account-check.md         # 계정 확인 절차·서비스별 함정 — 첫 push·첫 배포·4-0 직전에 읽는 온디맨드 문서
+payload/docs/doc-map.html             # 문서 관계도 — payload/.claude/doc-graph.json을 그린 페이지(doc-sync.sh map --static으로 만듦)
 payload/.github/workflows/ci.yml      # GitHub main·팀원 PR에서 도는 검사(앱·서버 함수·보안 규칙)
 payload/.claude/settings-hooks.json   # (예외) 복사 아님 — 훅 등록 원본, 프로젝트 설정 파일에 합쳐 넣는 내용
 payload/AGENTS.md.template            # (예외) 복사 아님 — 소유·계정 답을 채워 프로젝트 AGENTS.md를 만드는 틀

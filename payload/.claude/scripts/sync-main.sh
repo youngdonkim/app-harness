@@ -4,7 +4,7 @@
 # 쓰는 법 (프로젝트 안 어디서나 — 그 폴더의 최상위로 옮겨 앉아 돈다):
 #   sync-main.sh status                              읽기만. 지금 자리와 보낼 것을 정해진 줄로
 #   sync-main.sh catch-up                            GitHub main이 앞서 있으면 로컬에 합친다(rebase 안 씀)
-#   sync-main.sh check [--phone]                     CI와 같은 검사 + 기기 스모크. 통과하면 지금 모습을 적어 둔다
+#   sync-main.sh check [--phone]                     CI와 같은 검사 + 기기 스모크 + 문서 정합성. 통과하면 지금 모습을 적어 둔다
 #   sync-main.sh send <메시지 파일>                   오너: GitHub main에 커밋 1개 / 팀원: team/<로그인> 브랜치 + PR
 #   sync-main.sh merge-pr <N> [메시지 파일]           오너: CI 기다림 → squash merge → catch-up
 #   sync-main.sh worktree-done <경로|브랜치> [--drop]  작업 폴더를 로컬 main에 합치고 지움(--drop: 태그를 남기고 버림)
@@ -240,6 +240,9 @@ cmd_check() {
     fi
     [ -f rules-test/package.json ] && skip "보안 규칙 테스트 — CI에서만 (이 맥에서는 에뮬레이터를 쓰지 않는다)"
   fi
+  # 문서 정합성 — 사본이 정본과 같은지, 있어야 할 줄·문서가 있는지, 지웠어야 할 메모가 없는지, 패키지 이름이 맞는지
+  #   (.claude/doc-graph.json — idea-to-mvp SKILL.md §2.2 「살아 있는 문서」). 해당 문서가 없으면 그 스크립트가 조용히 통과한다
+  [ -f .claude/scripts/doc-sync.sh ] && run "문서 정합성(doc-sync check)" bash .claude/scripts/doc-sync.sh check
   end=$(shape)
   [ "$end" = "$start" ] || say "검사 중 바뀐 파일: $(git diff --name-only "$start" "$end" | paste -sd, -) — 기록하지 않음"
   [ "$F" = 0 ] && [ "$end" = "$start" ] && printf '%s\n' "$end" >"$ST/checked"

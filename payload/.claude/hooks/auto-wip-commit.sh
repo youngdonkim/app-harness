@@ -6,6 +6,8 @@
 # 커밋 하나로 묶어 GitHub main에 보낸다(.claude/scripts/sync-main.sh send).
 # 작업 폴더(.claude/worktrees/<주제>)에서 도는 세션이면 그 폴더의 브랜치에 커밋한다.
 #
+# 맨 앞: 문서 관계 확인(doc-sync-stop.sh)을 먼저 부르고, 그것이 막으면 커밋하지 않고 그 출력을 넘긴다(아래 0번).
+#
 # Skip 조건 (안전 우선):
 #   1. 첫 커밋 전 저장소     → 하네스 적용의 첫 커밋(chore: … 하네스 적용)이 wip가 되지 않게.
 #      (예방 — 실사고 아님: 첫 커밋 전에는 rev-parse --abbrev-ref HEAD가 main이 아니라 HEAD라,
@@ -75,6 +77,20 @@ cd "$PROJECT_DIR" 2>/dev/null || exit 0
 
 # git repo 아니면 조용히 종료
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+
+# 0. 문서 관계 확인을 커밋보다 먼저 돈다(doc-sync-stop.sh 머리 주석).
+#    같은 Stop 이벤트에 걸린 훅은 차례가 아니라 함께 돌아서(https://code.claude.com/docs/en/hooks —
+#    "matching hooks run in parallel") 따로 등록하면 이 커밋이 먼저 끝나 「이번 턴 변경」이 사라질 수 있다.
+#    그 확인이 막는 출력(decision: block)을 내면 그대로 표준 출력으로 넘기고 커밋하지 않는다 —
+#    AI가 짝을 고치고 다시 멈출 때 같은 변경을 다시 봐야 해서다. 막지 않으면 아래 커밋으로 이어 간다.
+DOC_STOP="$(git rev-parse --show-toplevel 2>/dev/null)/.claude/hooks/doc-sync-stop.sh"
+if [ -f "$DOC_STOP" ]; then
+  doc_out=$(printf '%s' "$INPUT" | bash "$DOC_STOP" 2>/dev/null || true)
+  if [ -n "$doc_out" ]; then
+    printf '%s\n' "$doc_out"
+    exit 0
+  fi
+fi
 
 # 1. 첫 커밋 전·브랜치 없음 가드 (main은 건너뛰지 않는다)
 if ! git rev-parse -q --verify HEAD >/dev/null 2>&1; then

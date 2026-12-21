@@ -93,7 +93,7 @@ Flutter(+ Firebase)로 웹·안드로이드·iOS·데스크톱 앱을 만드는 
 
 ## 검증
 
-- **화면 밖 검사를 돌리고 결과를 보고한다** — 하네스를 고친 뒤에는 ① `diff -rq .claude payload/.claude`(다른 것은 `harness-version`·`owner`·`settings.json`·`settings-hooks.json`·`worktrees`뿐이어야 한다 — `worktrees`는 루트 전용 작업 폴더) ② 훅·실행기 `bash -n` ③ 문서 안 링크와 파일 경로가 실제로 있는지 ④ 특정 제품 이름이 하네스 문서·틀에 남지 않았는지를 확인한다.
+- **화면 밖 검사를 돌리고 결과를 보고한다** — 하네스를 고친 뒤에는 ① `diff -rq .claude payload/.claude`(다른 것은 `harness-version`·`owner`·`settings.json`·`settings-hooks.json`·`worktrees`·`doc-graph.local.json`뿐이어야 한다 — `worktrees`는 루트 전용 작업 폴더, `doc-graph.local.json`은 이 저장소 전용 문서 관계(단계 문서를 고치면 `payload/.claude/doc-graph.json`도 보라 등)라 payload에 없다. `payload/.claude/doc-graph.json`을 고쳤으면 `bash payload/.claude/scripts/doc-sync.sh map --static payload/docs/doc-map.html`로 관계도를 다시 만든다) ② 훅·실행기 `bash -n` ③ 문서 안 링크와 파일 경로가 실제로 있는지 ④ 특정 제품 이름이 하네스 문서·틀에 남지 않았는지를 확인한다.
 - **화면 확인은 「원칙 › 확인」의 출시판 규칙을 따른다** — 이 저장소에는 앱이 없어, 고친 하네스가 만드는 화면은 시험 프로젝트에서 본다(`docs/harness-testing.md` §8).
 - **사용자가 띄운 것을 끄지 마라** — 시험 프로젝트를 돌리는 동안 사용자나 다른 세션이 띄운 시뮬레이터·연결해 둔 안드로이드폰·`flutter run`·K-스타일 캔버스 서버는 자기가 띄운 게 아니면 끄지 않는다.
 
