@@ -1,13 +1,13 @@
-// 구조 덮임 테스트 — K-스타일 원본 화면에 있던 글자·버튼·입력칸·그림이 옮긴 Flutter 화면에 빠짐없이 있는가.
+// 구조 누락 테스트 — K-스타일 원본 화면에 있던 글자·버튼·입력 필드·그림이 옮긴 Flutter 화면에 빠짐없이 있는가.
 //
 // 원본 목록은 ks_prepare.py가 화면 HTML에서 뽑은 test/kstyle/ks_inventory.g.dart(손으로 고치지 않는다).
-// 화면마다 ROUTES.md의 여는 주소로 앱을 열고(375 폭, 아주 긴 화면 — 아래쪽까지 한 번에 그려지게) 빠진 수를 센다.
-// 빠진 것이 0이어야 통과다. 생김새(색·간격)는 보지 않는다 — 그것은 AI가 나란히 그림과 폰에서 본다.
+// 화면마다 ROUTES.md의 URL로 앱을 열고(375 폭, 아주 긴 화면 — 아래쪽까지 한 번에 그려지게) 빠진 수를 센다.
+// 빠진 것이 0이어야 통과다. 디자인(색·간격)은 보지 않는다 — 그것은 AI가 비교 이미지와 폰에서 본다.
 //
-// - 글자: 원본의 글자 묶음이 화면 글자 안에 있나(띄어쓰기는 보지 않음). 묶음 통째로 없으면 굵게·색으로 끊긴 조각마다 찾는다.
+// - 글자: 원본의 텍스트 그룹이 화면 글자 안에 있나(띄어쓰기는 보지 않음). 그룹 전체가 없으면 굵게·색으로 끊긴 부분마다 찾는다.
 // - 버튼: 원본의 누르는 것마다 그 이름(aria-label·첫 글자·그림 alt)이 앱의 누르는 것(버튼·링크) 안에 있나.
-//   이름 없는 버튼은 남는 누르는 것의 수로만 센다.
-// - 입력칸: 원본 수 ≤ 앱의 입력칸 수.   - 그림: 원본 `<img>` 수 ≤ 앱의 KsPhoto + KsArt 수.
+//   이름 없는 버튼은 남는 누르는 것의 수로만 계산한다.
+// - 입력 필드: 원본 수 ≤ 앱의 입력 필드 수.   - 그림: 원본 `<img>` 수 ≤ 앱의 KsPhoto + KsArt 수.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +45,7 @@ List<String> _taps() => [
     _strip(_label(n)),
 ];
 
-/// 시트가 열린 모습인가 — `showKsSheet`(showModalBottomSheet)가 띄운 시트가 있으면 참.
+/// 시트가 열린 모습인가 — `showKsSheet`(showModalBottomSheet)가 표시한 시트가 있으면 참.
 bool _sheetOpen() => find.byType(BottomSheet).evaluate().isNotEmpty;
 
 /// 원본에 있는데 앱에 없는 것.
@@ -68,7 +68,7 @@ Future<List<String>> ksMissing(WidgetTester tester, KsInvScreen s) async {
     out.add('글자: ${t.full}');
   }
 
-  // 입력칸·그림 수는 시트를 닫기 전에 센다(시트 안의 것도 함께).
+  // 입력 필드·그림 수는 시트를 닫기 전에 센다(시트 안의 것도 함께).
   final inputs = find.byType(EditableText).evaluate().length;
   final images =
       find.byType(KsPhoto).evaluate().length +
@@ -107,7 +107,7 @@ Future<List<String>> ksMissing(WidgetTester tester, KsInvScreen s) async {
 
   if (inputs < s.inputs.length) {
     out.add(
-      '입력칸 ${s.inputs.length - inputs}개(원본 ${s.inputs.join(', ')} · 앱 $inputs)',
+      '입력 필드 ${s.inputs.length - inputs}개(원본 ${s.inputs.join(', ')} · 앱 $inputs)',
     );
   }
 
@@ -123,7 +123,7 @@ void main() {
   setUp(ksTestSetUp);
 
   for (final s in ksInventory) {
-    testWidgets('구조 덮임 — ${s.id}', (tester) async {
+    testWidgets('구조 누락 검사 — ${s.id}', (tester) async {
       tester.view.physicalSize = const Size(375, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

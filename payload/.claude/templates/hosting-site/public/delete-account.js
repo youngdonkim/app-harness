@@ -48,7 +48,7 @@
     var email = form.email.value.trim();
     var reason = form.reason.value.trim();
 
-    // 봇이 채우는 빈칸 — 사람은 볼 수 없어 비어 있습니다. 채워졌으면 서버 함수가 받은 척만 합니다.
+    // 봇이 채우는 공백 — 사람은 볼 수 없어 비어 있습니다. 채워졌으면 서버 함수가 받은 척만 합니다.
     var website = form.website.value;
     if (!email || email.length > EMAIL_MAX || !EMAIL_RE.test(email)) {
       setStatus('이메일 주소를 다시 확인해 주세요.', 'error');

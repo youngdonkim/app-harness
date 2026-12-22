@@ -20,12 +20,12 @@ final _systemBars = SystemUiOverlayStyle.dark.copyWith(
   systemNavigationBarContrastEnforced: false,
 );
 
-/// 앱 바깥 틀 — 라우터·문구 파일·테마를 잇습니다.
+/// 앱 최상위 구조 — 라우터·문구 파일·테마를 잇습니다.
 ///
 /// 테마는 이식 준비가 K-스타일 토큰을 놓은 뒤
 /// `theme: buildKsTheme(ksTokens)`로 잇습니다.
 ///
-/// [devRoutes]·[devBranchRoutes]는 라우터의 개발용 경로 주입 자리로 그대로
+/// [devRoutes]·[devBranchRoutes]는 라우터의 개발용 경로 주입 지점으로 그대로
 /// 넘깁니다(`router.dart`). 개발용 진입점만 채웁니다.
 /// [initialLocation]은 처음 여는 화면의 주소 — 개발용 진입점만 바꿉니다.
 class App extends ConsumerStatefulWidget {

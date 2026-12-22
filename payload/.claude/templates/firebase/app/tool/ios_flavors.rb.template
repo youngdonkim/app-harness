@@ -7,11 +7,11 @@
 #
 # 하는 일
 # 1. 빌드 설정 여섯 개(Debug-dev·Profile-dev·Release-dev·Debug-prod·Profile-prod·Release-prod)를
-#    기존 Debug·Profile·Release를 본떠 만듭니다. 기존 셋은 그대로 둡니다.
+#    기존 Debug·Profile·Release를 참고해 만듭니다. 기존 셋은 그대로 둡니다.
 # 2. 각 빌드 설정에 번들 ID(개발용은 끝에 .dev)와 홈 화면 이름(개발용은 「[앱 이름] 개발」)을 넣고,
 #    Info.plist의 표시 이름을 그 값(APP_DISPLAY_NAME)으로 바꿉니다.
 # 3. 빌드 설정마다 ios/Flutter/<설정>.xcconfig를 만들어 연결합니다. CocoaPods 설정을 include합니다 — 없으면 건너뜁니다.
-# 4. Xcode scheme 「dev」·「prod」를 Runner scheme을 본떠 만듭니다.
+# 4. Xcode scheme 「dev」·「prod」를 Runner scheme을 참고해 만듭니다.
 #    Flutter는 --flavor dev일 때 scheme dev와 빌드 설정 *-dev를 씁니다.
 # 5. 빌드 단계 「Firebase 설정 파일 복사」를 넣습니다 — ios/config/<flavor>/GoogleService-Info.plist를
 #    앱에 넣습니다. FlutterFire CLI가 넣는 같은 일의 빌드 단계가 있으면 지웁니다(둘이 겹치지 않게).

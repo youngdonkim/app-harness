@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # render.sh — slides.tsv의 줄마다 frame.html을 1080×1920으로 찍어 스토어 스크린샷 폴더에 PNG로 둡니다.
 #
-# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 자리에서나):
+# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 위치에서나):
 #   bash fastlane/screenshots/render.sh                 # 찍어서 fastlane/metadata/android/ko-KR/images/phoneScreenshots/에
 #   bash fastlane/screenshots/render.sh --out <폴더>    # 다른 폴더에(먼저 보고 고를 때)
 #   bash fastlane/screenshots/render.sh --locale ko-KR  # 로케일 폴더(기본 ko-KR)
 #
-# 찍는 도구: 맥의 Google Chrome을 화면 없이(headless) 띄워 찍습니다. Chrome이 없으면
+# 찍는 도구: 맥의 Google Chrome을 화면 없이(headless) 실행해 찍습니다. Chrome이 없으면
 #   npx playwright screenshot(Node 필요, 처음엔 브라우저를 받느라 오래 걸림)으로 찍습니다.
 # 찍은 뒤 macOS 기본 도구 sips로 투명 채널을 뺍니다 — 플레이는 투명 채널 없는 PNG(또는 JPEG)만 받습니다.
 # 이 스크립트는 그림을 만들기만 합니다. 그림이 괜찮은지는 AI가 열어 보고 보고하고, 올릴 그림은 사람이 고릅니다.

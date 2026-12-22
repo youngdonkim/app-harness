@@ -9,8 +9,8 @@ import 'package:<앱>/dev/dev_route_state.dart';
 import 'package:<앱>/l10n/app_localizations.dart';
 
 /// `mvp/kstyle/ROUTES.md`의 경로를 전부 적습니다 —
-/// 3단계에서 화면을 옮길 때마다 한 줄씩 늘립니다. 값이 달라지는 자리(`:id`)는
-/// 견본 값을 넣습니다(예: `/meetings/m1`). `?state=` 같은 물음표 뒤는 적지 않습니다.
+/// 3단계에서 화면을 옮길 때마다 한 줄씩 늘립니다. 값이 달라지는 부분(`:id`)은
+/// 샘플 값을 넣습니다(예: `/meetings/m1`). `?state=` 같은 물음표 뒤는 적지 않습니다.
 const screenPaths = <String>['/'];
 
 /// 실제 앱(`app.dart`)과 같은 테마·문구 파일을 단 테스트용 앱 — 셸이 생겨 테마와 문구를
@@ -34,7 +34,7 @@ void main() {
     }
   });
 
-  testWidgets('라우터를 동시에 여러 개 만들어도 열쇠가 겹치지 않는다', (tester) async {
+  testWidgets('라우터를 동시에 여러 개 만들어도 키가 겹치지 않는다', (tester) async {
     final a = createAppRouter();
     final b = createAppRouter();
     await tester.pumpWidget(
@@ -49,7 +49,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('개발용 덮어쓰기는 주소의 ?state=를 상태 흉내로 넣는다', (tester) async {
+  testWidgets('개발용 덮어쓰기는 주소의 ?state=를 상태 모의(mock)로 넣는다', (tester) async {
     final container = ProviderContainer(overrides: devRouteStateOverrides);
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -64,7 +64,7 @@ void main() {
     expect(container.read(devGuestProvider), isTrue);
   });
 
-  testWidgets('덮어쓰기가 없으면(실서비스) 상태 흉내는 늘 꺼져 있다', (tester) async {
+  testWidgets('덮어쓰기가 없으면(실서비스) 상태 모의(mock)는 늘 꺼져 있다', (tester) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -78,7 +78,7 @@ void main() {
 
   // runApp은 프레임 밖에서 첫 화면을 붙입니다 — pumpWidget으로는 이때의 오류가 나지 않습니다.
   // 첫 화면이 provider를 읽기 시작하면 이 ProviderScope에도 `ksTestOverrides(Uri.parse('/'))`를 넣습니다.
-  testWidgets('runApp처럼 띄워도 오류 없이 첫 화면이 열린다', (tester) async {
+  testWidgets('runApp처럼 실행해도 오류 없이 첫 화면이 열린다', (tester) async {
     tester.binding.attachRootWidget(
       tester.binding.wrapWithDefaultView(const ProviderScope(child: App())),
     );

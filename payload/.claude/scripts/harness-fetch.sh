@@ -1,17 +1,17 @@
 #!/bin/bash
 # harness-fetch.sh — 하네스 원본(GitHub main)을 임시 폴더에 받고, 복사해도 되는 원본인지 검사한다. project-init 스킬이 부른다.
 #
-# 쓰는 법 (하네스를 깔 폴더 안에서):
+# 쓰는 법 (하네스를 설치할 폴더 안에서):
 #   harness-fetch.sh                      GitHub에서 새로 받는다. 어디서 받을지는 이 프로젝트의 .claude/harness-version이 정한다
 #   harness-fetch.sh --repo <소유자/저장소>   받을 저장소를 직접 정한다(fork, 원본 바꾸기)
 #   harness-fetch.sh --check <폴더>         방금 임시 폴더에 받아 둔 사본을 그대로 쓸 수 있는지 검사한다
 #   harness-fetch.sh --clean <폴더>         다 쓴 사본을 지운다
 #
-# 되면 네 줄을 낸다(project-init이 이 머리말을 읽는다 — 바꾸면 그 스킬도 같이 고친다):
+# 되면 네 줄을 낸다(project-init이 이 앞부분 줄을 읽는다 — 바꾸면 그 스킬도 같이 고친다):
 #   원본: <임시 폴더 절대 경로>
 #   repo=<소유자/저장소>      ← 버전 기록 파일에 그대로 쓴다
 #   commit=<커밋 12자리>      ← 버전 기록 파일에 그대로 쓴다
-#   기록: 처음 적용 | 보통 동기화 | 원본 바꾸기 — … | 옛 원본에서 넘어오는 첫 동기화 — …
+#   기록: 처음 적용 | 보통 동기화 | 원본 바꾸기 — … | 이전 원본에서 넘어오는 첫 동기화 — …
 # 안 되면 「멈춤: <이유>」
 # 종료 코드: 0 됨 · 1 조건이 안 맞아 멈춤 · 2 쓰는 법 · 4 어느 원본에서 받을지 사람이 골라야 함
 #
@@ -51,9 +51,9 @@ in_temp() {
 # 사본이 온전한가 — 이 하네스이고, main이고, 고친 것이 없는가. 아니면 이유를 낸다
 copy_problem() {
   local d=$1
-  # 윈도우에서는 git이 C:/…로 답한다 — 글자가 아니라 같은 폴더인지로 견준다
+  # 윈도우에서는 git이 C:/…로 답한다 — 글자가 아니라 같은 폴더인지로 비교한다
   [ "$(cd "$(git -C "$d" rev-parse --show-toplevel 2>/dev/null || echo /없음)" 2>/dev/null && pwd -P)" = "$d" ] || { say "git 저장소의 최상위 폴더가 아님: $d"; return; }
-  [ -f "$d/$SKILL" ] && [ -f "$d/$FLUTTER" ] || { say "이 하네스(Flutter판 app-harness)가 아님: $d"; return; }
+  [ -f "$d/$SKILL" ] && [ -f "$d/$FLUTTER" ] || { say "이 하네스(Flutter 버전 app-harness)가 아님: $d"; return; }
   [ "$(git -C "$d" symbolic-ref -q --short HEAD)" = main ] || { say "main 브랜치가 아님: $d"; return; }
   [ -z "$(git -C "$d" status --porcelain)" ] || { say "받은 뒤 고친 파일이 있음: $d"; return; }
 }
@@ -84,7 +84,7 @@ if [ "$MODE" = clean ]; then
     || stop 1 "지우지 않음 — GitHub에 없는 커밋이 있음: $SRC"
   rm -rf -- "$SRC"
   case "$(basename "$(dirname "$SRC")")" in app-harness-src.*) rmdir "$(dirname "$SRC")" 2>/dev/null ;; esac
-  say "지움: $SRC"
+  say "삭제: $SRC"
   exit 0
 fi
 
@@ -105,7 +105,7 @@ if [ "$MODE" = check ]; then
   remote=$(git -C "$SRC" ls-remote origin refs/heads/main 2>/dev/null | cut -f1)
   [ -n "$remote" ] || stop 1 "GitHub의 $REPO main을 조회하지 못함 — 인터넷 연결을 확인하세요"
   [ "$(git -C "$SRC" rev-parse HEAD)" = "$remote" ] || stop 1 "GitHub main과 다른 커밋임 — 인자 없이 불러 새로 받으세요"
-  if [ "$(git -C "$SRC" rev-parse --is-shallow-repository)" = true ]; then   # 옛 판을 꺼내려면 이력이 다 있어야 한다
+  if [ "$(git -C "$SRC" rev-parse --is-shallow-repository)" = true ]; then   # 이전 버전을 꺼내려면 이력이 다 있어야 한다
     git -C "$SRC" fetch -q --unshallow origin main 2>/dev/null || stop 1 "하네스 이력을 다 받지 못함 — 인터넷 연결을 확인하세요"
   fi
 else
@@ -122,14 +122,14 @@ else
   if ! err=$(git clone -q --branch main --single-branch "https://github.com/$REPO.git" "$SRC" 2>&1); then
     rm -rf -- "$T"; say "$err"; stop $RC "$REPO 를 GitHub에서 받지 못함$HINT"
   fi
-  why=$(copy_problem "$SRC"); [ -z "$why" ] || { rm -rf -- "$T"; stop $RC "$REPO 는 Flutter판 app-harness가 아님$HINT"; }
+  why=$(copy_problem "$SRC"); [ -z "$why" ] || { rm -rf -- "$T"; stop $RC "$REPO 는 Flutter 버전 app-harness가 아님$HINT"; }
 fi
 
 if [ "$HAS" = no ]; then STATE="처음 적용"
-elif [ "$SELF_ORIGIN" = yes ]; then STATE="옛 원본에서 넘어오는 첫 동기화 — 프로젝트가 하네스 원본을 겸하던 기록(origin=self)"
-elif [ -z "$REC_COMMIT" ]; then STATE="옛 원본에서 넘어오는 첫 동기화 — 기록에 commit= 값이 없음"
+elif [ "$SELF_ORIGIN" = yes ]; then STATE="이전 원본에서 넘어오는 첫 동기화 — 프로젝트가 하네스 원본을 겸하던 기록(origin=self)"
+elif [ -z "$REC_COMMIT" ]; then STATE="이전 원본에서 넘어오는 첫 동기화 — 기록에 commit= 값이 없음"
 elif ! git -C "$SRC" merge-base --is-ancestor "$REC_COMMIT" HEAD 2>/dev/null; then
-  STATE="옛 원본에서 넘어오는 첫 동기화 — 기록의 커밋 $REC_COMMIT 이 $REPO 이력에 없음"
+  STATE="이전 원본에서 넘어오는 첫 동기화 — 기록의 커밋 $REC_COMMIT 이 $REPO 이력에 없음"
 elif [ "$REC_REPO" != "$REPO" ]; then STATE="원본 바꾸기 — ${REC_REPO:-기록 없음} 에서 $REPO 로"
 else STATE="보통 동기화"
 fi

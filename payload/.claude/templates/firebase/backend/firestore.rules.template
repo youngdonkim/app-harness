@@ -31,7 +31,7 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
-    // 예: 사용자 문서 — 본인만 읽고 쓰되, 보호 필드는 앱이 못 씀.
+    // 예: 사용자 문서 — 본인만 읽고 쓰되, 보호 필드는 앱은 쓰기 불가.
     match /users/{uid} {
       // 이 컬렉션의 보호 필드 — 서버 함수만 씁니다.
       function protectedFields() {
@@ -48,7 +48,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // 위에 없는 경로는 전부 거부(규칙에 match가 없으면 거부되지만, 뜻을 드러내려고 적어 둠).
+    // 위에 없는 경로는 전부 거부(규칙에 match가 없으면 거부되지만, 의미를 드러내려고 적어 둠).
     match /{document=**} {
       allow read, write: if false;
     }

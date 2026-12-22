@@ -47,7 +47,7 @@ def read(item, folder):
 
 def safe(svg, name):
     if re.search(r"<script|\bon\w+\s*=|(?:href|src)\s*=\s*[\"'](?!#|data:)", svg, re.I):
-        die(f"{name} 안에 실행되거나 바깥을 부르는 내용이 있어 쓰지 않습니다")
+        die(f"{name} 안에 실행되거나 외부를 부르는 내용이 있어 쓰지 않습니다")
 
 
 def setup(out, folder):
@@ -67,7 +67,7 @@ def setup(out, folder):
     kpath = re.search(r'<path[^>]*\bd="([^"]+)"', ksvg)  # 첫 path 가 말풍선 심볼, 다음이 글자
     mask = re.search(r'<mask[^>]*\bx="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', gsvg)
     if not kpath or not mask:
-        die("공식 파일에서 로고 자리를 찾지 못했습니다 — 파일 모양이 바뀌었으니 공식 안내를 다시 읽습니다")
+        die("공식 파일에서 로고 위치를 찾지 못했습니다 — 파일 모양이 바뀌었으니 공식 안내를 다시 읽습니다")
     glogo = (f'<svg width="20" height="20" viewBox="{" ".join(mask.groups())}" fill="none" xmlns="http://www.w3.org/2000/svg">'
              + gsvg[gsvg.index("<mask"):])
     with sync_playwright() as p:

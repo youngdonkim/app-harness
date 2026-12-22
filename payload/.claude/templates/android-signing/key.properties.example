@@ -1,6 +1,6 @@
 # android/key.properties의 모양 — 이 예시 파일만 하네스에 있고, 실제 파일은 git에 올리지 않습니다.
 # 실제 파일은 앱마다 따로, 프로젝트 밖 ~/.config/harness/keys/<패키지 이름>-upload.properties에 둡니다
-# (권한 600). 계정 장부에는 적지 않습니다 — 실행기(with-owner.sh)가 패키지 이름으로 이 경로를 찾아
+# (권한 600). 계정 정보 파일에는 적지 않습니다 — 실행기(with-owner.sh)가 패키지 이름으로 이 경로를 찾아
 # ANDROID_UPLOAD_KEY_PROPERTIES 환경변수로 넣어 줍니다.
 # 출시 빌드 때만 android/key.properties로 연결(심볼릭 링크)했다가 끝나면 지웁니다.
 #

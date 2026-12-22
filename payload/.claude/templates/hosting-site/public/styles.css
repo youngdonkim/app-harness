@@ -100,7 +100,7 @@ textarea { min-height: 120px; resize: vertical; }
 .status.error { color: var(--error); }
 .status.ok { color: var(--ok); }
 
-/* 봇 막기용 빈칸 — 사람에게는 안 보입니다 */
+/* 봇 막기용 공백 — 사람에게는 안 보입니다 */
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 [hidden] { display: none !important; }

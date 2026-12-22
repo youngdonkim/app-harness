@@ -37,7 +37,7 @@
 #     다른 세션·도구가 보낸 메시지) — 힌트를 쓰지 않고 파일 목록만 쓴다.
 #     더 앞의 메시지로 거슬러 올라가지 않는다 — 지난 턴의 주제가 이번 커밋 제목이 된다.
 #   - 60자에서 자른다. 로케일이 없어도 한글이 깨지지 않게 UTF-8 로케일을 찾아 문자
-#     단위로 자르고, 못 찾으면 바이트로 자른 뒤 불완전한 꼬리를 지운다.
+#     단위로 자르고, 못 찾으면 바이트로 자른 뒤 불완전한 끝부분을 지운다.
 #
 # 작업 폴더: stdin JSON의 cwd(세션이 실제로 앉은 폴더)가 먼저다. CLAUDE_PROJECT_DIR은
 #   세션 시작 폴더에 고정된 값이라 cwd가 없을 때의 폴백으로만 쓴다.
@@ -55,10 +55,10 @@ INPUT=$(cat)
 
 # jq가 없으면 작업 폴더·대화 기록을 읽을 수 없다 — 한 줄 알리고 조용히 끝낸다.
 if ! command -v jq >/dev/null 2>&1; then
-  echo "[auto-wip] jq가 없어 자동 wip 커밋을 건너뜁니다 — github-connect의 jq 단계(③)를 다시 돌리면 jq를 자동으로 깝니다." >&2
+  echo "[auto-wip] jq가 없어 자동 wip 커밋을 건너뜁니다 — github-connect의 jq 단계(③)를 다시 돌리면 jq를 자동으로 설치합니다." >&2
   exit 0
 fi
-# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 걷는다
+# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 제거한다
 jq() { command jq "$@" | tr -d '\r'; }
 TRANSCRIPT_PATH=$(printf '%s' "$INPUT" | jq -r '.transcript_path // empty' 2>/dev/null || echo "")
 HOOK_CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null || echo "")
@@ -78,8 +78,8 @@ cd "$PROJECT_DIR" 2>/dev/null || exit 0
 # git repo 아니면 조용히 종료
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-# 0. 문서 관계 확인을 커밋보다 먼저 돈다(doc-sync-stop.sh 머리 주석).
-#    같은 Stop 이벤트에 걸린 훅은 차례가 아니라 함께 돌아서(https://code.claude.com/docs/en/hooks —
+# 0. 문서 관계 확인을 커밋보다 먼저 돈다(doc-sync-stop.sh 파일 상단 주석).
+#    같은 Stop 이벤트에 걸린 훅은 순서대로가 아니라 함께 돌아서(https://code.claude.com/docs/en/hooks —
 #    "matching hooks run in parallel") 따로 등록하면 이 커밋이 먼저 끝나 「이번 턴 변경」이 사라질 수 있다.
 #    그 확인이 막는 출력(decision: block)을 내면 그대로 표준 출력으로 넘기고 커밋하지 않는다 —
 #    AI가 짝을 고치고 다시 멈출 때 같은 변경을 다시 봐야 해서다. 막지 않으면 아래 커밋으로 이어 간다.
@@ -130,7 +130,7 @@ suspicious=$(printf '%s\n' "$candidate_files" \
   || true)
 
 # 5. 이번 턴의 마지막 사용자 입력에서 힌트 추출 (transcript 있을 때만)
-#    사람 입력이 아니면 힌트 없이 파일 목록만 쓴다 — 머리 주석 「힌트」 참고.
+#    사람 입력이 아니면 힌트 없이 파일 목록만 쓴다 — 파일 상단 주석 「힌트」 참고.
 
 # 알려진 하네스 블록 태그 제거 + 줄바꿈 공백화 + 공백 정규화.
 # (제거 후에도 '<'로 시작하거나 비어 있거나 'Background (from the session'으로 시작하면 호출부에서 하네스 산물로 판단 —
@@ -197,7 +197,7 @@ pick_utf8_locale() {
 }
 
 # UTF-8 로케일을 못 찾아 바이트 단위로 자른 경우, 끝에 남은 불완전한 멀티바이트
-# 시퀀스(글자가 중간에 잘린 것)를 찾아 통째로 잘라낸다 — 깨진 바이트만은 안 남기려는 최후 방어.
+# 시퀀스(글자가 중간에 잘린 것)를 찾아 전부 잘라낸다 — 깨진 바이트만은 안 남기려는 최후 방어.
 trim_incomplete_utf8_tail() {
   local s="$1" len i pos b ord need_len=0 start=-1 max_back=4
   len=${#s}

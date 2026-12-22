@@ -10,7 +10,7 @@ import 'ks_icons.g.dart';
 const bool _prodBuild = appFlavor == 'prod';
 
 /// 그림 경로 — 원본 HTML의 `src="../assets/photos/a.jpg"`에서 `assets/` 뒤(`photos/a.jpg`)를 그대로 넘긴다.
-/// 저작권을 확인하지 않은 사진(`ksDevOnlyAssets`)은 개발용 빌드에만 실려 있고, 실서비스 빌드에서는 null — 자리 그림을 그린다.
+/// 저작권을 확인하지 않은 사진(`ksDevOnlyAssets`)은 개발용 빌드에만 포함되어 있고, 실서비스 빌드에서는 null — 플레이스홀더 이미지를 그린다.
 ///
 /// `app/`로 시작하면 원본에 없어 앱에서 새로 만든 그림(`assets/app/`)이다 — `assets/kstyle/`은 `ks_prepare.py`가 원본과 맞추며 지운다.
 String? _resolve(String src) {
@@ -50,8 +50,8 @@ enum KsRatio { r4x3, r3x4, r1x1, r16x9 }
 
 /// `.photo`(비율 상자 — 기본 4:3, `is-3x4`·`is-1x1`·`is-16x9`)와 `.thumb`(목록 행 왼쪽 56, `is-l` 72).
 ///
-/// [alt]는 원본 `alt` 그대로(꾸밈 그림이면 빈 글자). 실서비스 빌드에서 개발용 전용 사진이면 같은 크기의 자리 그림
-/// (바탕색 + 그림 아이콘)을 그린다 — 화면 모양은 그대로이고 사진만 빠진다. 그림 파일을 못 읽어도 자리 그림이다.
+/// [alt]는 원본 `alt` 그대로(꾸밈 그림이면 빈 글자). 실서비스 빌드에서 개발용 전용 사진이면 같은 크기의 플레이스홀더 이미지
+/// (바탕색 + 그림 아이콘)을 그린다 — 화면 모양은 그대로이고 사진만 빠진다. 그림 파일을 못 읽어도 플레이스홀더 이미지다.
 class KsPhoto extends StatelessWidget {
   const KsPhoto(
     this.src, {
@@ -76,7 +76,7 @@ class KsPhoto extends StatelessWidget {
   final KsRatio ratio;
   final double? thumb;
 
-  /// 둥글기. 없으면 사진 `--r-m`, 썸네일 `--r-s`. 사진 모음(`.photo-grid`) 칸은 0.
+  /// 둥글기. 없으면 사진 `--r-m`, 썸네일 `--r-s`. 사진 모음(`.photo-grid`) 셀은 0.
   final double? radius;
 
   @override

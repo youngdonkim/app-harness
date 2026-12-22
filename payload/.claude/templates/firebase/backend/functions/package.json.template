@@ -3,7 +3,7 @@
   "private": true,
   "main": "lib/index.js",
   "engines": {
-    "node": "<Node 주 판>"
+    "node": "<Node 주 버전>"
   },
   "scripts": {
     "lint": "eslint .",

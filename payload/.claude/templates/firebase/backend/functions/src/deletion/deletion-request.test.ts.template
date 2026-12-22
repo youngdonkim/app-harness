@@ -76,7 +76,7 @@ test("잘못된 요청은 400이고 쓰지 않는다", async () => {
   assert.equal(written.length, 0);
 });
 
-test("봇 빈칸이 채워지면 받은 척만 하고 쓰지 않는다", async () => {
+test("봇 공백이 채워지면 받은 척만 하고 쓰지 않는다", async () => {
   const { store, written } = fakeStore(() => 0);
   const res = await handleDeletionRequest("POST", { email: "a@b.co", website: "http://spam" }, store);
   assert.equal(res.status, 200);

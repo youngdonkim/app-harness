@@ -4,5 +4,5 @@ arb-dir: lib/l10n
 template-arb-file: app_ko.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
-# AppLocalizations.of(context)가 null이 아닌 값을 돌려주게 합니다.
+# AppLocalizations.of(context)가 null이 아닌 값을 반환하게 합니다.
 nullable-getter: false

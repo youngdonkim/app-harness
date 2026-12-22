@@ -2,16 +2,16 @@
 # sync-main.sh — 「보내줘」 뒤 보내기와 그 앞뒤 일. 메인 세션만 부른다(서브 에이전트·서브 세션은 부르지 않는다).
 #
 # 쓰는 법 (프로젝트 안 어디서나 — 그 폴더의 최상위로 옮겨 앉아 돈다):
-#   sync-main.sh status                              읽기만. 지금 자리와 보낼 것을 정해진 줄로
+#   sync-main.sh status                              읽기만. 지금 위치와 보낼 것을 정해진 줄로
 #   sync-main.sh catch-up                            GitHub main이 앞서 있으면 로컬에 합친다(rebase 안 씀)
 #   sync-main.sh check [--phone]                     CI와 같은 검사 + 기기 스모크 + 문서 정합성. 통과하면 지금 모습을 적어 둔다
 #   sync-main.sh send <메시지 파일>                   오너: GitHub main에 커밋 1개 / 팀원: team/<로그인> 브랜치 + PR
 #   sync-main.sh merge-pr <N> [메시지 파일]           오너: CI 기다림 → squash merge → catch-up
-#   sync-main.sh worktree-done <경로|브랜치> [--drop]  작업 폴더를 로컬 main에 합치고 지움(--drop: 태그를 남기고 버림)
+#   sync-main.sh worktree-done <경로|브랜치> [--drop]  작업 폴더를 로컬 main에 합치고 지움(--drop: 태그를 남기고 폐기)
 # 작업 폴더 열기는 명령 없이: git worktree add .claude/worktrees/<주제> -b wt/<주제> [origin/main]
-#   origin/main을 붙이면 급한 고침 폴더다 — 그 폴더에서 send가 되고, 본 폴더는 다음 catch-up으로 받는다.
+#   origin/main을 붙이면 긴급 수정 폴더다 — 그 폴더에서 send가 되고, 본 폴더는 다음 catch-up으로 받는다.
 #
-# 마지막 줄(스킬이 이 머리말로 판단한다 — 바꾸면 sync-main 스킬도 같이 고친다):
+# 마지막 줄(스킬이 이 앞부분 문구로 판단한다 — 바꾸면 sync-main 스킬도 같이 고친다):
 #   status   보낼 것 없음 | 보낼 커밋 N개
 #   catch-up 맞출 것 없음 | 따라잡음: … | 멈춤: 충돌 — <파일>
 #   check    검사 결과: 통과 N · 건너뜀 M · 실패 K
@@ -26,15 +26,15 @@
 #     본다) — 그래서 send의 조건이 곧 안전장치다.
 #   - gh는 실행기(with-owner.sh)로 부른다. 키 값을 내지 않는다. 401·403·404는 다시 시도하지 않는다.
 #   - 메시지에 Co-Authored-By·Generated with 줄이 있으면 보내지 않는다(사용자 결정).
-# 시험용 주입(스크래치 시험 전용 — 평소에는 주지 않는다): SYNC_MAIN_ROLE=owner|team, SYNC_MAIN_LOGIN=<이름>.
+# 테스트용 주입(스크래치 테스트 전용 — 평소에는 주지 않는다): SYNC_MAIN_ROLE=owner|team, SYNC_MAIN_LOGIN=<이름>.
 #   역할을 주입하면 GitHub 조회를 건너뛰고, 팀원 길의 PR 부분도 건너뛴다.
 # 맥 기본 bash 3.2에서 돈다.
 
 set -uo pipefail
 
 say() { printf '%s\n' "$*"; }
-jq() { command jq "$@" | tr -d '\r'; }   # 윈도우용 jq가 줄 끝에 붙이는 \r을 걷는다
-# fvm·fnm을 Homebrew 없이 깔면 명령 경로(PATH)에 없다 — 깔린 자리를 뒤에 붙인다
+jq() { command jq "$@" | tr -d '\r'; }   # 윈도우용 jq가 줄 끝에 붙이는 \r을 제거한다
+# fvm·fnm을 Homebrew 없이 설치하면 명령 경로(PATH)에 없다 — 설치된 위치를 뒤에 붙인다
 PATH="$PATH:$HOME/fvm/bin:$HOME/.local/share/fnm"
 NPM=npm; case "$(uname -s)" in MINGW*|MSYS*) NPM=npm.cmd ;; esac   # 윈도우의 fnm exec는 .cmd까지 적어야 npm을 찾는다
 stop() { local rc=$1; shift; say "멈춤: $*"; exit "$rc"; }
@@ -62,7 +62,7 @@ ghr() { "$RUNNER" gh "$@"; }
 has_origin() { git rev-parse -q --verify refs/remotes/origin/main >/dev/null; }
 base() { if has_origin; then git merge-base origin/main HEAD; else git hash-object -t tree /dev/null; fi; }
 dirty_files() { git -C "${1:-.}" status --porcelain | sed -E 's/^...//' | awk -F ' -> ' '{print $NF}'; }
-# 내 쪽에서 바뀐 파일 — origin/main과 갈라진 곳부터 지금 작업 트리까지(커밋 안 된 것·새 파일 포함)
+# 내 쪽에서 바뀐 파일 — origin/main과 분기한 지점부터 지금 작업 트리까지(커밋 안 된 것·새 파일 포함)
 changed() { { git diff --name-only "$(base)" --; git ls-files --others --exclude-standard; } | sort -u; }
 
 fetch() {
@@ -89,7 +89,7 @@ shape() {
   rm -f "$idx"
 }
 
-# 정리 표시: 대상 없음 | 됨 | 필요 — …  (셈에 ^origin/main — catch-up으로 들어온 남의 파일은 세지 않는다)
+# 정리 표시: 대상 없음 | 됨 | 필요 — …  (셈에 ^origin/main — catch-up으로 들어온 남의 파일은 계산하지 않는다)
 cleanup_state() {
   local mark after
   changed | grep -qE '^(lib|functions/src)/' || { say "대상 없음"; return; }
@@ -102,7 +102,7 @@ cleanup_state() {
 
 # 역할: owner | team | none(쓰기 권한 없음) | unknown(조회 실패 — 팀원으로 다룬다)
 role() {
-  [ -n "${SYNC_MAIN_ROLE:-}" ] && { say "$SYNC_MAIN_ROLE"; return; }   # 시험용 주입
+  [ -n "${SYNC_MAIN_ROLE:-}" ] && { say "$SYNC_MAIN_ROLE"; return; }   # 테스트용 주입
   local repo perm
   repo=$(ghr repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null) || { say unknown; return; }
   perm=$(ghr api "repos/$repo" --jq '[.permissions.admin,.permissions.maintain,.permissions.push]|map(tostring)|join(" ")' 2>/dev/null) || { say unknown; return; }
@@ -110,7 +110,7 @@ role() {
   if [ "${1:-}" = true ] || [ "${2:-}" = true ]; then say owner; elif [ "${3:-}" = true ]; then say team; else say none; fi
 }
 login() {
-  [ -n "${SYNC_MAIN_ROLE:-}" ] && { say "${SYNC_MAIN_LOGIN:-test}"; return; }   # 시험용 주입
+  [ -n "${SYNC_MAIN_ROLE:-}" ] && { say "${SYNC_MAIN_LOGIN:-test}"; return; }   # 테스트용 주입
   ghr api user --jq .login 2>/dev/null
 }
 
@@ -134,7 +134,7 @@ body_of() { local f; f=$(mktemp "$ST/body.XXXXXX"); tail -n +2 "$1" | sed '1{/^$
 cmd_status() {
   local a b d s line p br n kind r
   fetch >/dev/null 2>&1 || say "받아 오기: 실패 — 아래 앞·뒤는 지난 값"
-  if [ "$TOP" = "$MAIN_WT" ]; then say "자리: ${BR:-브랜치 없음} (본 폴더)"; else say "자리: ${BR:-브랜치 없음} (작업 폴더 ${TOP#$MAIN_WT/})"; fi
+  if [ "$TOP" = "$MAIN_WT" ]; then say "위치: ${BR:-브랜치 없음} (본 폴더)"; else say "위치: ${BR:-브랜치 없음} (작업 폴더 ${TOP#$MAIN_WT/})"; fi
   if has_origin; then
     a=$(git rev-list --count origin/main..HEAD); b=$(git rev-list --count HEAD..origin/main)
     say "GitHub main 대비: 앞 $a · 뒤 $b"
@@ -240,7 +240,7 @@ cmd_check() {
     fi
     [ -f rules-test/package.json ] && skip "보안 규칙 테스트 — CI에서만 (이 맥에서는 에뮬레이터를 쓰지 않는다)"
   fi
-  # 문서 정합성 — 사본이 정본과 같은지, 있어야 할 줄·문서가 있는지, 지웠어야 할 메모가 없는지, 패키지 이름이 맞는지
+  # 문서 정합성 — 사본이 기준과 같은지, 있어야 할 줄·문서가 있는지, 지웠어야 할 메모가 없는지, 패키지 이름이 맞는지
   #   (.claude/doc-graph.json — idea-to-mvp SKILL.md §2.2 「살아 있는 문서」). 해당 문서가 없으면 그 스크립트가 조용히 통과한다
   [ -f .claude/scripts/doc-sync.sh ] && run "문서 정합성(doc-sync check)" bash .claude/scripts/doc-sync.sh check
   end=$(shape)
@@ -256,9 +256,9 @@ cmd_send() {
   msg=$(from_orig "$1"); msg_check "$msg"
   r=$(role); [ "$r" = none ] && stop 1 "쓰기 권한 없음 — 이 저장소에 올릴 수 없음"
   fetch_or_stop; has_origin || stop 1 "원격 main 없음 — 첫 push는 github-connect가 한다"
-  if [ "$BR" != main ]; then   # main이 아니면 origin/main 기준 급한 고침 폴더여야 한다(로컬 main의 보내지 않은 커밋이 섞이지 않게)
+  if [ "$BR" != main ]; then   # main이 아니면 origin/main 기준 긴급 수정 폴더여야 한다(로컬 main의 보내지 않은 커밋이 섞이지 않게)
     git merge-base --is-ancestor "$(git merge-base HEAD refs/heads/main)" origin/main \
-      || stop 1 "자리 — 로컬 main의 보내지 않은 커밋 위에 있음. worktree-done으로 합친 뒤 main에서 send"
+      || stop 1 "위치 — 로컬 main의 보내지 않은 커밋 위에 있음. worktree-done으로 합친 뒤 main에서 send"
   fi
   snapshot
   [ -z "$(dirty_files)" ] || stop 1 "커밋 안 된 파일이 남음 — $(dirty_files | paste -sd, -) (훅이 뺀 비밀 이름 파일이면 사람이 정한다)"
@@ -298,7 +298,7 @@ cmd_send() {
   new=$(git commit-tree "$tree" -p "$p1" ${p2:+-p "$p2"} -F "$msg") || stop 1 "커밋을 만들지 못함"
   out=$(GIT_TERMINAL_PROMPT=0 git push -q origin "$new:refs/heads/$tb" 2>&1) || { printf '  %s\n' "$out"; stop 1 "브랜치 $tb 올리기 거절"; }
   say "올림: $tb = $(short "$new")"
-  [ -n "${SYNC_MAIN_ROLE:-}" ] && { say "PR: 건너뜀 (시험용 역할 주입)"; exit 0; }
+  [ -n "${SYNC_MAIN_ROLE:-}" ] && { say "PR: 건너뜀 (테스트용 역할 주입)"; exit 0; }
   body=$(body_of "$msg")
   num=$(ghr pr list --head "$tb" --state open --json number --jq '.[0].number // empty' 2>/dev/null)
   if [ -n "$num" ]; then
@@ -319,7 +319,7 @@ cmd_send() {
 cmd_merge_pr() {
   local n=${1:-} msg out rc body
   case "$n" in ''|*[!0-9]*) usage ;; esac
-  [ "$(role)" = owner ] || stop 1 "합치기는 오너 몫 — 역할이 오너가 아님"
+  [ "$(role)" = owner ] || stop 1 "합치기는 오너 담당 — 역할이 오너가 아님"
   if [ -n "${2:-}" ]; then msg=$(from_orig "$2")
   else msg=$(mktemp "$ST/msg.XXXXXX"); ghr pr view "$n" --json title,body --jq '.title + "\n\n" + .body' >"$msg" || stop 1 "PR #$n을 읽지 못함"; fi
   msg_check "$msg"
@@ -382,7 +382,7 @@ EOF
   git merge -q --no-ff --no-edit "$br" || stop 1 "합치기 실패 — 위 git 출력"
   git worktree remove "$p" || stop 1 "합쳤지만 폴더를 지우지 못함 — $p"
   git branch -d "$br" >/dev/null || stop 1 "합쳤지만 브랜치를 지우지 못함 — $br"
-  say "합침: $br → main $(short HEAD) · 폴더·브랜치 지움"
+  say "합침: $br → main $(short HEAD) · 폴더·브랜치 삭제"
 }
 
 case "${1:-}" in

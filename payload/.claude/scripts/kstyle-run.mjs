@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// kstyle-run.mjs — idea-to-mvp 2단계(K-스타일 목업 — 모바일 웹 시안 HTML, 폭 375)를 준비·해제하고, 결과를 기록 자리로 가져온다.
+// kstyle-run.mjs — idea-to-mvp 2단계(K-스타일 목업 — 모바일 웹 시안 HTML, 폭 375)를 준비·해제하고, 결과를 기록 위치로 가져온다.
 // Node 18 이상, 의존 없음. 화면은 HTML로 그리고, Flutter로 옮기는 일은 3단계가 한다.
 //
 // K-스타일 플러그인(.claude/vendor/k-style-ui-ux/ — 고치지 않는다)을 이 컴퓨터의 이 프로젝트에만(로컬 범위, .claude/settings.local.json) 등록한다.
-// K-스타일은 프로젝트 루트의 out/ 에 쓰고(작업 자리, git에서 뺌), import 가 그것을 mvp/kstyle/out/ 으로 얼려 둔다(기록 자리).
-// 설계: 웹 하네스(website-harness) docs/kstyle-in-session-design.md에서 가져왔고, 앱판 결정은 app-harness docs/harness-plan-kstyle-flutter.md.
+// K-스타일은 프로젝트 루트의 out/ 에 쓰고(작업 위치, git에서 뺌), import 가 그것을 mvp/kstyle/out/ 으로 동결해 둔다(기록 위치).
+// 설계: 웹 하네스(website-harness) docs/kstyle-in-session-design.md에서 가져왔고, 앱 버전 결정은 app-harness docs/harness-plan-kstyle-flutter.md.
 //
 // 명령 (프로젝트 최상위에서; --project <폴더>로 다른 프로젝트를 가리킬 수 있음):
 //   setup [--no-register]
 //       .gitignore 세 줄(/out/ · /.claude/settings.local.json · /.claude/vendor/.claude-plugin/) · 마켓플레이스 등록 파일
 //       (.claude/vendor/.claude-plugin/marketplace.json, 이름 kstyle-<폴더 이름>-<절대 경로 해시 8자>) · 플러그인 로컬 범위 등록 ·
-//       이미 된 것은 건너뛴다(몇 번 불러도 같은 결과). --no-register 는 등록을 빼고(자동 시험용) 나머지만 한다.
+//       이미 된 것은 건너뛴다(몇 번 불러도 같은 결과). --no-register 는 등록을 빼고(자동 테스트용) 나머지만 한다.
 //   teardown
 //       플러그인 해제(uninstall --scope local) + 마켓플레이스 해제. 「2단계 끝:」을 적을 때 부른다. 이미 해제됐으면 건너뛴다.
 //   reset
@@ -25,14 +25,14 @@
 //       다르면 무엇이 다른지 보이고 1로 끝난다. import 는 같은 검사를 알림으로만 하고, teardown 은 다르면 멈춘다(--force 로만 넘김).
 //       --app 은 옮긴 앱 코드(lib/)가 KsLoginButton 을 쓰는지까지 본다(3단계 검사). 규정: idea-to-mvp references/login-buttons.md
 //   headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]
-//       사람 없이 go → max 를 구동한다 — 사람이 「묻지 말고 진행」을 맡긴 자율 갈래(2-kstyle.md)와 자동 시험 전용. claude -p --plugin-dir 로
+//       사람 없이 go → max 를 구동한다 — 사람이 「묻지 말고 진행」을 맡긴 자율 진행(2-kstyle.md)와 자동 테스트 전용. claude -p --plugin-dir 로
 //       돌리고 [[ASK]]는 가상 사용자(vendor/sim_user.md)가 답한 뒤 import 까지 한다. 등록하지 않는다. 12~21분쯤 걸린다.
-//       --isolated 가 없으면 프로젝트 루트에서 돌며 먼저 루트 out/ 을 지운다(reset) — 사람이 그리던 판이 있으면 사라진다.
+//       --isolated 가 없으면 프로젝트 루트에서 돌며 먼저 루트 out/ 을 지운다(reset) — 사람이 그리던 시안이 있으면 사라진다.
 //       --model 기본값은 환경변수 KSTYLE_MODEL, 없으면 claude-opus-5-5. --sim-model(가상 사용자) 기본값은 KSTYLE_SIM_MODEL, 없으면 claude-sonnet-5-5.
 //       --max-cost 는 이번 구동의 비용 상한(달러) — 매 턴 뒤 쓴 비용이 넘으면 멈추고 끝 상태를 cost_cap 으로 남긴다.
 //   --isolated (import·headless) — 프로젝트 밖 격리 폴더(~/.cache/harness-kstyle/<폴더>-<해시>/work/, 환경변수
 //       HARNESS_KSTYLE_HOME 이 바탕 폴더를 바꿈)에 기획서 사본(prd.md)만 두고 돌리고 거기서 가져온다. 프로젝트 규칙이 K-스타일 판단에
-//       섞이지 않고 루트 out/ 을 건드리지 않는다 — 자율 갈래의 기본. 격리 폴더는 구동마다 새로 만든다.
+//       섞이지 않고 루트 out/ 을 건드리지 않는다 — 자율 진행의 기본. 격리 폴더는 구동마다 새로 만든다.
 //   --help · -h · 인자 없음 — 쓰는 법을 보인다.
 import { spawnSync } from "node:child_process"
 import crypto from "node:crypto"
@@ -45,7 +45,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PLUGIN_NAME = "k-style-ui-ux"
 const IMPORT_EXCLUDE = new Set([".cands", ".shots", "__pycache__", ".DS_Store"])
 const GITIGNORE_LINES = [
-  ["/out/", "2단계 K-스타일 작업 자리 — 기록은 mvp/kstyle/out/ (kstyle-run.mjs import)"],
+  ["/out/", "2단계 K-스타일 작업 위치 — 기록은 mvp/kstyle/out/ (kstyle-run.mjs import)"],
   ["/.claude/settings.local.json", "이 컴퓨터만의 Claude Code 설정 (K-스타일 플러그인 로컬 등록)"],
   ["/.claude/vendor/.claude-plugin/", "K-스타일 마켓플레이스 등록 파일 — 프로젝트마다 kstyle-run.mjs setup이 만든다"],
 ]
@@ -61,7 +61,7 @@ const PROJECT = fs.realpathSync(path.resolve(opt("--project", path.join(HERE, ".
 const VENDOR_ROOT = path.join(PROJECT, ".claude", "vendor")
 const VENDOR = path.join(VENDOR_ROOT, PLUGIN_NAME)
 const HASH8 = crypto.createHash("sha256").update(PROJECT).digest("hex").slice(0, 8) // 같은 이름의 다른 프로젝트와 안 섞이게
-// 마켓플레이스 이름은 컴퓨터 전체에서 하나다 — 폴더 이름만으로는 시험 장치의 work 폴더들이 겹친다
+// 마켓플레이스 이름은 컴퓨터 전체에서 하나다 — 폴더 이름만으로는 테스트 장치의 work 폴더들이 겹친다
 const FOLDER_SLUG = path.basename(PROJECT).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project"
 const MARKET = `kstyle-${FOLDER_SLUG}-${HASH8}`
 const PLUGIN_ID = `${PLUGIN_NAME}@${MARKET}`
@@ -90,7 +90,7 @@ function fileCount(dir) {
 }
 const mb = (b) => (b / 1024 / 1024).toFixed(1) + "MB"
 
-// ---- claude plugin 명령 (stdin을 닫아야 경고 없이 돈다; 로컬 범위는 작업 폴더로 갈리므로 늘 프로젝트에서 부른다) ----
+// ---- claude plugin 명령 (stdin을 닫아야 경고 없이 돈다; 로컬 범위는 작업 폴더에 따라 달라지므로 늘 프로젝트에서 부른다) ----
 function cli(a) {
   const r = spawnSync("claude", a, { cwd: PROJECT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
   if (r.error) die(`claude 명령을 부르지 못했습니다(${r.error.code || r.error.message}) — Claude Code가 설치돼 있는지 확인하세요.`)
@@ -132,7 +132,7 @@ function ensureGitignore() {
   const add = GITIGNORE_LINES.filter(([l]) => !have.has(l.replace(/^\//, "")))
   if (!add.length) return console.log(".gitignore: 그대로 (세 줄 있음)")
   fs.writeFileSync(gi, `${cur}${cur && !cur.endsWith("\n") ? "\n" : ""}${cur ? "\n" : ""}# 2단계 K-스타일 (kstyle-run.mjs setup)\n${add.map(([l, why]) => `# ${why}\n${l}`).join("\n")}\n`)
-  console.log(`.gitignore: ${add.length}줄 더함`)
+  console.log(`.gitignore: ${add.length}줄 추가`)
 }
 
 function ensureMarketFile() {
@@ -149,7 +149,7 @@ function ensureMarketFile() {
   if (fs.existsSync(MARKET_FILE) && fs.readFileSync(MARKET_FILE, "utf8") === want) return console.log(`등록 파일: 그대로 (${MARKET})`)
   fs.mkdirSync(path.dirname(MARKET_FILE), { recursive: true })
   fs.writeFileSync(MARKET_FILE, want)
-  console.log(`등록 파일: 만듦 (${path.relative(PROJECT, MARKET_FILE)}, 이름 ${MARKET})`)
+  console.log(`등록 파일: 생성 (${path.relative(PROJECT, MARKET_FILE)}, 이름 ${MARKET})`)
 }
 
 function register() {
@@ -166,10 +166,10 @@ function register() {
   } else console.log(`플러그인: 그대로 (${PLUGIN_ID}, local)`)
 }
 
-// intent.md 옛 머리말(디자인 값의 정본이 브리프라고 단계 구분 없이 적힌 문장)을 새 머리말(「3단계부터 …」)로 고친다.
-// 지금 하네스는 브리프를 만들지 않는다 — 브리프가 남아 있는 옛 프로젝트만을 위한 함수다(옮기는 법은 idea-to-mvp SKILL.md §1.2).
-// 옛 머리말을 본 프로젝트 안 K-스타일이 design-brief.md를 읽고 가짜 표지 가정을 따라간 사고(웹 하네스 eval 187) 때문.
-// 지금 1-intent.md 템플릿(§4.1)은 처음부터 새 머리말이라, 이 함수는 그 전에 1단계를 마친 프로젝트에만 닿는다. 「>」로 시작하는 머리 20줄 안에서만, 멱등.
+// intent.md 이전 문서 상단 안내문(디자인 값의 기준이 브리프라고 단계 구분 없이 적힌 문장)을 새 문서 상단 안내문(「3단계부터 …」)로 고친다.
+// 지금 하네스는 브리프를 만들지 않는다 — 브리프가 남아 있는 이전 프로젝트만을 위한 함수다(옮기는 법은 idea-to-mvp SKILL.md §1.2).
+// 이전 문서 상단 안내문을 본 프로젝트 안 K-스타일이 design-brief.md를 읽고 가짜 표지 가정을 따라간 사고(웹 하네스 eval 187) 때문.
+// 지금 1-intent.md 템플릿(§4.1)은 처음부터 새 문서 상단 안내문이라, 이 함수는 그 전에 1단계를 마친 프로젝트에만 닿는다. 「>」로 시작하는 맨 위 20줄 안에서만, 멱등.
 function fixIntentHeader() {
   if (!fs.existsSync(INTENT)) return
   const lines = fs.readFileSync(INTENT, "utf8").split("\n")
@@ -222,7 +222,7 @@ const LOGIN = {
 const LOGIN_DO = /로그인|가입|계속|시작|login|log in|sign|continue/i
 const LOGIN_NOT = /로그아웃|해제|끊기|탈퇴|약관|방침|logout|log out|sign out|disconnect/i
 
-// 화면 HTML에서 로그인 버튼을 찾아 공식 안내와 다른 점을 모은다. 돌려주는 값: { used: 쓰는 회사, bad: 다른 점, note: 알릴 것 }
+// 화면 HTML에서 로그인 버튼을 찾아 공식 안내와 다른 점을 모은다. 반환하는 값: { used: 쓰는 회사, bad: 다른 점, note: 알릴 것 }
 function loginProblems(dir) {
   const used = new Set()
   const bad = []
@@ -310,14 +310,14 @@ function teardown() {
   const cache = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "plugins", "cache", MARKET)
   if (fs.existsSync(cache)) {
     fs.rmSync(cache, { recursive: true, force: true })
-    console.log(`설치 복사본: 지움 (${cache})`)
+    console.log(`설치 복사본: 삭제 (${cache})`)
   }
 }
 
 function reset() {
   if (!fs.existsSync(OUT)) return console.log("루트 out/ 이 없습니다 — 지울 것 없음")
   fs.rmSync(OUT, { recursive: true, force: true })
-  console.log(`지움: ${OUT} (mvp/kstyle/out/ 기록은 그대로)`)
+  console.log(`삭제: ${OUT} (mvp/kstyle/out/ 기록은 그대로)`)
 }
 
 // ---- import / verify ----
@@ -404,7 +404,7 @@ function importOut(src, extra = "") {
   fs.appendFileSync(log, `- ${date} · 화면 ${screens}장 · stage ${stage} · 전체 ${mb(total)}${extra ? " · " + extra : ""}\n`)
 }
 
-// ---- --isolated: 비교 시험용 옛 동작 (격리 폴더) — 비교 시험이 끝나면 지운다 ----
+// ---- --isolated: 비교 테스트용 이전 동작 (격리 폴더) — 비교 테스트가 끝나면 지운다 ----
 const BASE = path.resolve(process.env.HARNESS_KSTYLE_HOME || path.join(os.homedir(), ".cache", "harness-kstyle"))
 const WORK = path.join(BASE, path.basename(PROJECT) + "-" + HASH8, "work")
 // K-스타일 loop/harness-CLAUDE.md 와 같은 한 줄 — 격리 폴더에만 쓴다
@@ -470,8 +470,8 @@ function headless() {
   if (!fs.existsSync(VENDOR)) die(`K-스타일 플러그인이 없습니다: ${VENDOR}`)
   if (!fs.existsSync(INTENT)) die(`mvp/intent.md가 없습니다 — 1단계를 먼저 끝내세요 (${INTENT})`)
   const SIM = fs.readFileSync(simPath, "utf8")
-  // 프로젝트 안 판: 작업 폴더 = 프로젝트 루트(AGENTS.md·훅·rules가 실린다 — 그것이 시험 대상), 기획서는 mvp/intent.md를 그대로 읽힌다
-  // 격리 판(--isolated): 옛 동작 그대로 — 격리 폴더에 prd.md 사본, 기획서 원문을 메시지에 붙인다
+  // 프로젝트 안 버전: 작업 폴더 = 프로젝트 루트(AGENTS.md·훅·rules가 포함된다 — 그것이 테스트 대상), 기획서는 mvp/intent.md를 그대로 읽힌다
+  // 격리 버전(--isolated): 이전 동작 그대로 — 격리 폴더에 prd.md 사본, 기획서 원문을 메시지에 붙인다
   let cwd, outDir, msg
   if (ISOLATED) {
     prepareIsolated()
@@ -479,7 +479,7 @@ function headless() {
     outDir = path.join(WORK, "out")
     msg = "/k-style-ui-ux:go\n\n" + fs.readFileSync(path.join(WORK, "prd.md"), "utf8")
   } else {
-    reset() // 구동마다 새로 그린다 — 루트 out/ 을 지운다(자율 갈래는 --isolated 를 써서 이 줄을 타지 않는다)
+    reset() // 구동마다 새로 그린다 — 루트 out/ 을 지운다(자율 진행은 --isolated 를 써서 이 줄을 타지 않는다)
     cwd = PROJECT
     outDir = OUT
     msg = GO_LINE
@@ -547,7 +547,7 @@ function headless() {
 const USAGE =
   "쓰는 법: kstyle-run.mjs setup [--no-register] | teardown [--force] | reset | import [--isolated] | verify |\n" +
   "        login-check [--app] | headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]   (공통: --project <폴더>)\n" +
-  "명령마다 하는 일은 이 파일 머리 주석에 있습니다."
+  "명령마다 하는 일은 이 파일 상단 주석에 있습니다."
 if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") console.log(USAGE)
 else if (cmd === "setup") setup()
 else if (cmd === "teardown") teardown()

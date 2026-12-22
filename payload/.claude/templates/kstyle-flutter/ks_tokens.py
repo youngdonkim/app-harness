@@ -5,15 +5,15 @@
   python3 .claude/templates/kstyle-flutter/ks_tokens.py [--out-dir mvp/kstyle/out] \
       [--dart lib/core/design/kstyle/ks_tokens.g.dart] [--check]
 
-- 읽는 것: <out-dir>/tokens.css (기본 토큰) · <out-dir>/tokens-*.css (색 묶음 — 이름은 파일 이름 가운데).
+- 읽는 것: <out-dir>/tokens.css (기본 토큰) · <out-dir>/tokens-*.css (색 팔레트 — 이름은 파일 이름 가운데).
 - 쓰는 것: Dart 파일 하나. 이름은 CSS 변수와 1:1 — `--c-text-1` → `cText1`, `--h-btn-s` → `hBtnS`.
   · `:root` 변수 → `ksTokensBase`
-  · `.text-large` 변수 → `ksTokensLargeBase`(`ksTokensBase`에 그 변수만 바꿔 끼운 것)
-  · 꼬리 규칙(아래 TAIL 표 — 예: 흰 글자 대비 보정으로 붙는 `.btn.primary { font-size; font-weight }`) → 이름 붙은 필드
-  · tokens-*.css → `ksPalettesBase` (이름 → 토큰 한 벌)
-- 모르는 것은 조용히 넘기지 않고 실패한다(끝 코드 1): 모르는 선택자·모르는 꼬리 규칙 속성·읽지 못한 값 꼴·
-  `:root`에 없는 변수를 `.text-large`가 바꿈·골격 부품이 쓰는 변수가 없음.
-- `--check`: 파일을 쓰지 않고, 지금 파일과 다르면 끝 코드 1(다시 만들 때가 됐다는 뜻).
+  · `.text-large` 변수 → `ksTokensLargeBase`(`ksTokensBase`에 그 변수만 교체한 것)
+  · 추가 규칙(아래 TAIL 표 — 예: 흰 글자 대비 보정으로 붙는 `.btn.primary { font-size; font-weight }`) → 이름 붙은 필드
+  · tokens-*.css → `ksPalettesBase` (이름 → 토큰 세트)
+- 모르는 것은 조용히 넘기지 않고 실패한다(끝 코드 1): 모르는 선택자·모르는 추가 규칙 속성·읽지 못한 값 형식·
+  `:root`에 없는 변수를 `.text-large`가 변경함·기본 컴포넌트가 쓰는 변수가 없음.
+- `--check`: 파일을 쓰지 않고, 지금 파일과 다르면 끝 코드 1(다시 만들 때가 됐다는 의미).
 
 사람이 고친 값은 이 파일이 아니라 `ks_tokens_override.dart`에 둔다 — 다시 만들어도 남는다.
 파이썬 기본 모듈만 쓴다.
@@ -25,15 +25,15 @@ import pathlib
 import re
 import sys
 
-# 골격 부품(lib/shared/kstyle/)과 테마(ks_theme.dart)가 이름으로 읽는 변수 — 없으면 실패한다.
+# 기본 컴포넌트(lib/shared/kstyle/)와 테마(ks_theme.dart)가 이름으로 읽는 변수 — 없으면 실패한다.
 REQUIRED = """c-bg c-surface c-line c-text-1 c-text-2 c-text-3 c-brand c-on-brand c-brand-text c-brand-tint
 c-brand-tint-text c-danger c-danger-tint c-brand-pressed c-focus c-line-strong c-text-disabled c-disabled-bg
 c-overlay shadow-2 font tracking fs-title fw-title lh-title fs-h2 fw-h2 lh-h2 fs-body fw-body lh-body fs-strong
 fw-strong lh-strong fs-sub fw-sub lh-sub fs-caption fw-caption lh-caption page-x block-pad block-gap row-py stack-s
 stack-m stack-l r-s r-m r-l r-pill h-appbar h-btn h-btn-s h-tab h-row icon""".split()
 
-# 꼬리 규칙 — 선택자 → {CSS 속성: (Dart 필드 이름, 값 꼴)}. derive.py가 붙이는 규칙만 안다.
-# 새 꼬리 규칙이 생기면 여기와 골격 부품을 함께 고친다(kstyle-sync.sh가 derive.py 변경을 알린다).
+# 추가 규칙 — 선택자 → {CSS 속성: (Dart 필드 이름, 값 형식)}. derive.py가 붙이는 규칙만 안다.
+# 새 추가 규칙이 생기면 여기와 기본 컴포넌트를 함께 수정한다(kstyle-sync.sh가 derive.py 변경을 알린다).
 TAIL = {
     ".btn.primary": {"font-size": ("btnPrimaryFontSize", "px"), "font-weight": ("btnPrimaryFontWeight", "weight")},
 }
@@ -92,7 +92,7 @@ def decls(body: str):
     return out
 
 
-# ── 값 꼴 ──────────────────────────────
+# ── 값 형식 ──────────────────────────────
 
 def color_hex(v: str) -> str | None:
     v = v.strip()
@@ -129,7 +129,7 @@ def num(v: str) -> float | None:
 
 
 def shadows(v: str):
-    """`0 2px 4px 0 rgba(...)` 꼴을 쉼표로 여럿. inset은 모른다."""
+    """`0 2px 4px 0 rgba(...)` 형식을 쉼표로 여럿. inset은 모른다."""
     parts, depth, cur = [], 0, ""
     for ch in v:
         if ch == "(":
@@ -162,7 +162,7 @@ def shadows(v: str):
 
 
 def classify(name: str, v: str):
-    """(Dart 꼴, Dart 값 글자). 못 읽으면 TokenError."""
+    """(Dart 형식, Dart 값 글자). 못 읽으면 TokenError."""
     if name == "font":
         fams = [f.strip().strip("'\"") for f in v.split(",") if f.strip()]
         if not fams:
@@ -176,7 +176,7 @@ def classify(name: str, v: str):
     if name.startswith("shadow"):
         sh = shadows(v)
         if sh is None and re.fullmatch(r"[\d.]+px\s+(solid|dashed|dotted)\s+\S.*", v.strip()):
-            # derive.py가 팔레트의 테두리 값을 그림자 자리에 옮긴 경우 — 브라우저도 이 값을 버려 그림자가 없다
+            # derive.py가 팔레트의 테두리 값을 그림자 항목에 옮긴 경우 — 브라우저도 이 값을 버려 그림자가 없다
             WARNINGS.append(f"--{name}: 그림자가 아닌 테두리 값({v}) — 브라우저처럼 그림자 없음으로 옮김")
             return "List<BoxShadow>", "[]"
         if sh is None:
@@ -197,7 +197,7 @@ def classify(name: str, v: str):
     n = num(v)
     if n is not None:  # 단위 없는 수 — 줄 간격 등
         return "double", fmt(n)
-    raise TokenError(f"--{name}: 값 꼴을 모릅니다 — {v}")
+    raise TokenError(f"--{name}: 값 형식을 모릅니다 — {v}")
 
 
 def fmt(x: float) -> str:
@@ -213,7 +213,7 @@ def camel(name: str) -> str:
     parts = re.split(r"[-_]", name)
     out = parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
     if not re.fullmatch(r"[a-z][A-Za-z0-9]*", out):
-        raise TokenError(f"--{name}: Dart 이름으로 못 바꿈({out})")
+        raise TokenError(f"--{name}: Dart 이름으로 변환할 수 없음({out})")
     return out
 
 
@@ -238,7 +238,7 @@ def read_tokens(path: pathlib.Path):
         elif sel_n in TAIL:
             for k, v in decls(body):
                 if k not in TAIL[sel_n]:
-                    raise TokenError(f"{path.name} 꼬리 규칙 {sel_n}의 모르는 속성: {k} — ks_tokens.py TAIL 표에 더하고 골격 부품을 함께 고칩니다")
+                    raise TokenError(f"{path.name} 추가 규칙 {sel_n}의 모르는 속성: {k} — ks_tokens.py TAIL 표에 추가하고 기본 컴포넌트를 함께 수정합니다")
                 field, kind = TAIL[sel_n][k]
                 if kind == "px":
                     p = px(v)
@@ -252,7 +252,7 @@ def read_tokens(path: pathlib.Path):
             raise TokenError(f"{path.name}의 모르는 규칙: {sel_n} — ks_tokens.py가 아는 것은 :root · .text-large · {' · '.join(TAIL)}")
     for k in large:
         if k not in root:
-            raise TokenError(f"{path.name} .text-large가 :root에 없는 변수를 바꿈: --{k}")
+            raise TokenError(f"{path.name} .text-large가 :root에 없는 변수를 변경함: --{k}")
     return {"root": root, "large": large, "tail": tail, "imports": imports}
 
 
@@ -265,7 +265,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
     base = read_tokens(base_path)
     missing = [r for r in REQUIRED if r not in base["root"]]
     if missing:
-        raise TokenError("골격 부품이 쓰는 변수가 tokens.css에 없습니다: " + ", ".join("--" + m for m in missing))
+        raise TokenError("기본 컴포넌트가 쓰는 변수가 tokens.css에 없습니다: " + ", ".join("--" + m for m in missing))
 
     fields = {}  # dart name → (type, css name)
     for k, v in base["root"].items():
@@ -282,7 +282,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
             for k, v in tok["large"].items():
                 t, dv = classify(k, v)
                 if t != fields[camel(k)][0]:
-                    raise TokenError(f".text-large --{k}의 값 꼴이 :root와 다름")
+                    raise TokenError(f".text-large --{k}의 값 형식이 :root와 다름")
                 vals[camel(k)] = dv
         for f, (t, dv) in tok["tail"].items():
             vals[f] = dv
@@ -315,7 +315,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
     o.append("import 'package:flutter/foundation.dart';")
     o.append("import 'package:flutter/painting.dart';")
     o.append("")
-    o.append("/// K-스타일 토큰 한 벌.")
+    o.append("/// K-스타일 토큰 세트.")
     o.append("@immutable")
     o.append("class KsTokens {")
     o.append("  const KsTokens({")
@@ -324,7 +324,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
     o.append("  });")
     o.append("")
     for f, (t, css) in fields.items():
-        doc = f"`--{css}`" if css else "꼬리 규칙 — 없으면 null"
+        doc = f"`--{css}`" if css else "추가 규칙 — 없으면 null"
         o.append(f"  /// {doc}")
         o.append(f"  final {t} {f};")
     o.append("")
@@ -344,7 +344,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
     o.append("/// `.text-large` — 큰 글자 화면(K-스타일 화면 HTML의 `<body class=\"text-large\">`).")
     o.append("const ksTokensLargeBase = " + ctor(values_of(base, large=True)) + ";")
     o.append("")
-    o.append("/// tokens-*.css — K-스타일이 뽑아 둔 다른 색 묶음(이름 → 토큰 한 벌). 앱은 기본 묶음만 쓴다.")
+    o.append("/// tokens-*.css — K-스타일이 뽑아 둔 다른 색 팔레트(이름 → 토큰 세트). 앱은 기본 팔레트만 쓴다.")
     o.append("const ksPalettesBase = <String, KsTokens>{")
     for name, vals in palettes:
         o.append(f"  {dart_str(name)}: " + ctor(vals).replace("\n", "\n  ") + ",")
@@ -357,7 +357,7 @@ def build(out_dir: pathlib.Path, rel_src: str) -> str:
 
 
 def dart_format(paths) -> str | None:
-    """생성한 Dart 파일을 프로젝트 형식대로 맞춘다(CI의 형식 검사가 생성 파일에도 돈다). 못 하면 그 까닭."""
+    """생성한 Dart 파일을 프로젝트 형식대로 맞춘다(CI의 형식 검사가 생성 파일에도 돈다). 못 하면 그 이유."""
     import os
     import shutil
     import subprocess
@@ -371,7 +371,7 @@ def dart_format(paths) -> str | None:
 
 
 def same_ignoring_format(a: str, b: str) -> bool:
-    """dart format이 바꾸는 것(빈칸·줄바꿈·끝 쉼표)을 빼고 같은가."""
+    """dart format이 바꾸는 것(공백·줄바꿈·끝 쉼표)을 빼고 같은가."""
     squash = lambda s: re.sub(r"[\s,]", "", s)
     return squash(a) == squash(b)
 
@@ -400,7 +400,7 @@ def main(argv=None) -> int:
     for w in dict.fromkeys(WARNINGS):
         print(f"ks_tokens: 살펴볼 것 — {w}")
     n = text.count("\n  final ")
-    print(f"ks_tokens: {dart} — 필드 {n}개, 색 묶음 {text.count(': KsTokens(') }개")
+    print(f"ks_tokens: {dart} — 필드 {n}개, 색 팔레트 {text.count(': KsTokens(') }개")
     return 0
 
 

@@ -2,12 +2,12 @@
 
 # check_metadata.rb — 스토어 정보 폴더(fastlane/metadata/android/<로케일>/)를 플레이에 올리기 전에 점검합니다.
 #
-# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 자리에서나 — fastlane이 아니라 그냥 ruby로 돕니다):
-#   ruby fastlane/check_metadata.rb                    # 글자 수·자리 표시·그림 크기
+# 쓰는 법 (프로젝트 맨 위 폴더에서, 어느 위치에서나 — fastlane이 아니라 그냥 ruby로 돕니다):
+#   ruby fastlane/check_metadata.rb                    # 글자 수·플레이스홀더·그림 크기
 #   ruby fastlane/check_metadata.rb --version-code 12  # 위 + changelogs/12.txt가 있는지
 #
 # Fastfile도 올리기 전에 같은 점검을 부릅니다(MetadataCheck.run). 문제가 하나라도 있으면 올리지 않습니다.
-# 루비 기본 라이브러리만 씁니다. 글자 수 한도는 플레이 콘솔 입력칸 기준이라 바뀔 수 있습니다 —
+# 루비 기본 라이브러리만 씁니다. 글자 수 한도는 플레이 콘솔 입력 필드 기준이라 바뀔 수 있습니다 —
 # 콘솔이 다른 한도를 보이면 아래 LIMITS를 고칩니다.
 
 module MetadataCheck
@@ -17,12 +17,12 @@ module MetadataCheck
     "full_description.txt" => 4000
   }.freeze
   CHANGELOG_LIMIT = 500
-  # 템플릿에 남은 자리 표시 — 「<앱 이름>」·「__PACKAGE_NAME__」 같은 꼴
+  # 템플릿에 남은 플레이스홀더 — 「<앱 이름>」·「__PACKAGE_NAME__」 같은 형식
   PLACEHOLDER = /<[^<>\n]{1,40}>|__[A-Z_]+__/.freeze
 
   module_function
 
-  # 문제 목록(문자열 배열)을 돌려줍니다. 비어 있으면 통과입니다.
+  # 문제 목록(문자열 배열)을 반환합니다. 비어 있으면 통과입니다.
   def run(meta_dir, version_code: nil)
     problems = []
     unless Dir.exist?(meta_dir)
@@ -43,7 +43,7 @@ module MetadataCheck
         text = File.read(path, encoding: "UTF-8").strip
         problems << "#{loc}/#{name} 비어 있음" if text.empty?
         problems << "#{loc}/#{name} #{text.length}자 — 한도 #{limit}자" if text.length > limit
-        problems << "#{loc}/#{name} 템플릿의 자리 표시가 남음: #{text[PLACEHOLDER]}" if text.match?(PLACEHOLDER)
+        problems << "#{loc}/#{name} 템플릿의 플레이스홀더가 남음: #{text[PLACEHOLDER]}" if text.match?(PLACEHOLDER)
       end
 
       changelogs = File.join(dir, "changelogs")
@@ -51,7 +51,7 @@ module MetadataCheck
         text = File.read(path, encoding: "UTF-8").strip
         rel = "#{loc}/changelogs/#{File.basename(path)}"
         problems << "#{rel} #{text.length}자 — 한도 #{CHANGELOG_LIMIT}자" if text.length > CHANGELOG_LIMIT
-        problems << "#{rel} 템플릿의 자리 표시가 남음" if text.match?(PLACEHOLDER)
+        problems << "#{rel} 템플릿의 플레이스홀더가 남음" if text.match?(PLACEHOLDER)
       end
       if version_code
         path = File.join(changelogs, "#{version_code}.txt")
@@ -102,7 +102,7 @@ module MetadataCheck
 
     w, h = head.byteslice(16, 8).unpack("NN")
     color_type = head.getbyte(25)
-    # 4 = 회색+투명, 6 = 색+투명. 3(팔레트)은 tRNS 조각이 있으면 투명이지만 여기서는 보지 않습니다.
+    # 4 = 회색+투명, 6 = 색+투명. 3(팔레트)은 tRNS 청크가 있으면 투명이지만 여기서는 보지 않습니다.
     { w: w, h: h, alpha: [4, 6].include?(color_type) }
   end
 end

@@ -1,4 +1,4 @@
-// 글자 부품 테스트 — `KsWordText`가 한글 낱말 중간에서 줄을 바꾸지 않고, 그러려고 끼운 보이지 않는 글자가 화면·화면 읽기·
+// 글자 컴포넌트 테스트 — `KsWordText`가 한글 단어 중간에서 줄을 바꾸지 않고, 그러려고 삽입한 보이지 않는 글자가 화면·스크린 리더·
 // `find.text`에 드러나지 않아야 통과다. 줄 길이 맞추기(balance·pretty)도 본다.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -40,7 +40,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {double width = 170}) =>
 RenderParagraph _paragraph(WidgetTester tester) =>
     tester.renderObject(find.byType(RichText).first);
 
-/// 화면에 그려진 줄들 — 끼운 글자는 뺀다.
+/// 화면에 그려진 줄들 — 삽입한 글자는 뺀다.
 List<String> _lines(WidgetTester tester) {
   final p = _paragraph(tester);
   final painter = TextPainter(
@@ -97,13 +97,13 @@ void main() {
     }
   });
 
-  testWidgets('낱말 중간에서 줄을 바꾸지 않는다', (tester) async {
+  testWidgets('단어 중간에서 줄을 바꾸지 않는다', (tester) async {
     final words = _ask.split(' ').toSet();
     await _pump(tester, Text(_ask, style: _style));
     expect(
       _lines(tester).expand((l) => l.split(' ')).every(words.contains),
       isFalse,
-      reason: '그냥 Text는 끊긴다(견줄 기준)',
+      reason: '그냥 Text는 끊긴다(비교할 기준)',
     );
     for (var w = 110.0; w < 400; w += 7) {
       await _pump(tester, KsWordText(_ask, style: _style), width: w);
@@ -121,13 +121,13 @@ void main() {
     }
   });
 
-  // 이 서체로 그려야 뜻이 있다 — 맥 서체가 없는 기계(CI)에서는 프로젝트 서체만 본다.
+  // 이 서체로 그려야 의미가 있다 — 맥 서체가 없는 기계(CI)에서는 프로젝트 서체만 본다.
   for (final name in [
     ksTokens.font,
     for (final (name, path) in _macFonts)
       if (File(path).existsSync()) name,
   ]) {
-    testWidgets('① 끼운 글자가 네모·빈틈을 만들지 않는다 — $name', (tester) async {
+    testWidgets('① 삽입한 글자가 네모·빈틈을 만들지 않는다 — $name', (tester) async {
       final style = _style.copyWith(fontFamily: name);
       await _pump(tester, Text(_ask, style: style), width: 780);
       final width = _paragraph(tester).getMaxIntrinsicWidth(double.infinity);
@@ -142,7 +142,7 @@ void main() {
     });
   }
 
-  testWidgets('② 화면 읽기와 find에는 원래 글이 간다', (tester) async {
+  testWidgets('② 스크린 리더와 find에는 원래 글이 간다', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, KsWordText(_ask, style: _style));
     expect(find.text(_ask), findsOneWidget);
@@ -155,7 +155,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('섞은 글 — 모양이 바뀌는 자리에서도 붙고, 누르는 글은 한 토막으로 읽힌다', (tester) async {
+  testWidgets('섞은 글 — 모양이 바뀌는 부분에서도 붙고, 누르는 글은 한 토막으로 읽힌다', (tester) async {
     final handle = tester.ensureSemantics();
     var taps = 0;
     final tap = TapGestureRecognizer()..onTap = () => taps++;
@@ -186,7 +186,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('③ 한 낱말이 칸보다 길면 넘치지 않고 끊긴다', (tester) async {
+  testWidgets('③ 한 단어가 영역보다 길면 넘치지 않고 끊긴다', (tester) async {
     for (final s in [
       'https://example.com/posts/동네산책모임/123456789',
       '가나다라마바사아자차카타파하거너더러머버서어저처',
@@ -284,7 +284,7 @@ void main() {
       return out;
     }
 
-    testWidgets('줄 수와 자리는 그대로, 줄 길이만 고르다', (tester) async {
+    testWidgets('줄 수와 영역은 그대로, 줄 길이만 고르다', (tester) async {
       double spread(List<double> w) =>
           w.reduce((a, b) => a > b ? a : b) - w.reduce((a, b) => a < b ? a : b);
       for (var w = 120.0; w < 420; w += 20) {
@@ -344,7 +344,7 @@ void main() {
     });
   });
 
-  testWidgets('pretty — 자리는 그대로, 마지막 줄에 짧은 낱말 하나만 남지 않는다', (tester) async {
+  testWidgets('pretty — 영역은 그대로, 마지막 줄에 짧은 단어 하나만 남지 않는다', (tester) async {
     const text = '혼자 걸어도 좋고 여럿이 함께 걸어도 좋은 길이라 자주 가요';
     var fixed = 0;
     for (var w = 120.0; w < 420; w += 5) {
@@ -366,7 +366,7 @@ void main() {
       );
       if (pretty.last.length > plain.last.length) fixed++;
     }
-    expect(fixed, greaterThan(0), reason: '낱말을 내린 폭이 하나는 있다');
+    expect(fixed, greaterThan(0), reason: '단어를 내린 폭이 하나는 있다');
   });
 }
 

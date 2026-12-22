@@ -7,7 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'firebase_providers.g.dart';
 
-/// Firebase 객체를 앱에 공급하는 유일한 자리.
+/// Firebase 객체를 앱에 공급하는 유일한 곳.
 ///
 /// 저장·조회 코드(repository)는 `FirebaseFirestore.instance`를 직접 부르지
 /// 않고, 이 provider가 만든 객체를 생성자로 받습니다. 그래야 테스트에서 가짜를

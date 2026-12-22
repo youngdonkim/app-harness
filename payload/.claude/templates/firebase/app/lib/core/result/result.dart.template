@@ -2,10 +2,10 @@ import 'app_error.dart';
 
 export 'app_error.dart';
 
-/// 저장·조회 함수의 돌려주는 값 — 「성공(값) 또는 실패(AppError)」.
+/// 저장·조회 함수의 반환하는 값 — 「성공(값) 또는 실패(AppError)」.
 ///
-/// 저장·조회 코드는 예외를 화면까지 던지지 않고 이 값을 돌려줍니다.
-/// 화면은 `switch`로 두 갈래를 모두 다룹니다.
+/// 저장·조회 코드는 예외를 화면까지 던지지 않고 이 값을 반환합니다.
+/// 화면은 `switch`로 두 분기를 모두 다룹니다.
 ///
 /// ```dart
 /// switch (await repository.load(id)) {
@@ -21,7 +21,7 @@ sealed class Result<T> {
   /// 실패 예외를 [AppError]로 바꿔 감싸는 도우미.
   ///
   /// [mapError]는 이 저장소가 아는 예외(예: Firestore의 permission-denied)를
-  /// 갈래로 바꿉니다. 모르는 예외는 [UnknownError]가 됩니다.
+  /// 유형으로 바꿉니다. 모르는 예외는 [UnknownError]가 됩니다.
   static Future<Result<T>> guard<T>(
     Future<T> Function() run, {
     AppError? Function(Object error)? mapError,

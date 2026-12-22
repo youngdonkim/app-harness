@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kstyle-sync.sh — (하네스 저장소 전용) vendor/k-style-ui-ux/ 를 K-스타일 저장소의 새 판으로 통째로 바꿔 끼운다.
+# kstyle-sync.sh — (하네스 저장소 전용) vendor/k-style-ui-ux/ 를 K-스타일 저장소의 새 버전으로 전체 교체한다.
 #
 # 쓰는 법 (하네스 저장소 최상위에서):
 #   .claude/scripts/kstyle-sync.sh --from <K-스타일 저장소 로컬 경로> [--dry-run]
@@ -9,8 +9,8 @@
 #   ① 원본 plugins/k-style-ui-ux/ 와 LICENSE, loop/sim_user.md 를 찾는다.
 #   ② payload/.claude/vendor/k-style-ui-ux/ 를 지우고 원본으로 채운다(__pycache__·.DS_Store 제외). 안의 파일은 고치지 않는다.
 #   ③ LICENSE-kstyle.txt · sim_user.md · k-style-ui-ux.VERSION(repo·version·commit·date)을 다시 쓴다.
-#   ④ K-스타일 부품 정의(core/foundation/specimens.html·components.css·derive.py)가 바뀌었으면
-#      「Flutter 부품 묶음을 점검하라」고 알린다 — 3단계가 HTML 부품을 Flutter 위젯으로 옮기는 템플릿은 이 셋을 기준으로 짠다.
+#   ④ K-스타일 컴포넌트 정의(core/foundation/specimens.html·components.css·derive.py)가 바뀌었으면
+#      「Flutter 컴포넌트 그룹을 점검하라」고 알린다 — 3단계가 HTML 컴포넌트를 Flutter 위젯으로 옮기는 템플릿은 이 셋을 기준으로 짠다.
 #   --dry-run 이면 ①과 ④만 하고 무엇이 바뀔지 보인 뒤 아무것도 쓰지 않는다.
 set -euo pipefail
 
@@ -61,7 +61,7 @@ echo "지금 ${OLD:-없음} (${OLDC:-없음}) → ${VERSION} (${COMMIT})"
 
 EXCL=(--exclude __pycache__ --exclude .DS_Store)
 
-# ⑤ 부품 정의 세 파일이 지금 vendor 판과 다른지 본다(쓰기 전에 — 쓰고 나면 비교할 옛 판이 없다)
+# ⑤ 컴포넌트 정의 세 파일이 지금 vendor 버전과 다른지 본다(쓰기 전에 — 쓰고 나면 비교할 이전 버전이 없다)
 PARTS=(core/foundation/specimens.html core/foundation/components.css core/foundation/derive.py)
 PARTS_CHANGED=()
 for f in "${PARTS[@]}"; do
@@ -69,8 +69,8 @@ for f in "${PARTS[@]}"; do
 done
 parts_notice() {
   [ "${#PARTS_CHANGED[@]}" -eq 0 ] && return 0
-  echo "알림: K-스타일 부품 정의가 바뀌었다 — ${PARTS_CHANGED[*]}"
-  echo "  → 3단계가 쓰는 Flutter 부품 묶음(payload/.claude/templates/kstyle-flutter/ — 골격 위젯 lib/shared/kstyle/·토큰 변환 ks_tokens.py)을 이 판에 맞춰 점검한다. 부품 목록(specimens.html)에 새로 생기거나 사라진 부품, components.css의 규칙(골격이 옮긴 클래스는 ks_prepare.py의 SKELETON_CLASSES), derive.py의 색 계산과 꼬리 규칙(ks_tokens.py의 REQUIRED·TAIL)이 대상이다."
+  echo "알림: K-스타일 컴포넌트 정의가 바뀌었다 — ${PARTS_CHANGED[*]}"
+  echo "  → 3단계가 쓰는 Flutter 컴포넌트 그룹(payload/.claude/templates/kstyle-flutter/ — 기본 구조 위젯 lib/shared/kstyle/·토큰 변환 ks_tokens.py)을 이 버전에 맞춰 점검한다. 컴포넌트 목록(specimens.html)에 새로 생기거나 사라진 컴포넌트, components.css의 규칙(기본 구조가 옮긴 클래스는 ks_prepare.py의 SKELETON_CLASSES), derive.py의 색 계산과 추가 규칙(ks_tokens.py의 REQUIRED·TAIL)이 대상이다."
 }
 
 if [ "$DRY" = 1 ]; then
@@ -94,4 +94,4 @@ date=$(date +%Y-%m-%d)
 EOV
 
 parts_notice
-echo "끝: payload를 새 판으로 바꿨다 — 이어서 고정 PRD 시범을 한 번 돌려 3단계 Flutter 이식 규칙이 깨지지 않는지 본다"
+echo "끝: payload를 새 버전으로 바꿨다 — 이어서 고정 PRD 시범을 한 번 돌려 3단계 Flutter 이식 규칙이 깨지지 않는지 본다"

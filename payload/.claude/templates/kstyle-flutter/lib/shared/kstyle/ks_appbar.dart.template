@@ -4,11 +4,11 @@ import '../../core/design/kstyle/ks_theme.dart';
 import 'ks_button.dart';
 import 'ks_text.dart';
 
-/// `.appbar` — 쌓인 화면(들어간 화면)의 위쪽 바. 왼쪽 칸(최소 48) · 가운데 제목 · 오른쪽 칸(최소 48).
+/// `.appbar` — 쌓인 화면(들어간 화면)의 위쪽 바. 왼쪽 영역(최소 48) · 가운데 제목 · 오른쪽 영역(최소 48).
 ///
 /// - [leading]이 없고 뒤로 갈 화면이 있으면 뒤로 버튼(`KsAppbarButton`)을 그린다. 원본 HTML의 뒤로 아이콘을
 ///   그대로 쓰려면 `leading: KsAppbarButton.back(icon: KsIcon('i0N'))`.
-/// - 바탕은 화면 바탕(plain 화면이면 흰 바탕)과 같다. 상태 표시줄 자리는 이 바가 비운다.
+/// - 바탕은 화면 바탕(plain 화면이면 흰 바탕)과 같다. 상태 표시줄 영역은 이 바가 비운다.
 class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
   const KsAppbar({
     super.key,
@@ -48,7 +48,7 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 48),
-                  // 원본처럼 양옆 버튼(44)은 칸(48)의 왼쪽 끝에 놓인다.
+                  // 원본처럼 양옆 버튼(44)은 영역(48)의 왼쪽 끝에 놓인다.
                   child: Align(
                     alignment: Alignment.centerLeft,
                     widthFactor: 1,

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
 
-/// `.dim` + `.sheet` — 바텀시트를 연다. 바깥(어두운 막)을 누르거나 아래로 끌면 닫힌다. 키보드가 올라오면 시트도 올라간다.
+/// `.dim` + `.sheet` — 바텀시트를 연다. 외부(어두운 막)를 누르거나 아래로 끌면 닫힌다. 키보드가 올라오면 시트도 올라간다.
 ///
 /// 시트를 연 모습이 원본의 상태 화면이면(ROUTES.md `?state=sheet` 같은 이름) 화면이 첫 그림 뒤에 이 함수를 부른다:
 /// ```dart

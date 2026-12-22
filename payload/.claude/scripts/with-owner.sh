@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# with-owner.sh — 이 프로젝트 소유의 계정 장부를 불러 명령을 실행한다.
+# with-owner.sh — 이 프로젝트 소유의 계정 정보 파일을 불러 명령을 실행한다.
 #
 # 쓰는 법 (프로젝트 최상위 폴더에서):
-#   .claude/scripts/with-owner.sh <명령...>     장부의 키를 환경변수로 넣고 명령을 실행(exec)
-#   .claude/scripts/with-owner.sh --check       키 값 없이 소유·장부 자리·키 이름·gh 계정만 보여 줌
+#   .claude/scripts/with-owner.sh <명령...>     계정 정보 파일의 키를 환경변수로 넣고 명령을 실행(exec)
+#   .claude/scripts/with-owner.sh --check       키 값 없이 소유·계정 정보 파일 위치·키 이름·gh 계정만 보여 줌
 #   .claude/scripts/with-owner.sh --git-credential
 #                                               git 자격 증명 도우미 전용 — git에게만 토큰을 건넴
 #
 # 소유 선언: <프로젝트>/.claude/owner 의 한 줄  owner=personal | company | org-<영문 짧은 이름>
-# 장부:      ~/.config/harness/<소유>.env  (폴더 700, 파일 600, git 저장소 밖)
+# 계정 정보 파일:      ~/.config/harness/<소유>.env  (폴더 700, 파일 600, git 저장소 밖)
 #            한 줄에 이름=값 하나. 쓰는 이름:
 #              GH_LOGIN GH_TOKEN GIT_USER_NAME GIT_USER_EMAIL  — GitHub
-#              FIREBASE_ACCOUNT  — Firebase CLI가 쓸 구글 계정 이메일(값이 아니라 이름표).
+#              FIREBASE_ACCOUNT  — Firebase CLI가 쓸 구글 계정 이메일(값이 아니라 태그).
 #                                  `firebase login`·`firebase login:add`로 이 컴퓨터에 등록해 두면,
 #                                  실행기가 firebase·flutterfire 명령마다 --account <이메일>을 붙인다.
 #              FIREBASE_SA_DIR   — 개발용 관리자 키 파일이 든 폴더 경로(보통 ~/.config/harness/keys).
 #                                  그 안의 <개발용 프로젝트 ID>.json 하나만 쓴다(아래 「개발용 관리자 키」).
 #                                  실서비스용 키 파일은 만들지 않는다.
 #              PLAY_SERVICE_ACCOUNT_FILE      — 플레이 올리기용 서비스 계정 키 파일 경로(fastlane이 읽음)
-#            키 파일(JSON)은 장부 폴더 안 keys/(파일 600)에 두고 장부에는 경로만 적는다.
-#            업로드 키는 장부에 적지 않는다(아래 「업로드 키」).
-# 프로젝트 전용 키: 장부를 읽은 뒤 프로젝트의 .env.cli(git 미추적)에서 장부가 다루지 않는 이름만
+#            키 파일(JSON)은 계정 정보 파일 폴더 안 keys/(파일 600)에 두고 계정 정보 파일에는 경로만 적는다.
+#            업로드 키는 계정 정보 파일에 적지 않는다(아래 「업로드 키」).
+# 프로젝트 전용 키: 계정 정보 파일을 읽은 뒤 프로젝트의 .env.cli(git 미추적)에서 계정 정보 파일이 다루지 않는 이름만
 #            더 읽는다(프로젝트마다 다른 값).
-#            장부가 다루는 이름이 .env.cli에 있으면 읽지 않고 옮기라고 알린다.
-# 옛 프로젝트 호환: 소유 파일이나 장부 파일이 없고 프로젝트에 .env.cli가 있으면 그것을 통째로 읽는다.
+#            계정 정보 파일이 다루는 이름이 .env.cli에 있으면 읽지 않고 옮기라고 알린다.
+# 이전 프로젝트 호환: 소유 파일이나 계정 정보 파일이 없고 프로젝트에 .env.cli가 있으면 그것을 전부 읽는다.
 # 한 번만 다른 소유로: HARNESS_OWNER=<소유> 를 앞에 두면 .claude/owner 대신 그 값을 쓴다
 #   (소유 이전 중 새 소유 쪽 키를 확인할 때만 — transfer-ownership).
 # 개발용 관리자 키: 시드·정리 스크립트(functions/scripts/)는 관리자 SDK로 돌아 자격 증명이 필요하다.
@@ -38,11 +38,11 @@
 #     ~/.config/harness/keys/<패키지 이름>-upload.jks         업로드 키 파일
 #     ~/.config/harness/keys/<패키지 이름>-upload.properties  비밀번호 파일(key.properties 모양)
 #   을 정하고, 명령을 실행할 때 ANDROID_UPLOAD_KEY_PROPERTIES에 비밀번호 파일 경로를 넣는다(store-release가 씀).
-#   장부나 .env.cli에 남은 옛 ANDROID_UPLOAD_KEY_PROPERTIES 줄은 읽지 않는다(--check가 옮기라고 알린다).
+#   계정 정보 파일이나 .env.cli에 남은 이전 ANDROID_UPLOAD_KEY_PROPERTIES 줄은 읽지 않는다(--check가 옮기라고 알린다).
 #
 # 지키는 것: 어떤 경우에도 키 값을 화면(stdout·stderr)에 내지 않는다.
 #            --git-credential만 값을 내보내는데, 출력이 터미널이면 거절한다(git이 받을 때만).
-#            장부는 셸 코드로 실행(source)하지 않고 한 줄씩 읽어 이름=값만 받는다.
+#            계정 정보 파일은 셸 코드로 실행(source)하지 않고 한 줄씩 읽어 이름=값만 받는다.
 # 맥 기본 bash 3.2·리눅스·윈도우 Git Bash에서 돈다(연관 배열·mapfile 등을 쓰지 않는다).
 
 set -euo pipefail
@@ -54,15 +54,15 @@ OWNER_FILE="$PROJECT_DIR/.claude/owner"
 LEDGER_DIR="$HOME/.config/harness"
 OLD_FILE="$PROJECT_DIR/.env.cli"
 
-# 장부가 다룰 수 있는 키 — 부모 셸에서 물려받은 같은 이름 값은 먼저 지운다
+# 계정 정보 파일이 다룰 수 있는 키 — 부모 셸에서 물려받은 같은 이름 값은 먼저 지운다
 # (다른 소유의 토큰이 환경에 남아 있으면 그 계정으로 돌기 때문이다).
-# FIREBASE_TOKEN·GOOGLE_APPLICATION_CREDENTIALS는 장부에 두지 않지만, 셸에 남아 있으면
+# FIREBASE_TOKEN·GOOGLE_APPLICATION_CREDENTIALS는 계정 정보 파일에 두지 않지만, 셸에 남아 있으면
 # Firebase CLI가 --account 대신 그 자격 증명을 먼저 쓸 수 있어 함께 지운다.
 CLEAR_NAMES="GH_TOKEN GITHUB_TOKEN GH_LOGIN GIT_USER_NAME GIT_USER_EMAIL FIREBASE_ACCOUNT FIREBASE_SA_DIR PLAY_SERVICE_ACCOUNT_FILE ANDROID_UPLOAD_KEY_PROPERTIES FIREBASE_TOKEN GOOGLE_APPLICATION_CREDENTIALS"
 # 키 파일 경로를 담는 이름 — --check가 파일이 있는지·권한이 600인지 본다(내용은 읽지 않는다).
 PATH_NAMES="FIREBASE_SA_DIR PLAY_SERVICE_ACCOUNT_FILE"
 # 더 쓰지 않는 이름 — 파일에 있어도 읽지 않고, --check가 옮기고 지우라고 알린다.
-# (업로드 키 자리는 실행기가 패키지 이름으로 정한다 — 머리 주석 「업로드 키」)
+# (업로드 키 위치는 실행기가 패키지 이름으로 정한다 — 파일 상단 주석 「업로드 키」)
 RETIRED_NAMES="ANDROID_UPLOAD_KEY_PROPERTIES"
 FIREBASERC="$PROJECT_DIR/.firebaserc"
 UPLOAD_KEY_DIR="$LEDGER_DIR/keys"
@@ -132,8 +132,8 @@ fi
 # --- 파일을 한 줄씩 읽어 이름=값을 환경변수로 넣는다 ---------------------------
 LOADED_NAMES=""
 STALE_NAMES=""
-RETIRED_FROM=""   # 옛 줄이 남은 파일(화면용, · 로 이음)
-RETIRED_PATH=""   # 옛 줄이 가리키던 경로(경로일 뿐 키 값이 아니다)
+RETIRED_FROM=""   # 이전 줄이 남은 파일(화면용, · 로 이음)
+RETIRED_PATH=""   # 이전 줄이 가리키던 경로(경로일 뿐 키 값이 아니다)
 load_file() {
   local f="$1" mode="${2:-all}" line name value
   [ "$mode" = "all" ] && for name in $CLEAR_NAMES; do unset "$name"; done
@@ -193,7 +193,7 @@ key_project_id() {
   sed -n 's/.*"project_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$1" 2>/dev/null | head -1
 }
 
-# 개발용 관리자 키 파일 자리와 상태를 정한다 — DEV_KEY_FILE·DEV_KEY_PROBLEM
+# 개발용 관리자 키 파일 위치와 상태를 정한다 — DEV_KEY_FILE·DEV_KEY_PROBLEM
 dev_key_lookup() {
   DEV_KEY_FILE=""
   DEV_KEY_PROBLEM=""
@@ -207,7 +207,7 @@ dev_key_lookup() {
     DEV_KEY_PROBLEM=".firebaserc의 dev와 prod가 같은 프로젝트입니다"; return 0
   fi
   if [ -z "${FIREBASE_SA_DIR:-}" ]; then
-    DEV_KEY_PROBLEM="장부에 FIREBASE_SA_DIR가 없습니다"; return 0
+    DEV_KEY_PROBLEM="계정 정보 파일에 FIREBASE_SA_DIR가 없습니다"; return 0
   fi
   DEV_KEY_FILE="$FIREBASE_SA_DIR/$dev_id.json"
   if [ ! -f "$DEV_KEY_FILE" ]; then
@@ -219,7 +219,7 @@ dev_key_lookup() {
   fi
 }
 
-# 업로드 키 자리를 정한다 — UPLOAD_PKG·UPLOAD_PROPS·UPLOAD_JKS·UPLOAD_PROBLEM
+# 업로드 키 위치를 정한다 — UPLOAD_PKG·UPLOAD_PROPS·UPLOAD_JKS·UPLOAD_PROBLEM
 # applicationId 읽는 식은 templates/firebase의 check_firebase_config.dart와 같다:
 #   applicationId\s*=?\s*["']([^"']+)["'] 의 첫 일치(applicationIdSuffix는 걸리지 않는다).
 #   build.gradle.kts에 없으면 build.gradle을 본다.
@@ -246,9 +246,9 @@ upload_key_lookup() {
     fi
     return 0
   fi
-  # 패키지 이름 꼴(영문·숫자·_ 마디를 .로 이은 것)이 아니면 경로로 쓰지 않는다
+  # 패키지 이름 형식(영문·숫자·_ 마디를 .로 이은 것)이 아니면 경로로 쓰지 않는다
   if ! printf '%s' "$UPLOAD_PKG" | grep -Eq '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$'; then
-    UPLOAD_PROBLEM="applicationId가 패키지 이름 꼴이 아님 ($UPLOAD_PKG)"
+    UPLOAD_PROBLEM="applicationId가 패키지 이름 형식이 아님 ($UPLOAD_PKG)"
     UPLOAD_PKG=""
     return 0
   fi
@@ -256,7 +256,7 @@ upload_key_lookup() {
   UPLOAD_JKS="$UPLOAD_KEY_DIR/$UPLOAD_PKG-upload.jks"
 }
 
-# 옛 업로드 키 줄을 옮기라는 안내 한 줄(upload_key_lookup 뒤에 부른다)
+# 이전 업로드 키 줄을 옮기라는 안내 한 줄(upload_key_lookup 뒤에 부른다)
 retired_upload_message() {
   local dest="${UPLOAD_PROPS:-$UPLOAD_KEY_DIR/<패키지 이름>-upload.properties}"
   local jks="${UPLOAD_JKS:-$UPLOAD_KEY_DIR/<패키지 이름>-upload.jks}"
@@ -304,9 +304,9 @@ if [ "${1:-}" = "--check" ]; then
   fi
   if [ -n "$LEDGER_FILE" ]; then
     if [ -f "$LEDGER_FILE" ]; then
-      echo "장부 파일: $LEDGER_FILE (있음)"
+      echo "계정 정보 파일: $LEDGER_FILE (있음)"
     else
-      echo "장부 파일: $LEDGER_FILE (없음)"
+      echo "계정 정보 파일: $LEDGER_FILE (없음)"
       problems=1
     fi
   fi
@@ -315,18 +315,18 @@ if [ "${1:-}" = "--check" ]; then
       perm_warning "$SOURCE_FILE"
       ;;
     old)
-      echo "읽은 파일: $OLD_FILE (옛 방식) — 장부로 옮기세요(project-init 동기화)"
+      echo "읽은 파일: $OLD_FILE (이전 방식) — 계정 정보 파일로 옮기세요(project-init 동기화)"
       problems=1
       ;;
     *)
-      echo "읽은 파일: 없음 — 장부 파일도 옛 .env.cli도 없습니다"
+      echo "읽은 파일: 없음 — 계정 정보 파일도 이전 .env.cli도 없습니다"
       exit 1
       ;;
   esac
   load_all
   [ "$SOURCE_KIND" = "ledger" ] && [ -f "$OLD_FILE" ] && echo "프로젝트 전용 키 파일: $OLD_FILE (있음)"
   if [ -n "$STALE_NAMES" ]; then
-    echo "주의: .env.cli에 장부가 다루는 키가 남아 있어 읽지 않았습니다($STALE_NAMES) — project-init 동기화로 장부로 옮기세요"
+    echo "주의: .env.cli에 계정 정보 파일이 다루는 키가 남아 있어 읽지 않았습니다($STALE_NAMES) — project-init 동기화로 계정 정보 파일로 옮기세요"
     problems=1
   fi
   echo "있는 키: ${LOADED_NAMES:-(없음)}"
@@ -335,7 +335,7 @@ if [ "${1:-}" = "--check" ]; then
     echo "주의: $(retired_upload_message)"
     problems=1
   fi
-  # Firebase 계정 이메일은 비밀값이 아니라 이름표라 그대로 보여 준다.
+  # Firebase 계정 이메일은 비밀값이 아니라 태그라 그대로 보여 준다.
   if [ -n "${FIREBASE_ACCOUNT:-}" ]; then
     echo "Firebase 계정: $FIREBASE_ACCOUNT (firebase·flutterfire 명령에 --account로 붙음)"
   else
@@ -346,7 +346,7 @@ if [ "${1:-}" = "--check" ]; then
     eval "path=\${$name:-}"
     [ -z "$path" ] && continue
     if [ ! -e "$path" ]; then
-      echo "$name: 가리키는 자리에 파일이 없습니다 ($path)"
+      echo "$name: 가리키는 위치에 파일이 없습니다 ($path)"
       problems=1
     else
       echo "$name: 있음 ($path)"
@@ -389,7 +389,7 @@ if [ "${1:-}" = "--check" ]; then
       problems=1
     elif login=$(gh api user --jq .login 2>/dev/null); then
       if [ -n "${GH_LOGIN:-}" ] && [ "$login" != "$GH_LOGIN" ]; then
-        echo "gh 계정: $login — 장부의 GH_LOGIN($GH_LOGIN)과 다릅니다"
+        echo "gh 계정: $login — 계정 정보 파일의 GH_LOGIN($GH_LOGIN)과 다릅니다"
         problems=1
       else
         echo "gh 계정: $login"
@@ -415,11 +415,11 @@ case "$SOURCE_KIND" in
     perm_warning "$SOURCE_FILE"
     ;;
   old)
-    say "옛 .env.cli를 읽었습니다 — 장부로 옮기세요(project-init 동기화)"
+    say "이전 .env.cli를 읽었습니다 — 계정 정보 파일로 옮기세요(project-init 동기화)"
     ;;
   *)
     if [ -n "$LEDGER_FILE" ]; then
-      say "장부 파일이 없습니다: $LEDGER_FILE — github-connect(GitHub)나 4단계 준비가 키를 채웁니다"
+      say "계정 정보 파일이 없습니다: $LEDGER_FILE — github-connect(GitHub)나 4단계 준비가 키를 채웁니다"
     else
       say "$OWNER_PROBLEM — project-init이 소유를 정해 이 파일을 씁니다"
     fi
@@ -428,9 +428,9 @@ case "$SOURCE_KIND" in
 esac
 
 load_all
-[ -n "$STALE_NAMES" ] && say ".env.cli의 $STALE_NAMES 는 장부가 다루는 키라 읽지 않았습니다 — project-init 동기화로 옮기세요"
+[ -n "$STALE_NAMES" ] && say ".env.cli의 $STALE_NAMES 는 계정 정보 파일이 다루는 키라 읽지 않았습니다 — project-init 동기화로 옮기세요"
 
-# --- 업로드 키 자리 넣기 -------------------------------------------------------
+# --- 업로드 키 위치 넣기 -------------------------------------------------------
 # 패키지 이름으로 정한 비밀번호 파일 경로를 넣는다(파일이 있는지는 store-release의 test -f가 본다).
 upload_key_lookup
 if [ -n "$UPLOAD_PROPS" ]; then
@@ -442,9 +442,9 @@ fi
 # Firebase CLI 로그인은 컴퓨터 전체에 여러 계정을 등록해 두고 명령마다 고르는 방식이다
 # (공식 README: login:add로 계정을 더하고, 아무 명령에나 --account를 붙여 고른다).
 # 기본 계정(login:use)에 기대면 소유가 다른 프로젝트가 한 컴퓨터에 있을 때 다른 계정으로
-# 배포되므로, 실행기가 장부의 FIREBASE_ACCOUNT를 명령마다 붙인다.
-# 명령이 fnm exec … -- npx firebase …처럼 감싸져 있어도 firebase 낱말 바로 뒤에 끼운다.
-# flutterfire는 옵션이 하위 명령(configure 등) 뒤에 와야 해서 하위 명령 바로 뒤에 끼운다.
+# 배포되므로, 실행기가 계정 정보 파일의 FIREBASE_ACCOUNT를 명령마다 붙인다.
+# 명령이 fnm exec … -- npx firebase …처럼 감싸져 있어도 firebase 단어 바로 뒤에 삽입한다.
+# flutterfire는 옵션이 하위 명령(configure 등) 뒤에 와야 해서 하위 명령 바로 뒤에 삽입한다.
 fb_at=-1
 fb_kind=""
 args=("$@")
@@ -470,10 +470,10 @@ if [ "$fb_at" -ge 0 ]; then
   done
   if [ "$need" -eq 1 ]; then
     if [ -z "${FIREBASE_ACCOUNT:-}" ]; then
-      say "장부에 FIREBASE_ACCOUNT(Firebase CLI가 쓸 구글 계정 이메일)가 없어 실행하지 않았습니다 — 4단계 준비가 이 값을 채웁니다"
+      say "계정 정보 파일에 FIREBASE_ACCOUNT(Firebase CLI가 쓸 구글 계정 이메일)가 없어 실행하지 않았습니다 — 4단계 준비가 이 값을 채웁니다"
       exit 66
     fi
-    # firebase는 firebase 낱말 바로 뒤, flutterfire는 하위 명령 바로 뒤
+    # firebase는 firebase 단어 바로 뒤, flutterfire는 하위 명령 바로 뒤
     cut=$((fb_at + 1))
     [ "$fb_kind" = "flutterfire" ] && cut=$((fb_at + 2))
     set -- "${args[@]:0:$cut}" --account "$FIREBASE_ACCOUNT" "${args[@]:$cut}"

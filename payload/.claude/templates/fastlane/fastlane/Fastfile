@@ -1,14 +1,14 @@
 # Fastfile — 플레이에 올리는 일을 이 한 파일에 모읍니다.
 #
-# 부르는 꼴 (프로젝트 맨 위, 보낸 커밋(HEAD = origin/main)에서만, 실행기를 앞에 붙여서):
+# 호출 형식 (프로젝트 맨 위, 보낸 커밋(HEAD = origin/main)에서만, 실행기를 앞에 붙여서):
 #   .claude/scripts/with-owner.sh bundle exec fastlane <lane> [이름:값 ...]
 #
 # lane 목록
 #   check_key                       서비스 계정 키로 플레이에 닿는지만 확인(아무것도 바꾸지 않음)
-#   upload  track:internal          앱 번들 + 이번 빌드 번호의 변경 내역을 그 트랙에 올림
+#   upload  track:internal          앱 번들 + 이번 빌드 번호의 변경 내역을 그 트랙에 업로드
 #           track:production rollout:0.1   프로덕션에 단계적 출시(사용자 10%부터). 1이면 전체
 #           dry_run:true            플레이에 「검사만」 요청하고 실제로는 올리지 않음
-#   listing track:internal          스토어 정보(글·그림·스크린샷)만 올림 — 앱 번들은 안 올림
+#   listing track:internal          스토어 정보(글·그림·스크린샷)만 업로드 — 앱 번들은 업로드하지 않음
 #   rollout version_code:12 rollout:0.5    프로덕션 단계적 출시 비율 올리기(1이면 전체)
 #   halt    version_code:12         프로덕션 단계적 출시 멈추기(이미 받은 사람은 그대로)
 #   promote version_code:12 from:internal to:production [rollout:0.1]   이미 올린 번들을 다른 트랙으로
@@ -17,9 +17,9 @@
 #
 # 지키는 것
 #   - HEAD = origin/main이고 커밋 안 된 변경이 없을 때만 돕니다(before_all). 감시 훅도 같은 조건으로 막습니다.
-#   - 서비스 계정 키는 장부의 PLAY_SERVICE_ACCOUNT_FILE(실행기가 넣음)로만 받습니다. 키 내용·비밀번호를 여기 적지 않습니다.
+#   - 서비스 계정 키는 계정 정보 파일의 PLAY_SERVICE_ACCOUNT_FILE(실행기가 설정함)로만 받습니다. 키 내용·비밀번호를 여기 적지 않습니다.
 #   - 앱 번들이 개발용(debug) 서명이면 올리지 않습니다.
-#   - 스토어 정보는 git으로 관리하는 metadata/ 폴더가 정본입니다. 콘솔에서 바꾼 것은 다음 listing 때 덮입니다.
+#   - 스토어 정보는 git으로 관리하는 metadata/ 폴더가 기준입니다. 콘솔에서 바꾼 것은 다음 listing 때 덮입니다.
 #   - 한 번도 검토를 통과해 출시된 적 없는 앱(Draft App)에는 「완료」 상태로 올릴 수 없습니다
 #     (Only releases with status draft may be created on draft app). 그동안은 콘솔에서 손으로 올립니다.
 
@@ -62,7 +62,7 @@ end
 def pubspec_build_number
   line = File.readlines(File.join(ROOT, "pubspec.yaml")).find { |l| l.start_with?("version:") }
   m = line && line.match(/\+(\d+)\s*\z/)
-  UI.user_error!("pubspec.yaml의 version이 x.y.z+N 꼴이 아닙니다") unless m
+  UI.user_error!("pubspec.yaml의 version이 x.y.z+N 형식이 아닙니다") unless m
   m[1].to_i
 end
 
@@ -82,14 +82,14 @@ def check_upload_signature!(aab)
 end
 
 before_all do
-  # 보낸 커밋 위에서만 올린다 — 브랜치 이름이 아니라 「HEAD = origin/main」으로 본다(owner-runner-guard 훅과 같은 뜻).
-  # 로컬 main에는 보내지 않은 wip가 있을 수 있고, 급한 고침·되돌리기 폴더는 브랜치가 없을 수 있다.
+  # 보낸 커밋 위에서만 올린다 — 브랜치 이름이 아니라 「HEAD = origin/main」으로 본다(owner-runner-guard 훅과 같은 의미).
+  # 로컬 main에는 보내지 않은 wip가 있을 수 있고, 긴급 수정·되돌리기 폴더는 브랜치가 없을 수 있다.
   head = `git -C "#{ROOT}" rev-parse HEAD`.strip
   sent = `git -C "#{ROOT}" rev-parse -q --verify refs/remotes/origin/main`.strip
   UI.user_error!("HEAD가 GitHub main(origin/main)과 다릅니다 — 「보내줘」로 보낸 커밋에서만 올립니다") if sent.empty? || head != sent
   ensure_git_status_clean
   key = ENV["PLAY_SERVICE_ACCOUNT_FILE"].to_s
-  UI.user_error!("서비스 계정 키가 없습니다 — 실행기(.claude/scripts/with-owner.sh)를 앞에 붙여 부르고, 장부의 PLAY_SERVICE_ACCOUNT_FILE을 확인하세요") unless !key.empty? && File.file?(key)
+  UI.user_error!("서비스 계정 키가 없습니다 — 실행기(.claude/scripts/with-owner.sh)를 앞에 붙여 부르고, 계정 정보 파일의 PLAY_SERVICE_ACCOUNT_FILE을 확인하세요") unless !key.empty? && File.file?(key)
 end
 
 platform :android do
@@ -139,7 +139,7 @@ platform :android do
       skip_upload_apk: true,
       skip_upload_aab: true,
       skip_upload_changelogs: true,
-      sync_image_upload: true, # 바뀐 그림만 올림
+      sync_image_upload: true, # 바뀐 그림만 업로드
       validate_only: dry_run?(options)
     )
   end

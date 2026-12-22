@@ -1,4 +1,4 @@
-// Storage 보안 규칙 테스트 — storage.rules가 있을 때만 CI가 Storage 에뮬레이터를 띄웁니다.
+// Storage 보안 규칙 테스트 — storage.rules가 있을 때만 CI가 Storage 에뮬레이터를 실행합니다.
 import { after, before, describe, test } from "node:test";
 import { assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { ref, uploadBytes } from "firebase/storage";

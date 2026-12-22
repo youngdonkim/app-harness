@@ -5,47 +5,47 @@
 # 그리고 평문 비밀번호·개인 키가 든 변경을 커밋하려 하면 막는다.
 #
 # 왜 실행기인가: gh·Firebase CLI·fastlane의 로그인은 컴퓨터 전체에 남는다. 실행기
-#   (.claude/scripts/with-owner.sh)를 빼고 부르면 이 프로젝트 소유의 계정 장부가 아니라
+#   (.claude/scripts/with-owner.sh)를 빼고 부르면 이 프로젝트 소유의 계정 정보 파일이 아니라
 #   컴퓨터에 남은 기본 로그인으로 돌아, 소유가 다른 프로젝트(개인·회사)가 한 컴퓨터에 있을 때
-#   PR·배포·앱 올리기가 조용히 다른 계정으로 일어난다. 실행기는 gh에는 장부의 토큰을,
-#   firebase·flutterfire에는 장부의 계정 이메일(--account)을 붙여 준다.
-#   (실측 2026-10-19: PR을 실행기 없이 기본 gh 로그인으로 만듦 — 계정이 같아 사고는
+#   PR·배포·앱 올리기가 조용히 다른 계정으로 일어난다. 실행기는 gh에는 계정 정보 파일의 토큰을,
+#   firebase·flutterfire에는 계정 정보 파일의 계정 이메일(--account)을 붙여 준다.
+#   (실측 2026-10-19: PR을 실행기 없이 기본 gh 로그인으로 생성 — 계정이 같아 사고는
 #   아니었지만 규칙 문장만으로는 안 막혔다)
 #
-# 막는 것 — 명령 조각의 첫 실행 낱말 기준:
+# 막는 것 — 명령의 각 부분에서 첫 실행 단어 기준:
 #   gh <무엇이든>
 #     실행기 없이 부를 때. 예외: gh auth …(github-connect가 전역 로그인을 다룸)·
-#     gh --version·gh version·gh help·인자 없는 gh, 조각 앞에 GH_TOKEN=를 직접 준 경우.
+#     gh --version·gh version·gh help·인자 없는 gh, 구문 앞에 GH_TOKEN=를 직접 준 경우.
 #   firebase …(npx firebase·firebase-tools 포함)
 #     ① 실행기 없이 부를 때.
-#     ② --project dev·--project prod(-P·--project= 꼴 포함)가 없거나 값이 별칭 dev·prod가
+#     ② --project dev·--project prod(-P·--project= 형식 포함)가 없거나 값이 별칭 dev·prod가
 #        아닐 때. 기본 프로젝트에 기대거나 프로젝트 ID를 직접 쓰면 엉뚱한 쪽에 붙기 쉽다.
 #     ③ firebase use — 기본 프로젝트를 바꾸는 명령이라 언제나 막는다(.firebaserc의 별칭을 쓴다).
 #     ④ --project prod인데 바꾸는 명령(deploy·functions:secrets:set 등)이고 보낸 커밋 위가
 #        아닐 때(아래 「보낸 커밋 위」). 읽기만 하는 명령(아래 PROD_READONLY)은 언제나 통과.
 #     ⑤ --project prod로 데이터를 지우는 명령(firestore:delete 등) — 언제나.
 #     ⑥ functions:secrets:access — 비밀값을 화면에 내므로 언제나.
-#     예외(실행기·프로젝트 없이 통과): 조각 어디든 --version·-V·--help·-h가 있는 도움말·판 확인, help·login·login:*·logout.
+#     예외(실행기·프로젝트 없이 통과): 구문 어디든 --version·-V·--help·-h가 있는 도움말·버전 확인, help·login·login:*·logout.
 #     예외(프로젝트 없이 통과, 실행기는 필요): projects:list·projects:create.
 #     에뮬레이터는 보안 규칙 테스트용으로 CI에서만 쓴다 — 이 컴퓨터에서는 ②에 걸린다.
 #   flutterfire …(fvm dart pub global run flutterfire_cli:flutterfire 포함)
-#     실행기 없이 부를 때, configure에 --project(-p)가 없을 때. 예외: --version·--help·-h·help(--help·-h는 어느 자리든).
+#     실행기 없이 부를 때, configure에 --project(-p)가 없을 때. 예외: --version·--help·-h·help(--help·-h는 어느 위치든).
 #   fastlane …(bundle exec fastlane 포함)
 #     실행기 없이 부를 때, 보낸 커밋 위가 아닐 때.
-#     예외: --version·-v·help·lanes·list, --help·-h(어느 자리든).
+#     예외: --version·-v·help·lanes·list, --help·-h(어느 위치든).
 #   「보낸 커밋 위」 = HEAD가 origin/main과 같고(로컬 참조 비교, 네트워크 없음) 작업 트리가 깨끗함.
-#     브랜치 이름은 보지 않는다 — 로컬 main에는 보내지 않은 wip가 있을 수 있고, 급한 고침
+#     브랜치 이름은 보지 않는다 — 로컬 main에는 보내지 않은 wip가 있을 수 있고, 긴급 수정
 #     폴더·되돌리기 폴더(브랜치 없음)는 main이 아니어도 보낸 커밋 위면 통과해야 한다.
-#     fastlane/Fastfile의 before_all도 같은 뜻으로 본다.
+#     fastlane/Fastfile의 before_all도 같은 의미로 본다.
 #   데이터 지우기 스크립트
-#     조각 안에 delete·cleanup·wipe·purge·reset·truncate·drop이 든 낱말과 실서비스 표시
-#     (prod 낱말, =prod, .firebaserc의 prod 프로젝트 ID)가 함께 있으면 — 언제나.
+#     구문 안에 delete·cleanup·wipe·purge·reset·truncate·drop이 든 단어와 실서비스 표시
+#     (prod 단어, =prod, .firebaserc의 prod 프로젝트 ID)가 함께 있으면 — 언제나.
 #   git commit
 #     올리려는 변경의 더한 줄에 업로드 키 비밀번호가 값과 함께 적혀 있거나(키 이름 바로 뒤에
-#     = 와 값), PEM 개인 키 머리줄이 한 줄을 통째로 차지하거나, 서비스 계정 키 JSON의
+#     = 와 값), PEM 개인 키 머리줄이 한 줄을 전부 차지하거나, 서비스 계정 키 JSON의
 #     private_key 값이 들어 있을 때. 같은 명령에 git add가 있거나 commit -a·--all이면 아직
 #     스테이징 안 된 변경과 새 파일(무시 목록 제외)까지 본다. 화면에는 파일 이름만 내고
-#     값은 내지 않는다. 예시 파일은 값 자리를 <…>·${…}로 비워 두면 걸리지 않는다.
+#     값은 내지 않는다. 예시 파일은 값 부분을 <…>·${…}로 비워 두면 걸리지 않는다.
 #
 # 앞붙이기 건너뛰기: npx·npm exec·fnm exec … --·bundle exec·fvm·env·command·exec·time·
 #   NAME=값, 빌드 잠금(…/build-lock.sh), 그리고 실행기(…/with-owner.sh). 실행기를 건너뛴 뒤에도 위 ②~⑥과 커밋 검사는 한다.
@@ -56,11 +56,11 @@
 #   - jq가 없을 때(검사를 못 하니 통과 — main 직접 push는 no-main-push가 막는다)
 #
 # 정밀화: 따옴표 안 글(커밋 메시지 등)과 리다이렉션을 먼저 지우고, shell separator
-#   (&&, ||, ;, |, &, $( , ( , ), 백틱)로 조각을 나눠 조각마다 첫 실행 낱말만 본다.
+#   (&&, ||, ;, |, &, $( , ( , ), 백틱)로 구문을 나눠 구문마다 첫 실행 단어만 본다.
 #   히어독 본문은 cat·tee·git·gh가 받고, 끝 표시 줄이 있고, 본문 밖에 글을 실행할 수 있는 것(셸·eval·
 #   source·xargs·해석기·경로나 변수로 부르는 명령)이 없고, 끝 표시가 따옴표꼴이거나 본문에 $(·백틱이
 #   없을 때만 검사에서 뺀다. 하나라도 불확실하면 본문까지 검사한다.
-#   `cd <폴더>` 조각은 뒤 조각의 「명령이 실행될 폴더」를 바꾼다.
+#   `cd <폴더>` 구문은 뒤 구문의 「명령이 실행될 폴더」를 바꾼다.
 #   따옴표로 감싼 --project 값은 빈 값으로 보여 ②에 걸린다(막는 쪽).
 #   bash -c "…" 처럼 따옴표 안에 숨긴 명령은 못 본다(놓치는 쪽 — 규칙 문장이 같이 막는다).
 
@@ -68,7 +68,7 @@ set -euo pipefail
 
 INPUT=$(cat)
 command -v jq >/dev/null 2>&1 || exit 0
-# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 걷는다
+# 윈도우용 jq는 줄 끝에 \r을 붙인다 — 남으면 「main\r」이 main과 달라져 검사를 빠져나간다. 나온 값에서 늘 제거한다
 jq() { command jq "$@" | tr -d '\r'; }
 
 COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
@@ -95,7 +95,7 @@ find_root() {
   return 1
 }
 
-# 보낸 커밋 위인가 — 통과면 빈 출력, 아니면 이유 한 줄(머리 주석 「보낸 커밋 위」)
+# 보낸 커밋 위인가 — 통과면 빈 출력, 아니면 이유 한 줄(파일 상단 주석 「보낸 커밋 위」)
 not_sent() {
   local h o
   h=$(git -C "$1" rev-parse -q --verify HEAD 2>/dev/null) || { echo "커밋이 없음"; return; }
@@ -110,7 +110,7 @@ prod_id() {
 }
 
 # --- 히어독 본문 빼기 ------------------------------------------------------------
-# 안전한 본문을 걷어낸 명령을 낸다. 조금이라도 헷갈리면 exit 1(부른 쪽이 원문을 그대로 검사).
+# 안전한 본문을 제거한 명령을 낸다. 조금이라도 헷갈리면 exit 1(부른 쪽이 원문을 그대로 검사).
 heredoc_outside() {
   awk '
     function bail() { failed = 1; exit 1 }
@@ -186,7 +186,7 @@ heredoc_outside() {
     }'
 }
 
-# 글을 명령으로 실행할 수 있는 것 — 이름(경로 붙은 꼴 포함) · `. 파일` · ./파일 · 경로나 변수로 부르기
+# 글을 명령으로 실행할 수 있는 것 — 이름(경로 붙은 형식 포함) · `. 파일` · ./파일 · 경로나 변수로 부르기
 RUNS_NAME='(^|[^A-Za-z0-9_.-])(bash|rbash|sh|zsh|dash|ksh|csh|tcsh|fish|eval|source|ssh|xargs|parallel|su|at|batch|crontab|make|just|python[0-9.]*|node|ruby|perl|php|osascript)($|[^A-Za-z0-9_.-])|\$\{?(SHELL|BASH)'
 CMD_POS='(^|[;&|({!]|(^|[[:space:]])(if|then|elif|else|while|until|do|exec|env|command|builtin|time|nohup|sudo|nice|timeout[[:space:]]+[0-9]+[smh]?))[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
 RUNS_DOT="${CMD_POS}\\.[[:space:]]"
@@ -196,14 +196,14 @@ SCAN="$COMMAND"
 case "$COMMAND" in
   *'<<'*)
     if outside=$(printf '%s\n' "$COMMAND" | heredoc_outside); then
-      # 따옴표·역슬래시·리다이렉션·실행기 경로를 걷고 본다("bash"·ba\sh도 걸리게)
+      # 따옴표·역슬래시·리다이렉션·실행기 경로를 제거하고 본다("bash"·ba\sh도 걸리게)
       probe=$(printf '%s\n' "$outside" | tr -d "\"'\\\\" \
         | sed -E 's/[0-9]*[<>]&[0-9-]+//g; s/[0-9]*>>?[[:space:]]*[^[:space:];&|()]+//g; s#[^[:space:];&|()]*(with-owner|build-lock)\.sh##g')
       grep -qE -e "$RUNS_NAME" -e "$RUNS_DOT" -e "$RUNS_PATH" <<< "$probe" || SCAN="$outside"
     fi ;;
 esac
 
-# 따옴표 안 글 → 빈 따옴표, 리다이렉션 지우기, 조각 나누기
+# 따옴표 안 글 → 빈 따옴표, 리다이렉션 지우기, 구문 나누기
 STRIPPED=$(printf '%s' "$SCAN" \
   | sed -E "s/'[^']*'/''/g" \
   | sed -E 's/"([^"\\]|\\.)*"/""/g' \
@@ -212,7 +212,7 @@ NORMALIZED=$(printf '%s' "$STRIPPED" | sed -E 's/(&&|\|\||;|\||&|\$\(|\(|\)|`)/\
 
 # --- 커밋 검사 -----------------------------------------------------------------
 # 비밀값 무늬 — 이 파일 자체가 걸리지 않게, 무늬 글자가 자기 자신과 맞지 않도록 짰다.
-#   ① 업로드 키 비밀번호: 키 이름 바로 뒤 = 와 값(값 첫 글자가 공백·따옴표·<·$·{·*·`·, 이면 자리표시로 봄)
+#   ① 업로드 키 비밀번호: 키 이름 바로 뒤 = 와 값(값 첫 글자가 공백·따옴표·<·$·{·*·`·, 이면 플레이스홀더로 봄)
 #   ② PEM 개인 키 머리줄이 한 줄 전체
 #   ③ 서비스 계정 키 JSON의 private_key 값
 SECRET_RE='(^|[^A-Za-z0-9_])(store|key)Password=[^[:space:]"'"'"'<$\{*`,;|)]|^[[:space:]]*-----BEGIN [A-Z ]*PRIVATE KEY-----[[:space:]]*$|"private_key"[[:space:]]*:[[:space:]]*"-----BEGIN'
@@ -358,7 +358,7 @@ while IFS= read -r sub; do
         esac
         k=$((k + 1))
       done
-      [ "$help" -eq 1 ] && continue   # --help·--version이 든 조각은 도움말·판 확인뿐이다
+      [ "$help" -eq 1 ] && continue   # --help·--version이 든 구문은 도움말·버전 확인뿐이다
       case "$fsub" in
         help|login|login:*|logout) continue ;;
         "") [ "$help" -eq 1 ] && continue ;;
@@ -368,7 +368,7 @@ while IFS= read -r sub; do
         break
       fi
       if [ "$fsub" = "functions:secrets:access" ]; then
-        block rule "firebase functions:secrets:access" "비밀값을 화면에 내는 명령이라 막았습니다. 값이 맞는지는 콘솔이나 비밀값 장부(mvp/backend-build.md)로 확인합니다."
+        block rule "firebase functions:secrets:access" "비밀값을 화면에 내는 명령이라 막았습니다. 값이 맞는지는 콘솔이나 비밀값 목록(mvp/backend-build.md)로 확인합니다."
         break
       fi
       if [ "$runner" -eq 0 ]; then
@@ -377,7 +377,7 @@ while IFS= read -r sub; do
       case "$fsub" in projects:list|projects:create) continue ;; esac
       if [ "$has_proj" -eq 0 ] || { [ "$proj" != "dev" ] && [ "$proj" != "prod" ]; }; then
         hint=""
-        case "$fsub" in emulators:*) hint=" 에뮬레이터는 보안 규칙 테스트용으로 CI에서만 띄웁니다 — 이 컴퓨터에서는 쓰지 않습니다." ;; esac
+        case "$fsub" in emulators:*) hint=" 에뮬레이터는 보안 규칙 테스트용으로 CI에서만 실행합니다 — 이 컴퓨터에서는 쓰지 않습니다." ;; esac
         block rule "firebase ${fsub}" "firebase 명령에는 --project dev 또는 --project prod를 반드시 적습니다(.firebaserc의 별칭). 별칭 없는 명령·기본 프로젝트·프로젝트 ID 직접 쓰기는 엉뚱한 쪽에 붙기 쉬워 막습니다.${hint}"
         break
       fi
@@ -470,9 +470,9 @@ case "$block_kind" in
 BLOCKED: 「${block_cmd}」는 실행기를 앞에 붙여 부르세요 — .claude/scripts/with-owner.sh ${block_cmd} …
 
 이유: gh·Firebase CLI·fastlane의 로그인은 컴퓨터 전체에 남아, 실행기 없이 부르면 이
-프로젝트 소유의 계정 장부(~/.config/harness/<소유>.env)가 아니라 컴퓨터에 남은 기본
+프로젝트 소유의 계정 정보 파일(~/.config/harness/<소유>.env)이 아니라 컴퓨터에 남은 기본
 로그인으로 돕니다. 소유가 다른 프로젝트가 한 컴퓨터에 있으면 PR·배포·앱 올리기가 다른
-계정으로 일어납니다. 실행기는 firebase·flutterfire 명령에 장부의 계정(--account)을 붙여 줍니다.
+계정으로 일어납니다. 실행기는 firebase·flutterfire 명령에 계정 정보 파일의 계정(--account)을 붙여 줍니다.
 
 npx·fnm·bundle을 쓰는 명령은 실행기가 맨 앞입니다:
   .claude/scripts/with-owner.sh fnm exec --using=.nvmrc -- npx firebase deploy --project dev --only firestore:rules
@@ -492,8 +492,8 @@ BLOCKED: 커밋하려는 변경에 평문 비밀값으로 보이는 줄이 있�
 $(printf '%s\n' "$block_msg" | sed 's/^/  - /')
 
 업로드 키 비밀번호(키 이름 바로 뒤 = 와 값), PEM 개인 키, 서비스 계정 키 JSON은 git에
-올리지 않습니다. 진짜 값은 장부 폴더(~/.config/harness/keys/)에 두고 경로만 적습니다.
-예시 파일이라면 값 자리를 <업로드 키 비밀번호>·\${STORE_PASSWORD}처럼 비워 둡니다.
+올리지 않습니다. 진짜 값은 계정 정보 파일 폴더(~/.config/harness/keys/)에 두고 경로만 적습니다.
+예시 파일이라면 값 부분을 <업로드 키 비밀번호>·\${STORE_PASSWORD}처럼 비워 둡니다.
 이미 스테이징했다면 git restore --staged <파일> 로 빼고, 값을 지운 뒤 다시 커밋합니다.
 MSG
     ;;

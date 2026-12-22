@@ -4,18 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
 
-/// 원본 화면 한 장 — `<body class="…">` + `<main class="page">`(K-스타일 components.css 「화면 골격」).
+/// 원본 화면 한 장 — `<body class="…">` + `<main class="page">`(K-스타일 components.css 「화면 기본 구조」).
 ///
-/// - [appbar]: 쌓인 화면의 위쪽 바(`KsAppbar`). 없으면 위쪽 안전 영역(상태 표시줄 자리)만 비운다.
-/// - [children]: `.page`의 직계 자식 차례 그대로 — 블록(`KsBlock`)·큰 머리글·안내 한 줄 등. 사이 간격은
+/// - [appbar]: 쌓인 화면의 위쪽 바(`KsAppbar`). 없으면 위쪽 안전 영역(상태 표시줄 영역)만 비운다.
+/// - [children]: `.page`의 직계 자식 순서 그대로 — 블록(`KsBlock`)·큰 헤더·안내 한 줄 등. 사이 간격은
 ///   `--block-gap`(plain이면 `--stack-l`). 블록이 아닌 글·입력은 `KsGutter`로 감싸 페이지 여백(`--page-x`)을 준다.
-/// - [cta]: 하단 고정 버튼 영역(`KsCta`) — 원본 `body.has-cta`. 본문 끝에 그 높이를 재어
+/// - [cta]: 하단 고정 버튼 영역(`KsCta`) — 원본 `body.has-cta`. 본문 끝에 그 높이를 측정해
 ///   여백을 더한다 — 버튼이 둘이거나 오류 문구가 붙거나 글자가 커져도 본문 끝을 가리지 않는다.
 /// - [plain]: 원본 `body.plain`(폼·상세 — 흰 바탕 한 장).
-/// - [textLarge]: 원본 `body.text-large`(큰 글자 화면) — 이 화면 아래에 큰 글자 토큰을 깐다.
+/// - [textLarge]: 원본 `body.text-large`(큰 글자 화면) — 이 화면 아래에 큰 글자 토큰을 적용한다.
 ///
 /// 앱 동작 기본값(원본 HTML에 없는 것 — 3-0-foundation.md 「앱 동작 기본값」): 키보드가 올라오면 화면이 줄어
-/// 하단 버튼이 키보드 위에 선다 · 입력칸 밖을 누르면 키보드가 내려간다 · 당겨서 새로 고침은 없다.
+/// 하단 버튼이 키보드 위에 선다 · 입력 필드 밖을 누르면 키보드가 내려간다 · 당겨서 새로 고침은 없다.
 class KsPage extends StatefulWidget {
   const KsPage({
     super.key,
@@ -39,7 +39,7 @@ class KsPage extends StatefulWidget {
 }
 
 class _KsPageState extends State<KsPage> {
-  /// 하단 고정 버튼 영역의 잰 높이(아래 안전 영역 포함). 첫 그림 전에는 모른다.
+  /// 하단 고정 버튼 영역의 측정한 높이(아래 안전 영역 포함). 첫 그림 전에는 모른다.
   double? _ctaHeight;
 
   void _onCtaHeight(double height) {
@@ -109,7 +109,7 @@ class _KsPageState extends State<KsPage> {
   }
 }
 
-/// 폰 아래쪽 내비게이션 바 자리를 바탕색으로 덮는다 — 하단 버튼·입력창이 없는 긴 화면에서 지나가는
+/// 폰 아래쪽 내비게이션 바 영역을 바탕색으로 덮는다 — 하단 버튼·입력창이 없는 긴 화면에서 지나가는
 /// 내용이 바의 버튼 그림과 겹쳐 보이지 않게. 아래쪽 안전 영역이 [minInset]보다 낮으면 아무것도 그리지 않는다.
 /// [Stack] 안에 놓는다.
 class KsBottomVeil extends StatelessWidget {

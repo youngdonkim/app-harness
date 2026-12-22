@@ -17,9 +17,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-/// K-스타일 이식 테스트(구조 덮임·넘침·라우터·나란히 그림)가 화면을 여는 앱 — 프로젝트 소유 파일.
+/// K-스타일 이식 테스트(구조 누락 검사·오버플로·라우터·비교 이미지)가 화면을 여는 앱 — 프로젝트 소유 파일.
 ///
-/// 화면마다 [ksTestOverrides]로 개발용 빌드처럼 열고, 여는 주소의 `?state=`를 상태 흉내에 그대로 넣는다.
+/// 화면마다 [ksTestOverrides]로 개발용 빌드처럼 열고, URL의 `?state=`를 상태 모의(mock)에 그대로 넣는다.
 /// 예시 데이터의 「오늘」처럼 화면 글자를 원본과 같게 만드는 덮어쓰기는 여기에 더한다(DATA.md 「오늘」).
 List<Override> ksTestOverrides(Uri location) {
   final state = location.queryParameters['state'];
@@ -32,7 +32,7 @@ List<Override> ksTestOverrides(Uri location) {
 }
 
 /// 테스트마다 기기 안 저장소를 빈 채로 시작한다 — 앱이 처음 열릴 때처럼 예시 데이터가 채워진다.
-/// 옛 방식(`SharedPreferences`)과 새 방식(`SharedPreferencesAsync`) 둘 다 메모리판으로 바꾼다 —
+/// 이전 방식(`SharedPreferences`)과 새 방식(`SharedPreferencesAsync`) 둘 다 메모리판으로 바꾼다 —
 /// 새 방식은 `setMockInitialValues`로 바뀌지 않아, 빼면 위젯 테스트에서 저장소를 못 붙여 화면이 열리지 않는다.
 Future<void> ksTestSetUp() async {
   SharedPreferences.setMockInitialValues({});
@@ -40,7 +40,7 @@ Future<void> ksTestSetUp() async {
       InMemorySharedPreferencesAsync.empty();
 }
 
-/// [location]을 연 앱 한 벌.
+/// [location]을 연 앱 인스턴스.
 Widget ksTestApp(String location, {List<Override> extra = const []}) =>
     ProviderScope(
       overrides: [...ksTestOverrides(Uri.parse(location)), ...extra],
@@ -78,14 +78,14 @@ class _KsTestAppState extends State<_KsTestApp> {
   );
 }
 
-/// 화면이 자리 잡을 때까지 — `pumpAndSettle`은 도는 표시(로딩 흉내)에서 끝나지 않아 정해진 만큼만 넘긴다.
+/// 화면이 안정될 때까지 — `pumpAndSettle`은 로딩 표시(모의 로딩)에서 끝나지 않아 정해진 만큼만 넘긴다.
 Future<void> ksSettle(WidgetTester tester) async {
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-/// 위젯 테스트는 pubspec.yaml의 서체를 저절로 올리지 않아 글자가 네모로 찍힌다(나란히 그림에만 필요).
+/// 위젯 테스트는 pubspec.yaml의 서체를 자동으로 올리지 않아 글자가 네모로 찍힌다(비교 이미지에만 필요).
 /// ① pubspec `fonts:`에 등록된 서체를 그 이름으로 ② K-스타일 서체(`ksTokens.font`)가 아직 없으면 맥의 한글 글꼴을 그 이름으로.
 Future<void> ksLoadFonts() async {
   Future<void> load(String family, List<ByteData> data) async {

@@ -10,15 +10,15 @@
 #   .claude/scripts/build-lock.sh fvm flutter test --tags golden
 #   .claude/scripts/build-lock.sh --status      지금 누가 잠금을 잡고 있는지만 보여 준다
 #
-# 잠금 자리: ~/.config/harness/locks/build  (폴더 하나 — mkdir가 한 번에 하나만 성공하는 것으로 잡는다.
+# 잠금 위치: ~/.config/harness/locks/build  (폴더 하나 — mkdir가 한 번에 하나만 성공하는 것으로 잡는다.
 #            맥에는 flock이 기본으로 없다). 안의 owner 파일에 주인 PID·프로젝트 폴더·명령·시작 시각을 적는다.
-# 풀기:      명령이 끝나면(성공·실패·Ctrl+C·종료 신호 모두) 푼다. 종료 코드는 명령의 것을 그대로 돌려준다.
+# 풀기:      명령이 끝나면(성공·실패·Ctrl+C·종료 신호 모두) 푼다. 종료 코드는 명령의 것을 그대로 반환한다.
 # 남은 잠금: 주인 프로세스가 죽어(강제 종료·맥 재시동) 남은 잠금은, 기다리는 쪽이 주인 PID가 살아 있는
 #            build-lock.sh인지 확인해 아니면 걷어 내고 잡는다.
 # 기다리기:  다른 쪽이 잡고 있으면 「다른 프로젝트가 빌드 중이라 기다립니다」 한 줄을 내고 기다린다.
 #            상한(기본 60분)을 넘기면 명령을 돌리지 않고 75로 끝난다.
 #
-# 환경변수 (시험용 — 평소에는 쓰지 않는다):
+# 환경변수 (테스트용 — 평소에는 쓰지 않는다):
 #   HARNESS_LOCK_DIR    잠금 폴더가 들어갈 곳 (기본 ~/.config/harness/locks)
 #   BUILD_LOCK_POLL     기다릴 때 다시 볼 간격(초, 기본 2)
 #   BUILD_LOCK_TIMEOUT  기다리는 상한(초, 기본 3600)
@@ -57,7 +57,7 @@ dir_age() { # 잠금 폴더가 만들어진 지 몇 초인가
   echo $((now - m))
 }
 
-# 남은 잠금을 걷는다. 다른 쪽이 그 사이 새로 잡은 잠금을 지우지 않도록, 먼저 다른 이름으로 옮긴 뒤
+# 남은 잠금을 제거한다. 다른 쪽이 그 사이 새로 잡은 잠금을 지우지 않도록, 먼저 다른 이름으로 옮긴 뒤
 # 옮긴 것이 정말 죽은 주인의 것인지 다시 본다. 아니면(살아 있는 새 잠금을 옮겼으면) 되돌린다.
 clear_stale() { # clear_stale <죽은 주인 pid 또는 빈 값>
   local dead="$1" moved="$LOCK.stale.$$" pid
@@ -135,7 +135,7 @@ case "${1:-}" in
     exit 0 ;;
 esac
 
-# fvm을 공식 설치 스크립트로 깔면 ~/fvm/bin에 생기고 명령 경로(PATH)에는 없다 — 명령이 fvm이고 PATH에 없으면 거기서 찾아 쓴다
+# fvm을 공식 설치 스크립트로 설치하면 ~/fvm/bin에 생기고 명령 경로(PATH)에는 없다 — 명령이 fvm이고 PATH에 없으면 거기서 찾아 쓴다
 if [ "${1:-}" = "fvm" ] && ! command -v fvm >/dev/null 2>&1 && [ -x "$HOME/fvm/bin/fvm" ]; then
   shift
   set -- "$HOME/fvm/bin/fvm" "$@"

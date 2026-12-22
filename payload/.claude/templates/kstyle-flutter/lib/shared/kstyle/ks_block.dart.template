@@ -31,7 +31,7 @@ class KsBlock extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(bottom: t.stackS),
           // 링크(KsBlockLink)는 줄 너비의 반까지만 쓰고 그 안에서 줄을 바꾼다(큰 글자 배율).
-          // 평소에는 글 길이만큼만 차지해 제목 자리는 그대로다.
+          // 평소에는 글 길이만큼만 차지해 제목 위치는 그대로다.
           child: LayoutBuilder(
             builder: (context, c) => Row(
               crossAxisAlignment: CrossAxisAlignment.center,

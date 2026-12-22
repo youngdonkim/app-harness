@@ -4,12 +4,12 @@
 #   bash .claude/templates/hosting-site/apply.sh [--stage3] '앱 이름=예시앱' '개발자 이름=…' \
 #        '문의 메일=…' '패키지 이름=app.example' '실서비스 프로젝트 ID=example-prod' '저장소 이름=example'
 #
-# - public/ 아래 파일을 hosting/public/에 복사하면서 <이름> 자리를 값으로 바꿉니다.
+# - public/ 아래 파일을 hosting/public/에 복사하면서 <이름> 플레이스홀더를 값으로 바꿉니다.
 #   .well-known/assetlinks.json.template은 그대로(.template 붙은 채) 둡니다 — 앱 링크를 쓸 때 손으로 만듭니다.
 # - --stage3: 3단계에서 Hosting만 먼저 올릴 때. hosting/ 안에 firebase.json·.firebaserc·package.json도 넣습니다.
 #   4단계(4-0)에서 최상위로 합치는 법은 README 「4-0에서 합치기」.
 # - 이미 있는 파일은 덮어쓰지 않고 알린 뒤 실패로 끝납니다.
-# - 끝나고 아직 채우지 않은 <…> 자리(예: <예: …>·<처리 기간 — …>)를 파일별로 알립니다 — 그 프로젝트 내용으로 손으로 채웁니다.
+# - 끝나고 아직 채우지 않은 <…> 플레이스홀더(예: <예: …>·<처리 기간 — …>)를 파일별로 알립니다 — 그 프로젝트 내용으로 손으로 채웁니다.
 
 set -euo pipefail
 
@@ -19,7 +19,7 @@ if [ "${1:-}" = "--stage3" ]; then stage3=true; shift; fi
 
 i=0
 for kv in "$@"; do
-  case "$kv" in *=*) ;; *) echo "「이름=값」 꼴이 아닙니다: $kv" >&2; exit 2 ;; esac
+  case "$kv" in *=*) ;; *) echo "「이름=값」 형식이 아닙니다: $kv" >&2; exit 2 ;; esac
   export "PH_K_$i=${kv%%=*}" "PH_V_$i=${kv#*=}"
   i=$((i + 1))
 done
@@ -64,14 +64,14 @@ $stage3 && copy_tree "$HERE/stage3" "hosting"
 echo "넣은 파일 ${#copied[@]}개"
 for f in ${copied[@]+"${copied[@]}"}; do echo "  + $f"; done
 
-# 한글로 시작하는 <…> 자리 = 아직 채우지 않은 값
+# 한글로 시작하는 <…> 플레이스홀더 = 아직 채우지 않은 값
 left="$(grep -rnoE '<[가-힣][^<>]*>' ${copied[@]+"${copied[@]}"} 2>/dev/null | grep -v '\.template:' || true)"
 if [ -n "$left" ]; then
-  echo "아직 채우지 않은 자리(그 프로젝트 내용으로 손으로 채웁니다):"
+  echo "아직 채우지 않은 플레이스홀더(그 프로젝트 내용으로 손으로 채웁니다):"
   echo "$left" | sed 's/^/  /'
 fi
 if [ ${#conflicts[@]} -gt 0 ]; then
-  echo "이미 있어 넣지 않은 파일(내용이 다름) — 두 판을 비교해 손으로 합치세요:" >&2
+  echo "이미 있어 넣지 않은 파일(내용이 다름) — 두 버전을 비교해 손으로 합치세요:" >&2
   for f in "${conflicts[@]}"; do echo "  ! $f" >&2; done
   exit 1
 fi

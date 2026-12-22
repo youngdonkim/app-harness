@@ -9,7 +9,7 @@
   python3 .claude/scripts/app-images.py webp <그림 …> --to assets/app/<폴더> [--max 480]
         그림을 webp로 바꿔 넣는다. 손실·무손실 가운데 작은 쪽을 고른다. --max는 긴 변의 최대 픽셀
   python3 .claude/scripts/app-images.py check
-        아이콘과 시작 화면이 있는지, 앱에 싣는 assets/app/ 에 PNG·JPG가 남았는지 본다
+        아이콘과 시작 화면이 있는지, 앱에 포함하는 assets/app/ 에 PNG·JPG가 남았는지 본다
 
 아이콘과 시작 화면은 폰이 직접 읽는 그림이라 PNG로 둔다. Pillow가 필요하다(kstyle-tools-check.sh 가 확인).
 """
@@ -47,12 +47,12 @@ def launch(args):
     art = Image.open(args.image).convert("RGBA")
     box = art.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox()
     if box is None or box == (0, 0, *art.size) and art.getchannel("A").getextrema()[0] == 255:
-        die("투명 배경 PNG가 필요합니다(바탕색은 --icon-bg·--splash-bg가 깝니다)")
+        die("투명 배경 PNG가 필요합니다(바탕색은 --icon-bg·--splash-bg가 설치합니다)")
     art = art.crop(box)
     if max(art.size) < 800:
         print(f"살펴볼 것: 그림이 작습니다({art.width}×{art.height}) — 1024 아이콘이 흐려집니다")
 
-    # 그림 가운데에서 가장 먼 점까지의 거리(긴 변을 1로) — 동그란 틀에 잘리지 않게 줄이는 데 쓴다.
+    # 그림 가운데에서 가장 먼 점까지의 거리(긴 변을 1로) — 동그란 프레임에 잘리지 않게 줄이는 데 쓴다.
     small = art.copy()
     small.thumbnail((200, 200))
     w, h, px = *small.size, small.getchannel("A").load()
@@ -75,9 +75,9 @@ def launch(args):
         (im.convert("RGB") if opaque else im).save(path, optimize=True)
 
     clear = (*icon_bg, 0)
-    # 안드로이드 적응형 아이콘 — 108dp 판에서 지름 66dp 안은 어떤 틀에도 잘리지 않는다.
+    # 안드로이드 적응형 아이콘 — 108dp 캔버스에서 지름 66dp 안은 어떤 프레임에도 잘리지 않는다.
     front = min(33 / reach, 66)
-    # 안드로이드 12부터의 시작 화면 — 288dp 판에서 지름 192dp 동그라미 안만 보인다.
+    # 안드로이드 12부터의 시작 화면 — 288dp 캔버스에서 지름 192dp 동그라미 안만 보인다.
     splash = min(92 / reach, SPLASH)
     for d, k in DENSITY.items():
         save(on(round(48 * k), 48 * k * .78, (*icon_bg, 255)), RES / f"mipmap-{d}/ic_launcher.png", True)
@@ -135,7 +135,7 @@ def launch(args):
                       rf'\g<1>width="{size[0]}" height="{size[1]}"', text)
         write(STORYBOARD, text)
         made += "·iOS"
-    print(f"만듦: {made} 아이콘(바탕 {args.icon_bg}) · 시작 화면(바탕 {args.splash_bg})")
+    print(f"생성: {made} 아이콘(바탕 {args.icon_bg}) · 시작 화면(바탕 {args.splash_bg})")
     sys.exit(check())
 
 
@@ -164,7 +164,7 @@ def webp(args):
 
 
 def check(_=None):
-    """걸린 것을 찍고 개수가 있으면 1을 돌려준다."""
+    """걸린 것을 찍고 개수가 있으면 1을 반환한다."""
     bad = []
 
     def has(path, word=None):

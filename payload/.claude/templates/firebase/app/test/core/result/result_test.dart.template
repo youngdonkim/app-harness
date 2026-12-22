@@ -13,7 +13,7 @@ void main() {
     expect((result as Err<int>).error, isA<UnknownError>());
   });
 
-  test('아는 예외는 mapError가 고른 갈래가 된다', () async {
+  test('아는 예외는 mapError가 고른 유형이 된다', () async {
     final result = await Result.guard<int>(
       () async => throw const FormatException(),
       mapError: (e) => e is FormatException ? const NotFoundError() : null,

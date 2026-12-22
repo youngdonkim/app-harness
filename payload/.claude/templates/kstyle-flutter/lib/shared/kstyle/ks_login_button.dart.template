@@ -41,7 +41,7 @@ class KsLoginButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// 로그인 창을 띄우는 동안 — 도는 표시를 보이고 다시 누르지 못한다.
+  /// 로그인 창을 표시하는 동안 — 로딩 표시를 보이고 다시 누르지 못한다.
   final bool loading;
 
   final String _logo;

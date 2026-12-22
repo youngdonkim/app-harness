@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
-# web-preview.sh — 만들고 있는 Flutter 앱을 브라우저로 띄워 두고, 고칠 때마다 바로 반영해 본다.
+# web-preview.sh — 만들고 있는 Flutter 앱을 브라우저로 실행해 두고, 고칠 때마다 바로 반영해 본다.
 #
 # 왜 필요한가
 # - 폰이나 시뮬레이터가 없어도 화면을 보며 고칠 수 있다. 윈도우 노트북과 아이폰만 있는 사람도 된다.
-# - 고친 것이 1초 안팎에 화면에 들어간다 (2026-12-22 실측: 처음 띄우기 26초, 다시 불러오기 0.7초).
+# - 고친 것이 1초 안팎에 화면에 들어간다 (2026-12-22 실측: 처음 실행하기 26초, 다시 불러오기 0.7초).
 #
 # 고치는 동안 보는 용도다. 폰 확인을 대신하지 않는다 — 키보드·뒤로 가기·공유 창·알림·권한 창은 폰과 다르다.
 # 웹으로 출시하는 것도 아니다. web/ 폴더는 이 스크립트가 없을 때만 만들고 git에 올리지 않는다.
 #
 # 쓰는 법 (프로젝트 최상위 폴더에서):
-#   .claude/scripts/web-preview.sh start      띄우고 주소를 알려 준다 (이미 떠 있으면 그 주소만)
+#   .claude/scripts/web-preview.sh start      실행하고 주소를 알려 준다 (이미 실행 중이면 그 주소만)
 #       --dart-define KEY=VALUE               앱에 넘긴다. 여러 번 쓸 수 있다.
 #       --port <번호>                         기본은 3460부터 비어 있는 첫 번호
-#   .claude/scripts/web-preview.sh reload     고친 코드를 끼워 넣는다 (핫 리로드 — 보던 화면이 그대로 남는다)
+#   .claude/scripts/web-preview.sh reload     고친 코드를 삽입한다 (핫 리로드 — 보던 화면이 그대로 남는다)
 #   .claude/scripts/web-preview.sh restart    앱을 처음부터 다시 그린다 (핫 리스타트 — provider 초기값·main()을 고쳤을 때)
 #   .claude/scripts/web-preview.sh phone      지금 모습을 따로 만들어 같은 와이파이의 폰 브라우저로 열 주소를 준다 (35초쯤)
 #       고친 뒤에는 phone을 다시 돌리고 폰에서 새로고침한다. --dart-define을 똑같이 쓸 수 있다.
 #       같은 와이파이의 누구나 열 수 있으니 공용 와이파이에서는 쓰지 않고, 다 보면 stop 한다.
 #   .claude/scripts/web-preview.sh status     떠 있는지와 주소
-#   .claude/scripts/web-preview.sh stop       이 스크립트가 띄운 것만 끈다 (phone도 함께)
+#   .claude/scripts/web-preview.sh stop       이 스크립트가 실행한 것만 끈다 (phone도 함께)
 #
-# start로 띄운 주소는 브라우저 한 곳에서만 연다 — 두 곳에서 열면 reload가 멈추고 앱이 꺼진다 (2026-12-22 실측).
+# start로 실행한 주소는 브라우저 한 곳에서만 연다 — 두 곳에서 열면 reload가 멈추고 앱이 꺼진다 (2026-12-22 실측).
 # 그래서 폰용은 따로 만든다.
 #
 # 문구는 lib/l10n/app_ko.arb를 고친다. app_localizations_ko.dart는 다시 만들어져 고친 것이 사라진다.
-# 패키지를 더하거나 서체·그림을 넣었으면 stop 뒤 start로 다시 띄운다.
+# 패키지를 더하거나 서체·그림을 넣었으면 stop 뒤 start로 다시 실행한다.
 # 기록은 build/web-preview/에 남는다 (build/는 git 제외).
 #
 # 맥 기본 bash 3.2와 윈도우 Git Bash에서 돌도록 썼다.
@@ -44,7 +44,7 @@ CMD="$DIR/keys"; LOG="$DIR/run.log"; URLF="$DIR/url"; PORTF="$DIR/port"
 PPORTF="$DIR/phone-port"; PPIDF="$DIR/phone-pid"
 
 busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }              # 그 번호를 누가 쓰고 있나
-up() { [ -f "$PORTF" ] && [ -f "$URLF" ] && busy "$(cat "$PORTF")"; }   # 우리가 띄운 것이 떠 있나
+up() { [ -f "$PORTF" ] && [ -f "$URLF" ] && busy "$(cat "$PORTF")"; }   # 우리가 실행한 것이 돌고 있나
 phone_up() { [ -f "$PPORTF" ] && [ -f "$PPIDF" ] && kill -0 "$(cat "$PPIDF")" 2>/dev/null && busy "$(cat "$PPORTF")"; }
 free_port() { local p=$1; while busy "$p"; do p=$((p + 1)); done; echo "$p"; }
 lines() { wc -l < "$LOG" | tr -d ' '; }
@@ -60,7 +60,7 @@ lan_ip() {
   fi
 }
 
-make_web() { # 앱 폴더에서 바로 flutter create를 돌리면 lib/main.dart 같은 견본 파일까지 생긴다 — 임시 폴더에서 만들어 web/만 옮긴다
+make_web() { # 앱 폴더에서 바로 flutter create를 돌리면 lib/main.dart 같은 샘플 파일까지 생긴다 — 임시 폴더에서 만들어 web/만 옮긴다
   [ -f web/index.html ] && return 0
   local tmp name
   name=$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | head -1 | tr -d '\r')
@@ -86,7 +86,7 @@ start() {
     esac
   done
   if up; then echo "이미 떠 있다. 옵션을 바꾸려면 stop 뒤 다시 start."; cat "$URLF"; return 0; fi
-  [ -f lib/main_dev.dart ] || { echo "lib/main_dev.dart가 없다. 앱 뼈대(3단계 바닥 깔기)가 먼저다." >&2; exit 64; }
+  [ -f lib/main_dev.dart ] || { echo "lib/main_dev.dart가 없다. 앱 기본 구조(3단계 초기 설정)가 먼저다." >&2; exit 64; }
   if [ -n "$port" ]; then busy "$port" && { echo "$port 번은 다른 프로그램이 쓰고 있다." >&2; exit 1; }
   else port=$(free_port 3460); fi
   warn_firebase
@@ -108,7 +108,7 @@ start() {
     sleep 1
   done
   if ! grep -q "is being served at" "$LOG"; then
-    echo "띄우지 못했다. 로그: $LOG" >&2; tail -20 "$LOG" >&2; printf q >> "$CMD"; rm -f "$PORTF"; exit 1
+    echo "실행하지 못했다. 로그: $LOG" >&2; tail -20 "$LOG" >&2; printf q >> "$CMD"; rm -f "$PORTF"; exit 1
   fi
   echo "http://127.0.0.1:$port" > "$URLF"
   echo "떴다 (${i}초)."; cat "$URLF"
@@ -122,8 +122,8 @@ phone() {
       *) echo "모르는 옵션: $1" >&2; exit 64 ;;
     esac
   done
-  [ -f lib/main_dev.dart ] || { echo "lib/main_dev.dart가 없다. 앱 뼈대(3단계 바닥 깔기)가 먼저다." >&2; exit 64; }
-  py=$(command -v python3 || command -v python) || { echo "파이썬이 없다 — 2단계 시안 도구와 함께 깐다." >&2; exit 3; }
+  [ -f lib/main_dev.dart ] || { echo "lib/main_dev.dart가 없다. 앱 기본 구조(3단계 초기 설정)가 먼저다." >&2; exit 64; }
+  py=$(command -v python3 || command -v python) || { echo "파이썬이 없다 — 2단계 시안 도구와 함께 설치한다." >&2; exit 3; }
   ip=$(lan_ip); [ -n "$ip" ] || { echo "이 컴퓨터의 와이파이 주소를 찾지 못했다. 와이파이 연결을 확인한다." >&2; exit 3; }
   warn_firebase
   [ -f env/dev.json ] && defs+=("--dart-define-from-file=env/dev.json")
@@ -160,7 +160,7 @@ press() { # press <글자> <끝났을 때 나오는 말>
       sleep 1; echo "반영하지 못했다:" >&2; tail -n +"$((n + 1))" "$LOG" | tail -20 >&2; return 1
     fi
     if printf '%s\n' "$new" | grep -q "__끝남__"; then
-      echo "앱이 꺼졌다. 브라우저를 한 곳만 열어 두고 start로 다시 띄운다. 로그: $LOG" >&2; rm -f "$PORTF" "$URLF"; return 1
+      echo "앱이 꺼졌다. 브라우저를 한 곳만 열어 두고 start로 다시 실행한다. 로그: $LOG" >&2; rm -f "$PORTF" "$URLF"; return 1
     fi
     sleep 0.5
   done

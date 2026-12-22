@@ -1,7 +1,7 @@
-/// 저장·조회 코드가 화면에 돌려주는 실패의 갈래.
+/// 저장·조회 코드가 화면에 반환하는 실패의 유형.
 ///
-/// 화면은 이 갈래만 보고 오류 상태(상태 표의 한 줄)를 고릅니다. 갈래를 늘리면
-/// 화면의 `switch`가 빠진 갈래를 컴파일 오류로 알려 줍니다.
+/// 화면은 이 유형만 보고 오류 상태(상태 표의 한 줄)를 고릅니다. 유형을 늘리면
+/// 화면의 `switch`가 빠진 분기를 컴파일 오류로 알려 줍니다.
 sealed class AppError {
   const AppError({this.cause});
 
@@ -24,7 +24,7 @@ final class NotFoundError extends AppError {
   const NotFoundError({super.cause});
 }
 
-/// 위 갈래에 들지 않는 실패. 기록해 두고 화면에는 일반 오류를 보여 줍니다.
+/// 위 유형에 들지 않는 실패. 기록해 두고 화면에는 일반 오류를 보여 줍니다.
 final class UnknownError extends AppError {
   const UnknownError({super.cause});
 }

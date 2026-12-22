@@ -1,9 +1,9 @@
 #!/bin/bash
 # doc-sync-notify.sh — PostToolUse(Edit·Write·MultiEdit·NotebookEdit) 알림
 #
-# AI가 파일을 고친 직후, 그 파일이 .claude/doc-graph.json에서 어떤 사실의 정본이거나
+# AI가 파일을 고친 직후, 그 파일이 .claude/doc-graph.json에서 어떤 사실의 기준이거나
 # 지금 단계에서 살아 있는 관계의 출발점이면 「함께 볼 곳」을 AI에게 알린다. 막지 않는다 —
-# 확인은 답을 마치기 직전(doc-sync-stop.sh)이 한다. 사본 자리를 고쳤으면 정본 자리를 알린다.
+# 확인은 답을 마치기 직전(doc-sync-stop.sh)이 한다. 사본 위치를 고쳤으면 기준 위치를 알린다.
 #
 # 알림은 hookSpecificOutput.additionalContext(JSON, 표준 출력)로 낸다 — 클로드 코드가 도구 결과 옆에
 #   붙여 AI가 다음 요청에서 읽는다(https://code.claude.com/docs/en/hooks 「Add context for Claude」).

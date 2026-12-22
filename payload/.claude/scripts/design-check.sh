@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # design-check.sh — 「디자인 규칙 검사」(Flutter/Dart 코드 기준) 19개를 한 번에 돌린다.
 #
-# 지금 하네스가 쓰는 번호는 5·13·14·15·16 다섯이다(idea-to-mvp `3-kstyle-port.md` §2.7 검사 ①). 규칙은 아래가 정본이다.
+# 지금 하네스가 쓰는 번호는 5·13·14·15·16 다섯이다(idea-to-mvp `3-kstyle-port.md` §2.7 검사 ①). 규칙은 아래가 기준이다.
 #   5  `onSubmitted`·`onEditingComplete`·`TextInputAction.done/send/search`를 쓰는 곳을 찍는다 — 걸린 곳마다 열어
 #      한글 조합 중 제출을 막았는지 확인한다(`3-flutter-quality.md` 「한국어라서 챙길 것」).
 #   13 `lib/main_prod.dart`와 그것이 부르는 파일이 `lib/dev/`를 import하는 곳 0건 — 실서비스 앱에 개발용 코드가 안 들어가게.
-#   14 `lib/features`·`lib/shared`에서 Firebase `.instance` 직접 호출 0건 — Firebase 객체는 provider로 받는다(앱 뼈대 템플릿 README §1).
+#   14 `lib/features`·`lib/shared`에서 Firebase `.instance` 직접 호출 0건 — Firebase 객체는 provider로 받는다(앱 기본 구조 템플릿 README §1).
 #   15 앱 글자 배율을 막는 코드(`TextScaler.noScaling`·`textScaleFactor`·`MediaQuery.withNoTextScaling`·`TextScaler.linear(1)`) 0건
 #      (`ui/`·`lib/app/` 포함) — `3-flutter-quality.md` Q16.
-#   16 화면·부품에 글자를 직접 쓴 `Text('…')`·`Text("…")` 0건 (`lib/features`·`lib/shared/components`·`lib/app`, `ui/`·`lib/dev` 제외)
+#   16 화면·컴포넌트에 글자를 직접 쓴 `Text('…')`·`Text("…")` 0건 (`lib/features`·`lib/shared/components`·`lib/app`, `ui/`·`lib/dev` 제외)
 #      — 문구는 `.arb`에서 꺼낸다.
-#   나머지 번호는 닫은 옛 길(세 층 토큰 디자인 시스템)의 검사라 지금 하네스는 돌리지 않는다. 규칙 원문은 하네스 저장소 `old-harness/`.
+#   나머지 번호는 닫은 이전 길(세 계층 토큰 디자인 시스템)의 검사라 지금 하네스는 돌리지 않는다. 규칙 원문은 하네스 저장소 `old-harness/`.
 #   이 스크립트는 명령만 실행하고 판정은 하지 않는다. 늘 exit 0 이다.
 #
 # 쓰는 법 (프로젝트 최상위 폴더에서):
@@ -35,11 +35,11 @@
 #   HEAVY_PARTS="lib/shared/components/map/map_view.dart …"   (18번: 그 패키지를 import 해도 되는 파일. 주면 AGENTS_MD 의 `HEAVY_PARTS:` 줄 대신 쓴다)
 #   STAY_PALETTE="lib/core/design/stay/scene_palette.dart"   (19번: 머무는 공간 팔레트 파일. 주면 AGENTS_MD 의 `STAY_PALETTE:` 줄 대신 쓴다.
 #       둘 다 없으면 DESIGN_DIR/stay/*_palette.dart 를 찾는다. 대상은 LIB_DIR 아래에서 lib/dev 와 DESIGN_DIR 를 뺀 곳)
-#   STAY_PARTS="lib/shared/components/scene/room/room_view.dart …"   (19번: 팔레트를 import 해도 되는 공간 부품 파일. 주면 AGENTS_MD 의 `STAY_PARTS:` 줄 대신 쓴다)
+#   STAY_PARTS="lib/shared/components/scene/room/room_view.dart …"   (19번: 팔레트를 import 해도 되는 공간 컴포넌트 파일. 주면 AGENTS_MD 의 `STAY_PARTS:` 줄 대신 쓴다)
 #
 # 17·18·19번은 대상이 아직 없으면 「해당 없음」으로 따로 적는다 — 통과와 다르다.
 # 제외: 생성 파일(*.g.dart, *.freezed.dart), 주석 줄(// 로 시작). 못 잡는 것(여러 줄에 걸친 EdgeInsets 등)은
-#   걸린 곳을 열어 보는 메인 몫이다.
+#   걸린 곳을 열어 보는 메인 담당이다.
 # bash 3.2(macOS 기본)에서 돌고, BSD grep/sed 로 돈다. 12·6-가·13·16 은 perl(macOS 기본 포함)을 쓴다.
 
 ONLY=""
@@ -155,8 +155,8 @@ c1() { # 색·숫자 하드코딩 (ui/ 뺀다)
   gx "Radius\.circular\([[:space:]]*${NUM}" "${EX[@]}"
 }
 
-c2() { # 우리 1층 파일(core/design/foundation.dart) import (core/design 밖 전부, ui 포함)
-  # 경로에 core/design/ 이 붙은 것만 잡는다 — Flutter 자체의 package:flutter/foundation.dart 는 1층이 아니다.
+c2() { # 우리 1계층 파일(core/design/foundation.dart) import (core/design 밖 전부, ui 포함)
+  # 경로에 core/design/ 이 붙은 것만 잡는다 — Flutter 자체의 package:flutter/foundation.dart 는 1계층이 아니다.
   # (실측 2026-10: 자동 생성 다국어 파일·캔버스 코드가 package:flutter/foundation.dart 를 불러 매번 오탐이 났다)
   ex "$LIB_DIR"; [ ${#EX[@]} -eq 0 ] && return
   ga "^[[:space:]]*(import|export)[[:space:]].*core/design/foundation\.dart" "$LIB_DIR" | g -v "^${DESIGN_DIR}/"
@@ -167,15 +167,15 @@ c3() { # 화면 폭을 셸 밖에서 읽음 (ui 뺀다)
   gx "MediaQuery\.(maybeS|s)izeOf|MediaQuery\.(maybeOf|of)\([^)]*\)[?!]?\.size" "${EX[@]}" | g -v "^${SHELL_FILE}:"
 }
 
-c4() { # 부품 파일 ↔ 인벤토리 색인
+c4() { # 컴포넌트 파일 ↔ 인벤토리 색인
   ex "$INVENTORY" lib/shared/components lib/features
   [ -e "$INVENTORY" ] || return
-  sed -n '/^## 전체 부품 색인/,$p' "$INVENTORY" > "$T/inventory-index.txt"
-  [ -s "$T/inventory-index.txt" ] || { echo "미등록 확인 불가: $INVENTORY 에 「## 전체 부품 색인」 구간이 없음"; return; }
+  sed -n '/^## 전체 컴포넌트 색인/,$p' "$INVENTORY" > "$T/inventory-index.txt"
+  [ -s "$T/inventory-index.txt" ] || { echo "미등록 확인 불가: $INVENTORY 에 「## 전체 컴포넌트 색인」 구간이 없음"; return; }
   find lib/shared/components lib/features -name '*.dart' -not -name '*.g.dart' 2>/dev/null \
     | g -E '^lib/shared/components/|/widgets/' | sort > "$T/parts.txt"
   local f
-  while read -r f; do [ -n "$f" ] && { g -qxF -- "$f" "$T/inventory-index.txt" || echo "미등록 부품: $f"; }; done < "$T/parts.txt"
+  while read -r f; do [ -n "$f" ] && { g -qxF -- "$f" "$T/inventory-index.txt" || echo "미등록 컴포넌트: $f"; }; done < "$T/parts.txt"
   g -E '^lib/.*\.dart$' "$T/inventory-index.txt" | while read -r f; do
     [ -e "$f" ] || echo "색인에만 있고 파일이 없음: $f"
   done
@@ -217,9 +217,9 @@ c9() { # 모션 값 하드코딩 (ui 뺀다)
 
 c10() { # 화면 파일마다 주 버튼 수
   ex "$FEATURE_LIST" "${SCREEND[@]}"
-  echo "  (참고) 10-가. 화면 목록의 주 행동 칸 (MVP 포함 = O)"
+  echo "  (참고) 10-가. 화면 목록의 주 행동 열 (MVP 포함 = O)"
   if [ -e "$FEATURE_LIST" ]; then
-    # 표는 절 번호·칸 순서가 아니라 머리줄의 칸 이름으로 찾는다 (ID·화면 이름·MVP 포함·주소가 모두 있는 첫 표, 「주 행동」 칸도 이름으로)
+    # 표는 절 번호·열 순서가 아니라 헤더 행의 열 이름으로 찾는다 (ID·화면 이름·MVP 포함·주소가 모두 있는 첫 표, 「주 행동」 열도 이름으로)
     awk '
 function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
 function split_cells(line, arr,   n, i) {
@@ -254,19 +254,19 @@ BEGIN { st = 0; done = 0 }
         else if (x == "MVP 포함") cm = i; else if (x == "주소") cu = i
         else if (x == "주 행동") ca = i
       }
-      if (ci && nm && cm && cu) { if (!ca) { print "  (참고) 화면 목록 표에 「주 행동」 칸이 없음"; done = 1; next } st = 2; next }
+      if (ci && nm && cm && cu) { if (!ca) { print "  (참고) 화면 목록 표에 「주 행동」 열이 없음"; done = 1; next } st = 2; next }
     }
   }
   if ($0 ~ /^[ \t]*\|/) { hdr = $0; st = 1 }
 }
 ' "$FEATURE_LIST"
   fi
-  echo "  (참고) 10-나. 화면 파일마다 AppButtonVariant.primary 수 — 1개가 아닌 파일만 나온다 (화면 파일 밖 위젯 파일의 버튼은 안 센다)"
-  # 화면 파일은 자리와 이름 규칙으로만 고른다 — 파일 이름 끝(_page·_screen)으로 고르면 이름이 그렇게 끝나는 부품까지 화면으로 센다.
+  echo "  (참고) 10-나. 화면 파일마다 AppButtonVariant.primary 개수 — 1개가 아닌 파일만 나온다 (화면 파일 밖 위젯 파일의 버튼은 집계하지 않는다)"
+  # 화면 파일은 위치와 이름 규칙으로만 고른다 — 파일 이름 끝(_page·_screen)으로 고르면 이름이 그렇게 끝나는 컴포넌트까지 화면으로 집계한다.
   #   본 화면: lib/features/<흐름>/screens/ 아래 파일
   #   2-2 비교안: {화면}_draft_a.dart · {화면}_draft_b.dart
-  #   2-3·2-4 비교안: 판 폴더 {판}/ 안의 {화면}_{판}.dart (판 = bold · innov · leap · stay)
-  # (실측 2026-10: 판 폴더의 부품 파일 이름이 _page.dart 로 끝나 「주 버튼 0개 화면」으로 찍혔다)
+  #   2-3·2-4 비교안: 시안 폴더 {시안}/ 안의 {화면}_{시안}.dart (판(시안) = bold · innov · leap · stay)
+  # (실측 2026-10: 시안 폴더의 컴포넌트 파일 이름이 _page.dart 로 끝나 「주 버튼 0개 화면」으로 찍혔다)
   find "${SCREEND[@]}" -name '*.dart' -not -name '*.g.dart' -not -name '*.freezed.dart' 2>/dev/null \
     | g -E '/screens/.+\.dart$|_draft_[a-z]+\.dart$|/bold/[^/]+_bold\.dart$|/innov/[^/]+_innov\.dart$|/leap/[^/]+_leap\.dart$|/stay/[^/]+_stay\.dart$' \
     | sort > "$T/screens.txt"
@@ -292,7 +292,7 @@ c12() { # 높이를 숫자로 고정한 SizedBox·Container 안의 Text (ui 뺀�
   [ -n "$fl" ] && echo "$fl" | xargs perl "$T/scan.pl" fixedtext
 }
 
-c13() { # main_prod 가 (건너서라도) lib/dev 를 부르는지 — import·export 를 따라가며 센다
+c13() { # main_prod 가 (건너서라도) lib/dev 를 부르는지 — import·export 를 따라가며 집계한다
   ex "$MAIN_PROD"; [ -e "$MAIN_PROD" ] || return
   local pkg; pkg=$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml 2>/dev/null | head -1 | tr -d '\r "')
   if [ -z "$pkg" ]; then echo "  (참고) pubspec.yaml 에서 패키지 이름을 못 읽음 — package: import 를 못 따라갈 수 있음"; fi
@@ -332,10 +332,10 @@ c16() { # 화면에 글자를 직접 쓴 Text('…') — 문구는 .arb 에서 �
   [ -n "$fl" ] && echo "$fl" | xargs perl "$T/scan.pl" textliteral
 }
 
-# 17번: context.brand.surface·onSurface(브랜드 색 면)를 쓴 파일이 연결 정보의 자리 부품 목록(BRAND_PARTS) 밖에 있으면 찍는다.
-# lib/dev 는 뺀다 — 디자인 시스템 페이지 견본과 2-3 비교안이 쓴다.
-# 세 갈래를 가른다:
-#   ① 브랜드 색을 아직 안 들임(AppTokens.light 의 brand: 가 AppBrand.none · 제품 코드에 쓴 곳 없음 · 목록 줄 없음) → 「해당 없음」 (걸린 줄로 세지 않는다)
+# 17번: context.brand.surface·onSurface(브랜드 색 면)를 쓴 파일이 연결 정보의 플레이스홀더 컴포넌트 목록(BRAND_PARTS) 밖에 있으면 찍는다.
+# lib/dev 는 뺀다 — 디자인 시스템 페이지 샘플과 2-3 비교안이 쓴다.
+# 세 가지 경우를 구분한다:
+#   ① 브랜드 색을 아직 안 들임(AppTokens.light 의 brand: 가 AppBrand.none · 제품 코드에 쓴 곳 없음 · 목록 줄 없음) → 「해당 없음」 (걸린 줄로 집계하지 않는다)
 #   ② 들였는데 목록 줄이 없음(brand: 가 진짜 값이거나 쓴 파일이 있는데 BRAND_PARTS 줄 없음) → 「목록 줄 없음」 (걸린 줄)
 #   ③ 목록이 있음 → 목록 밖 파일만 찍는다. 목록에 있는데 파일이 없으면 (참고)로 알린다
 NA_LIST=""
@@ -380,17 +380,17 @@ c17() {
     if [ ${#parts[@]} -gt 0 ]; then
       for p in "${parts[@]}"; do [ "$f" = "$p" ] && ok=1; done
     fi
-    [ "$ok" = 1 ] || echo "자리 부품 목록 밖: $f"
+    [ "$ok" = 1 ] || echo "플레이스홀더 컴포넌트 목록 밖: $f"
   done < "$T/brand-files.txt"
 }
 
-# 18번: 무거운 패키지(3D 등)를 연결 정보의 부품 목록(HEAVY_PARTS) 밖 파일에서 import 하면 찍는다.
+# 18번: 무거운 패키지(3D 등)를 연결 정보의 컴포넌트 목록(HEAVY_PARTS) 밖 파일에서 import 하면 찍는다.
 # 패키지 이름은 스크립트에 없다 — 연결 정보의 `HEAVY_PKGS:`(이름 목록)와 `HEAVY_PARTS:`(불러도 되는 파일 목록) 두 줄을 읽는다.
-# 대상은 lib/ 아래에서 lib/dev 를 뺀 곳 — 비교안 폴더는 무거운 패키지를 부르는 자리다. 찾는 꼴: import 'package:이름/ (큰따옴표도)
-# 세 갈래를 가른다:
-#   ① HEAVY_PKGS 줄 없음(또는 값이 비어 있음 — 비교안 단계) → 「해당 없음」 (걸린 줄로 세지 않는다)
+# 대상은 lib/ 아래에서 lib/dev 를 뺀 곳 — 비교안 폴더는 무거운 패키지를 부르는 곳이다. 찾는 형식: import 'package:이름/ (큰따옴표도)
+# 세 가지 경우를 구분한다:
+#   ① HEAVY_PKGS 줄 없음(또는 값이 비어 있음 — 비교안 단계) → 「해당 없음」 (걸린 줄로 집계하지 않는다)
 #   ② HEAVY_PKGS 는 있는데 HEAVY_PARTS 줄 없음 → 「목록 줄 없음」 (걸린 줄)
-#      비교안 폴더(lib/dev)에서만 쓰고 본 부품이 아직 없으면 `HEAVY_PARTS: (없음)`으로 적는다 — 빈 목록으로 읽는다
+#      비교안 폴더(lib/dev)에서만 쓰고 본 컴포넌트가 아직 없으면 `HEAVY_PARTS: (없음)`으로 적는다 — 빈 목록으로 읽는다
 #   ③ 두 줄이 다 있음 → 목록 밖 파일만 찍는다. 목록에 있는데 파일이 없으면 (참고)로 알린다
 c18() {
   local pkgs="${HEAVY_PKGS:-}" list="${HEAVY_PARTS:-}" haveparts=0
@@ -432,13 +432,13 @@ c18() {
     if [ ${#parts[@]} -gt 0 ]; then
       for p in "${parts[@]}"; do [ "$f" = "$p" ] && ok=1; done
     fi
-    [ "$ok" = 1 ] || echo "자리 부품 목록 밖: $f"
+    [ "$ok" = 1 ] || echo "플레이스홀더 컴포넌트 목록 밖: $f"
   done < "$T/heavy-files.txt"
 }
 
 # 19번 — 머무는 공간 팔레트(물건 제 색)가 공간 밖 화면으로 번지지 않았는가.
-# 세 갈래를 가른다:
-#   ① STAY_PALETTE 줄도 없고 DESIGN_DIR/stay/*_palette.dart 도 없음 → 「해당 없음」 (걸린 줄로 세지 않는다)
+# 세 가지 경우를 구분한다:
+#   ① STAY_PALETTE 줄도 없고 DESIGN_DIR/stay/*_palette.dart 도 없음 → 「해당 없음」 (걸린 줄로 집계하지 않는다)
 #   ② 팔레트 파일은 있는데 STAY_PALETTE 줄이나 STAY_PARTS 줄이 없음 → 「목록 줄 없음」 (걸린 줄)
 #   ③ 두 줄이 다 있음 → 팔레트를 import 하는 파일 중 목록 밖만 찍는다. 목록에 있는데 파일이 없으면 (참고)로 알린다
 # 팔레트는 이름(디렉터리/파일 이름 끝)으로 찾는다 — package: import 와 상대 경로 import 를 함께 잡는다.
@@ -496,7 +496,7 @@ c19() {
     if [ ${#parts[@]} -gt 0 ]; then
       for p in "${parts[@]}"; do [ "$f" = "$p" ] && ok=1; done
     fi
-    [ "$ok" = 1 ] || echo "공간 부품 목록 밖: $f"
+    [ "$ok" = 1 ] || echo "공간 컴포넌트 목록 밖: $f"
   done < "$T/stay-files.txt"
 }
 
@@ -524,9 +524,9 @@ run() { # 번호 이름 함수 종류(h=걸린 줄 수, v=값, s=화면 파일 �
 }
 
 run 1  "색·숫자 하드코딩 (Color·Colors·EdgeInsets·SizedBox·fontSize·Radius)" c1 h
-run 2  "1층 파일(core/design/foundation.dart) import" c2 h
+run 2  "1계층 파일(core/design/foundation.dart) import" c2 h
 run 3  "화면 폭 읽기(MediaQuery size)가 셸 밖" c3 h
-run 4  "부품 파일 ↔ 인벤토리 색인" c4 h
+run 4  "컴포넌트 파일 ↔ 인벤토리 색인" c4 h
 run 5  "제출 동작 — 한글 조합 가드 사람 확인" c5 h
 run 6  "하단 고정 요소·셸 안전 영역" c6 h
 run 7  "Theme.of 직접 사용" c7 h
@@ -539,11 +539,11 @@ run 13 "main_prod 가 lib/dev 를 부름" c13 h
 run 14 "Firebase .instance 직접 호출" c14 h
 run 15 "앱 글자 배율을 막는 코드" c15 h
 run 16 "화면에 직접 쓴 Text('…') 문구" c16 h
-run 17 "브랜드 색 면 자리 부품 밖 사용" c17 h
-run 18 "무거운 패키지 자리 부품 밖 import" c18 h
-run 19 "머무는 공간 팔레트 자리 부품 밖 import" c19 h
+run 17 "브랜드 색 면 플레이스홀더 컴포넌트 밖 사용" c17 h
+run 18 "무거운 패키지 플레이스홀더 컴포넌트 밖 import" c18 h
+run 19 "머무는 공간 팔레트 플레이스홀더 컴포넌트 밖 import" c19 h
 
 echo
-echo "걸린 검사:${HIT_LIST:- 없음} / 기준 확인이 필요한 검사: 5(걸린 곳마다 한글 조합 가드 사람 확인), 8(1 이상이어야 통과), 10(1개가 아닌 화면은 주 행동 칸과 맞대 판정) —${VAL_LIST:- 해당 없음}"
+echo "걸린 검사:${HIT_LIST:- 없음} / 기준 확인이 필요한 검사: 5(걸린 곳마다 한글 조합 가드 사람 확인), 8(1 이상이어야 통과), 10(1개가 아닌 화면은 주 행동 열과 맞대 판정) —${VAL_LIST:- 해당 없음}"
 [ -n "$NA_LIST" ] && echo "해당 없음(검사할 대상이 아직 없음 — 통과와 다르다):$NA_LIST"
 exit 0

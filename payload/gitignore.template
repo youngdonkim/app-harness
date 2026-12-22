@@ -15,7 +15,7 @@
 .pub/
 build/
 coverage/
-# fvm이 받아 둔 Flutter 본체·연결 고리. 판 정본인 .fvmrc는 올린다.
+# fvm이 받아 둔 Flutter 본체·연결 고리. 버전 기준인 .fvmrc는 올린다.
 .fvm/
 # 골든 테스트가 실패할 때 남기는 비교 그림
 test/**/failures/
@@ -38,7 +38,7 @@ ui-debug.log
 # 공개 식별값이라 올린다 — CI 빌드에 필요하다.
 
 # --- 비밀값: 앱 서명·키 파일·환경 값 ---
-# 업로드 키와 그 비밀번호 파일은 프로젝트 밖 장부 폴더(~/.config/harness/keys/)에 둔다.
+# 업로드 키와 그 비밀번호 파일은 프로젝트 밖 계정 정보 파일 폴더(~/.config/harness/keys/)에 둔다.
 # 실수로 프로젝트 안에 생겨도 올라가지 않게 막아 둔다.
 key.properties
 *.jks
@@ -65,11 +65,11 @@ fastlane/test_output/
 # 골든 비교가 실패할 때 생기는 차이 그림
 test/goldens/failures/
 
-# --- 3단계 K-스타일 이식의 나란히 비교 그림(ks_side_by_side.py가 매번 다시 만든다) ---
+# --- 3단계 K-스타일 이식의 비교 이미지(ks_side_by_side.py가 매번 다시 만든다) ---
 mvp/kstyle/compare/
 
 # --- 2단계 K-스타일 (kstyle-run.mjs setup도 같은 세 줄을 넣는다 — 있으면 건너뜀) ---
-# K-스타일 작업 자리 — 기록은 mvp/kstyle/out/ (kstyle-run.mjs import)
+# K-스타일 작업 폴더 — 기록은 mvp/kstyle/out/ (kstyle-run.mjs import)
 /out/
 # 이 컴퓨터만의 Claude Code 설정 (K-스타일 플러그인 로컬 등록)
 /.claude/settings.local.json
