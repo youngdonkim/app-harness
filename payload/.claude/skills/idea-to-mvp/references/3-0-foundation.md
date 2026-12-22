@@ -34,7 +34,7 @@ description: 3단계 맨 앞 ① Flutter 바닥 깔기. 도구 점검표와 서�
 | 항목 | 값 |
 |---|---|
 | 사람 몫 | 도구 점검표 보기(Android Studio 첫 설정과 약관·폰 USB 디버깅은 사람이 함), 아이폰 화면을 지금 볼지 고르기(맥만 — 안드로이드폰이 있으면 추천은 「나중에」), 이름 확인 한 번 |
-| 위임 | 서브 에이전트 하나(**sonnet** — 틀 복사와 판 고정, 명세가 분명한 일). 메인은 그동안 ② 주소 약속(`ROUTES.md`)을 쓴다 |
+| 위임 | 서브 에이전트 하나(**sonnet** — 템플릿 복사와 판 고정, 명세가 분명한 일). 메인은 그동안 ② 주소 약속(`ROUTES.md`)을 쓴다 |
 | 외부 리소스 | 생기지 않는다 — 계정 대조가 필요 없다 |
 
 **사람 몫이 끝나지 않아도 서브 에이전트는 멈추지 않는다.** Android SDK가 아직 없으면 안드로이드 빌드만, 아이폰을 「지금」으로 골랐는데 Xcode가 아직 없으면 iOS 빌드만 남겨 두고 나머지를 끝까지 한다. 아이폰을 「나중에」로 골랐으면 iOS 빌드는 남은 빌드가 아니라 하지 않는 일이다. 남긴 빌드는 보고의 「남은 빌드」에 적고, 사람이 「됐어」라고 하면 메인이 같은 에이전트를 이어 불러 그 빌드만 돌린다.
@@ -44,17 +44,17 @@ description: 3단계 맨 앞 ① Flutter 바닥 깔기. 도구 점검표와 서�
 - 확정한 서비스 이름·패키지 이름·Dart 패키지 이름(§2.1).
 - Flutter는 언제나 `fvm flutter …`·`fvm dart …`, Node는 `fnm exec --using=.nvmrc --`. 이미 깔린 Homebrew의 Flutter·Node를 지우거나 바꾸지 않고 셸 설정 파일을 고치지 않는다.
 - 판 고르기·ADR 기록·패키지 들이기 전 확인(§2.2 — 메인이 몇 줄 걸러 적는다).
-- 앱 뼈대 틀·서명 틀은 각 `README.md`의 순서대로 복사하고 이름만 채운다(§2.3). 루트의 기존 파일을 덮지 않는다.
+- 앱 뼈대 템플릿·서명 템플릿은 각 `README.md`의 순서대로 복사하고 이름만 채운다(§2.3). 루트의 기존 파일을 덮지 않는다.
 - 「`lib/core/design/`에 K-스타일 토큰 밖의 디자인 값 층(토큰·감싸개 부품·`docs/components.md`)을 만들지 마라 — 생김새는 ④에서 K-스타일 토큰과 골격 부품이 놓인다.」
 - §2.6 표의 「바닥」 줄(세로 고정·다크 모드 없음).
 - 아이폰 준비를 「지금」·「나중에」 중 무엇으로 골랐는지(§2.1). 「나중에」면 iOS flavor 설정까지만 하고 iOS 빌드는 하지 않는다. 아직 답이 없으면 「나중에」로 시작한다.
 - 사람 몫 도구가 없으면 그 빌드만 남기고 이어 간다.
 - 「바깥 조회(pub.dev·npm registry·공식 문서)와 내려받기에서 같은 실패 2회면 멈추고 보고하라. 401·403·404는 재시도하지 마라.」 「관리자 암호(sudo)가 필요한 명령은 돌리지 말고 명령을 보고에 적어 사람에게 넘겨라.」
 - 「시뮬레이터·폰에 앱을 띄우지 마라 — 화면 확인은 메인이 한다. 분석·테스트·빌드까지만.」 「사용자가 띄운 시뮬레이터·`flutter run`·연결된 폰은 건드리지 말고, 네가 띄운 프로세스만 끈다. 이 프로젝트 이름(`<폴더 이름> 폰`)이 아닌 시뮬레이터는 건드리지 않는다. 안드로이드·iOS 빌드는 `.claude/scripts/build-lock.sh`를 앞에 붙이고 둘을 동시에 돌리지 마라. 「다른 flutter 명령이 잠금을 풀기를 기다리는 중」이 나오면 기다린다 — 잠금 파일을 지우거나 프로세스를 끄지 않는다.」
-- 「틀이 이 판의 Flutter와 맞지 않으면 프로젝트에 복사한 파일만 고치고, `.claude/templates/`의 틀에 고칠 내용은 `[하네스 제안]` 문안(어느 틀 파일의 어느 자리를 무엇으로)으로 보고하라. 틀 자체는 고치지 마라.」 — 틀은 하네스 사본이라 여기서 고치면 다음 동기화 때 사라진다. 문안이 하네스 저장소에 반영돼야 다음 프로젝트가 같은 문제를 다시 만나지 않는다.
+- 「템플릿이 이 판의 Flutter와 맞지 않으면 프로젝트에 복사한 파일만 고치고, `.claude/templates/`의 템플릿에 고칠 내용은 `[하네스 제안]` 문안(어느 템플릿 파일의 어느 자리를 무엇으로)으로 보고하라. 템플릿 자체는 고치지 마라.」 — 템플릿은 하네스 사본이라 여기서 고치면 다음 동기화 때 사라진다. 문안이 하네스 저장소에 반영돼야 다음 프로젝트가 같은 문제를 다시 만나지 않는다.
 - 「`git checkout`·`git restore`로 파일을 되돌리지 마라. 자동 임시 저장 커밋은 정상이다.」 「전제가 다르면 멈추고 보고하라.」 「재위임 금지: 다른 에이전트를 띄우지 말고, 필요해 보이면 멈추고 보고하라.」
 
-**보고에 담을 것** — 고른 Flutter·Node 판과 근거 · 이 맥에 깐 것과 방법(원래 있던 Flutter·Node를 그대로 뒀는지) · 사람 몫으로 남은 것과 명령 · 들인 패키지(`pubspec.lock`의 판)와 안드로이드 빌드 도구 판(Gradle·안드로이드 Gradle 플러그인·Kotlin·JVM 타깃) · ADR에 적은 것 · 틀을 고친 곳 · 검사·빌드 결과와 남은 빌드.
+**보고에 담을 것** — 고른 Flutter·Node 판과 근거 · 이 맥에 깐 것과 방법(원래 있던 Flutter·Node를 그대로 뒀는지) · 사람 몫으로 남은 것과 명령 · 들인 패키지(`pubspec.lock`의 판)와 안드로이드 빌드 도구 판(Gradle·안드로이드 Gradle 플러그인·Kotlin·JVM 타깃) · ADR에 적은 것 · 템플릿을 고친 곳 · 검사·빌드 결과와 남은 빌드.
 
 ## 2. 진행 절차
 
@@ -81,7 +81,7 @@ description: 3단계 맨 앞 ① Flutter 바닥 깔기. 도구 점검표와 서�
 | Flutter SDK | 앱을 만드는 도구 본체(수백 MB) | `fvm flutter --version` | fvm이 `.fvmrc`에 적힌 판을 받는다(§2.2). Homebrew로 깔린 Flutter가 따로 있어도 그대로 두고 쓰지 않는다 |
 | Xcode + iOS 시뮬레이터 (**선택**) | iOS 빌드 도구와 가상 아이폰 | `xcodebuild -version`, `xcrun simctl list devices available` | 아래 「아이폰 준비는 선택이다」대로 한 번 묻는다. 「나중에」면 깔지 않고 지나간다 |
 | CocoaPods(없을 수 있음) | 옛 방식의 iOS 플러그인 묶음 도구. 최신 Firebase Apple SDK는 CocoaPods 배포를 끝내고 Swift Package Manager(Xcode의 패키지 관리 도구)로만 나오며, Flutter도 SPM이 기본이다. SPM을 지원하지 않는 플러그인이 생겼을 때만 필요하다 | `pod --version` | 지금은 깔지 않는다. 그런 플러그인이 생겼을 때 AI가 `brew install cocoapods`로 깐다 |
-| xcodeproj(Ruby 도구) | Xcode 프로젝트 파일을 고치는 도구. 앱 뼈대 틀의 iOS flavor 스크립트가 쓴다 | `ruby -e 'require "xcodeproj"; puts Xcodeproj::VERSION'` | AI가 `gem install --user-install xcodeproj`로 깐다 — 사용자 폴더에 깔아 관리자 암호가 필요 없다 |
+| xcodeproj(Ruby 도구) | Xcode 프로젝트 파일을 고치는 도구. 앱 뼈대 템플릿의 iOS flavor 스크립트가 쓴다 | `ruby -e 'require "xcodeproj"; puts Xcodeproj::VERSION'` | AI가 `gem install --user-install xcodeproj`로 깐다 — 사용자 폴더에 깔아 관리자 암호가 필요 없다 |
 | Android Studio + Android SDK | 안드로이드 빌드 도구. Android Studio 안에 자바 실행기(JDK)도 들어 있다 | `fvm flutter doctor` | **AI가 묻고 깐다**(수 GB) — 허락하면 `brew install --cask android-studio`. 첫 설정과 약관은 **사람 몫** — 아래 「Android Studio 준비」 |
 | JDK(자바) | 안드로이드 빌드 도구(Gradle)가 쓴다. 지도 패키지가 높은 판을 요구해서, CI(`.github/workflows/ci.yml`의 `java-version`)와 같은 판 이상이어야 한다 | `fvm flutter doctor -v`의 Java 줄 | Android Studio에 든 것을 쓴다. 판이 낮으면 Android Studio를 최신으로 올린다 |
 | 실제 안드로이드폰 | 개발 기기. USB로 연결한다 | `fvm flutter devices`에 보이는지 | **사람 몫** — 아래 「안드로이드폰 준비」 |
@@ -201,7 +201,7 @@ AI는 `fvm flutter devices`로 폰이 보이는지 확인한다. 폰은 ④ 이�
 | 화면 이동 | go_router — 화면 하나 = 경로 하나 |
 | 3단계 저장 | `shared_preferences`(기기 안 이름=값 저장소)에 JSON으로 |
 | 백엔드 | FlutterFire(Firebase 공식 Flutter 플러그인 모음) — 4단계에서 붙인다 |
-| 오류 모양 | `Result<T>` + `AppError` — 앱 뼈대 틀이 깐다 |
+| 오류 모양 | `Result<T>` + `AppError` — 앱 뼈대 템플릿이 깐다 |
 | 다국어 | Flutter 공식 다국어(`flutter_localizations` + `.arb` 문구 파일). 문구 파일 구조는 처음부터 두고, 넣는 말은 한국어뿐이다 |
 | 린트 | `flutter_lints` + `riverpod_lint` |
 | 테스트 | `flutter_test`(내장) + `integration_test` |
@@ -252,7 +252,7 @@ AI는 `fvm flutter devices`로 폰이 보이는지 확인한다. 폰은 ④ 이�
        | jq -r --arg t "$(date +%F)" 'to_entries[] | select(.value.lts != null and .value.lts <= $t and .value."end" > $t) | "\(.key) LTS 시작 \(.value.lts) 지원 끝 \(.value."end")"'
      ```
 
-2. **`.nvmrc`** — 루트에 주 판 숫자 한 줄을 적어 git에 올린다. CI의 Node 단계가 이 파일을 읽는다. `package.json`은 지금 만들지 않는다 — 4단계 준비에서 앱 뼈대 틀의 backend 묶음이 넣는다.
+2. **`.nvmrc`** — 루트에 주 판 숫자 한 줄을 적어 git에 올린다. CI의 Node 단계가 이 파일을 읽는다. `package.json`은 지금 만들지 않는다 — 4단계 준비에서 앱 뼈대 템플릿의 backend 묶음이 넣는다.
 3. **fnm으로 받기 — 묻지 않고 한다.** fnm(Node 판 관리 도구 — 여러 판을 깔아 두고 명령마다 골라 쓰게 해 주는 프로그램)으로 이 프로젝트의 판만 받는다. 원래 있던 Node·Homebrew는 지우지도 바꾸지도 않는다.
    - **fnm 깔기** — `fnm --version`(또는 `~/.local/share/fnm/fnm --version`)이 되면 건너뛴다. Homebrew가 있으면 `brew install fnm`. 그것이 실패하거나 Homebrew가 없으면 fnm 공식 GitHub 릴리스의 실행 파일을 사용자 폴더에 푼다(관리자 암호 창이 뜨지 않는다).
 
@@ -273,20 +273,20 @@ AI는 `fvm flutter devices`로 폰이 보이는지 확인한다. 폰은 ④ 이�
 
 ### 2.3 앱 뼈대 — flavor 둘·서명·다국어·라우터·Result
 
-앱 뼈대 틀 `.claude/templates/firebase/README.md` §3의 ①~⑩을 그대로 하고, ⑪은 ④ 이식 준비로 미룬다. 넣는 순서·파일·채울 자리는 틀 README와 서명 틀 `.claude/templates/android-signing/README.md`가 정본이다. 이 절은 지킬 것만 적는다.
+앱 뼈대 템플릿 `.claude/templates/firebase/README.md` §3의 ①~⑩을 그대로 하고, ⑪은 ④ 이식 준비로 미룬다. 넣는 순서·파일·채울 자리는 템플릿 README와 서명 템플릿 `.claude/templates/android-signing/README.md`가 정본이다. 이 절은 지킬 것만 적는다.
 
 1. **앱을 만든다** — `fvm flutter create --org <패키지 앞부분> --project-name <Dart 패키지 이름> --platforms android,ios .` 값은 §2.1에서 확정한 것이다. 예를 들어 패키지 이름이 `app.example`이면 `--org app --project-name example`이다.
-2. **견본 둘 지우기 → app 묶음(`apply.sh app`) → 패키지** — 패키지는 판 숫자를 적지 않고 `pub add`가 고르게 둔다. 틀 ④의 목록에 더해:
+2. **견본 둘 지우기 → app 묶음(`apply.sh app`) → 패키지** — 패키지는 판 숫자를 적지 않고 `pub add`가 고르게 둔다. 템플릿 ④의 목록에 더해:
 
    ```bash
    fvm flutter pub add shared_preferences flutter_svg
    fvm flutter pub add dev:riverpod_lint
    ```
 
-   **Flutter 3.50부터 Material은 `material_ui` 패키지다 — 틀은 `package:material_ui/material_ui.dart`로 import한다**(`flutter/material.dart`는 deprecated 경고, 앱 뼈대와 섞으면 ko 로캘 Material 문구를 못 찾는다. 2026-12-14 실측, Flutter 3.50.3).
+   **Flutter 3.50부터 Material은 `material_ui` 패키지다 — 템플릿은 `package:material_ui/material_ui.dart`로 import한다**(`flutter/material.dart`는 deprecated 경고, 앱 뼈대와 섞으면 ko 로캘 Material 문구를 못 찾는다. 2026-12-14 실측, Flutter 3.50.3).
    `riverpod_lint`는 `analysis_options.yaml` **맨 위 `plugins:`**(analyzer 밖)에 `riverpod_lint: ^<판>`으로 붙인다 — `analyzer:` 아래 목록형(`- riverpod_lint`)은 `analysis_options_deprecated_plugins` 경고가 나고 린트가 아예 돌지 않는다(일부러 `avoid_public_notifier_properties`에 걸린 코드로 확인, 2026-12-14 실측, Flutter 3.50.3 · riverpod_lint 3.2.0). 맨 위 `plugins:` 형은 `fvm flutter analyze`와 `fvm dart analyze` 둘 다에서 돌고 경고도 없다. 이전 판(3.47, 2026-10 실측)은 목록형이 `dart analyze`에서만 돌았다 — 그래서 이 하네스의 모든 분석 자리는 두 명령을 함께 돌린다. `flutter_lints`는 `flutter create`가 이미 넣는다.
 3. **상태 흉내 파일(⑤ — app 묶음이 이미 넣음) → pubspec·analysis_options(⑥) → 안드로이드 flavor(⑦) → 서명(⑧) → iOS flavor(⑨)** — 상태 흉내는 §2.5. 업로드 키는 지금 만들지 않는다(키가 없으면 개발용 서명으로 빌드된다 — 플레이 준비 `4-0-backend-prep.md` §3.7에서 만든다). iOS flavor는 `ruby tool/ios_flavors.rb <패키지 이름> <서비스 이름>` — xcodeproj가 없으면 §2.1 표대로 깐다.
-4. **만들고 검사(⑩)** — 틀의 명령 전부. 아이폰을 「나중에」로 골랐으면 `build ios` 두 줄은 뺀다. 안드로이드 빌드는 Android SDK가, iOS 빌드는 Xcode가 있어야 하니, 없으면 그 빌드만 「남은 빌드」로 보고한다.
+4. **만들고 검사(⑩)** — 템플릿의 명령 전부. 아이폰을 「나중에」로 골랐으면 `build ios` 두 줄은 뺀다. 안드로이드 빌드는 Android SDK가, iOS 빌드는 Xcode가 있어야 하니, 없으면 그 빌드만 「남은 빌드」로 보고한다.
 5. **⑪은 미룬다** — 테마(`buildKsTheme`)는 ④ 이식 준비가 K-스타일 토큰을 놓은 뒤 `app.dart`에 잇는다. 라우터의 첫 화면 자리는 ④가 첫 화면을 옮길 때 바꾼다.
 
 **루트에 이미 있는 파일을 덮지 않는다** — 루트에는 `AGENTS.md`·`CLAUDE.md`·`README.md`·`mvp/`·`docs/`·`.claude/`·`.github/`·`.gitignore`가 이미 있다. `flutter create`는 이미 있는 파일을 덮지 않고 건너뛴다. 그래서 Flutter가 넣으려던 무시 목록 줄이 빠진다. 같은 명령을 임시 폴더에서 한 번 더 돌려 만든 `.gitignore`의 줄을 루트 `.gitignore`에 합친다(이미 있는 줄은 그대로 둔다). 그 밖에 겹치는 파일을 덮어야 할 것 같으면 멈추고 보고한다.
@@ -327,7 +327,7 @@ AI는 `fvm flutter devices`로 폰이 보이는지 확인한다. 폰은 ④ 이�
    - **이미 같은 이름이 있으면 새로 만들지 않고 그것을 쓴다** — 위 명령이 이름을 먼저 찾아본다. 같은 이름이 둘 이상 생기면 `flutter run -d`가 하나를 고르지 못하니, 하나만 남기도록 사람에게 알린다(AI가 지우지 않는다).
    - **이후 모든 실행 명령은 이 이름으로 기기를 부른다** — `flutter run -d "<폴더 이름> 폰"`처럼 쓴다. iOS 시뮬레이터 조작 도구를 쓸 때도 이 이름을 기기 이름(`device`)으로 넘긴다. 기기를 안 정하면 도구가 다른 프로젝트의 시뮬레이터를 고를 수 있다.
    - **꺼진 시뮬레이터는 `flutter run`이 찾지 못한다** — 띄우기 전에 켠다: `xcrun simctl boot "$NAME 폰" 2>/dev/null; open -a Simulator`(이미 켜져 있으면 첫 명령은 아무 일도 하지 않는다).
-   - **다른 프로젝트 이름의 시뮬레이터는 건드리지 않는다** — 켜기·끄기·지우기·앱 깔기 모두다(`AGENTS.md` 「검증」).
+   - **다른 프로젝트 이름의 시뮬레이터는 건드리지 않는다** — 켜기·끄기·지우기·앱 깔기 모두다(`docs/device-check.md` §2).
 2. **안드로이드폰** — 사람이 §2.1 「안드로이드폰 준비」를 마쳤으면 `fvm flutter devices`에 폰이 보인다. 보이지 않으면 케이블(충전 전용 케이블이 아닌지)과 폰의 허용 창을 다시 보도록 안내한다.
 3. **아이폰(맥이고 Xcode가 있을 때만)** — 사람 몫 넷을 한 단계씩 안내한다. ① 아이폰을 맥에 연결하고 아이폰에서 「신뢰」를 누른다. ② 아이폰 「설정 → 개인정보 보호 및 보안 → 개발자 모드」를 켠다. ③ `open ios/Runner.xcworkspace`로 연 Xcode의 「Settings → Accounts」에서 본인 애플 계정으로 로그인한다. ④ 「Runner → Signing & Capabilities」의 `dev` 설정에서 Team을 자기 이름으로 고른다. 그다음 AI가 아래 3번째 명령으로 깐다.
    - 무료 애플 계정으로도 자기 아이폰에는 깔 수 있다. 깐 앱은 **7일 뒤 열리지 않아** 다시 깔아야 하고, 한 기기에 세 개까지다(애플 「Choosing a Membership」).
@@ -341,15 +341,15 @@ AI는 `fvm flutter devices`로 폰이 보이는지 확인한다. 폰은 ④ 이�
    fvm flutter run --release --flavor dev -t lib/main_dev.dart -d <아이폰 이름>    # 맥에 연결한 아이폰(--release가 없으면 케이블을 뺀 뒤 홈 화면에서 열리지 않는다)
    ```
 
-   폰 이름·ID는 `fvm flutter devices`의 둘째 칸이다. **안드로이드폰은 한 번에 한 세션만 쓴다** — 한 맥에서 여러 프로젝트 세션이 돌면 사람이 「지금 폰은 어느 세션이 쓴다」고 정하고, 다른 세션은 시뮬레이터로만 보거나, 시뮬레이터가 없으면 차례를 기다린다(`AGENTS.md` 「검증」).
-5. **고친 것이 화면에 들어가는 길** — 코드를 고치면 반영하는 방법이 종류마다 다르다(핫 리로드 `r`, 핫 리스타트 `R`, 다시 빌드). 그 표는 `AGENTS.md` 「검증」 절에 있고, AI는 작업을 끝낼 때마다 그 표대로 「이제 무엇을 누르면 보이는지」 알린다.
+   폰 이름·ID는 `fvm flutter devices`의 둘째 칸이다. **안드로이드폰은 한 번에 한 세션만 쓴다** — 한 맥에서 여러 프로젝트 세션이 돌면 사람이 「지금 폰은 어느 세션이 쓴다」고 정하고, 다른 세션은 시뮬레이터로만 보거나, 시뮬레이터가 없으면 차례를 기다린다(`docs/device-check.md` §2).
+5. **고친 것이 화면에 들어가는 길** — 코드를 고치면 반영하는 방법이 종류마다 다르다(핫 리로드 `r`, 핫 리스타트 `R`, 다시 빌드). 그 표는 `docs/device-check.md` §3에 있고, AI는 작업을 끝낼 때마다 그 표대로 「이제 무엇을 누르면 보이는지」 알린다.
 
 ### 2.5 상태 흉내 — `?state=`
 
-같은 화면의 다른 모습(빈 화면·오류·완료·시트 열림 …)을 개발용 앱에서 주소 하나로 바로 여는 장치다. 앱 뼈대 틀이 넣는 그대로 쓰고 새 표시(`?ks=` 같은)를 만들지 않는다.
+같은 화면의 다른 모습(빈 화면·오류·완료·시트 열림 …)을 개발용 앱에서 주소 하나로 바로 여는 장치다. 앱 뼈대 템플릿이 넣는 그대로 쓰고 새 표시(`?ks=` 같은)를 만들지 않는다.
 
-- `lib/core/dev_state/dev_state.dart` — 앱 뼈대 틀의 app 묶음이 함께 넣는다(틀 README §3 ⑤).
-- `lib/dev/dev_route_state.dart`(앱 뼈대 틀) — 개발용 진입점만 넘기는 덮어쓰기. 주소의 `?state=` 값을 두 곳에 넣는다.
+- `lib/core/dev_state/dev_state.dart` — 앱 뼈대 템플릿의 app 묶음이 함께 넣는다(템플릿 README §3 ⑤).
+- `lib/dev/dev_route_state.dart`(앱 뼈대 템플릿) — 개발용 진입점만 넘기는 덮어쓰기. 주소의 `?state=` 값을 두 곳에 넣는다.
   - `devStateProvider` — `empty`·`loading`·`error`·`forbidden` 넷. 저장·조회 코드가 함수 맨 앞의 `devStateAnswer`로 답한다(빈 결과·끝나지 않는 응답·실패).
   - `devViewProvider` — `?state=` 값 그대로. 화면이 스스로 그리는 모습(시트를 연 채로·입력 오류를 띄운 채로 등)을 화면이 읽는다.
 - 실서비스 진입점은 덮어쓰기를 넘기지 않아 늘 꺼져 있다 — 라우터 테스트(`test/app/router_test.dart`)가 본다.
@@ -382,18 +382,18 @@ K-스타일 HTML은 폰 크기 웹 화면이라 앱에만 있는 동작이 그�
 | 글자 크기(기기 설정) | 따른다 — 막거나 낮게 묶지 않는다. 2.0배까지 넘치지 않게(넘침 테스트) | 골격(높이를 고정하지 않음) · 이식 |
 | 어두운 화면(다크 모드) | 없음 — 밝은 테마 하나(K-스타일 원본이 밝은 화면만) | 바닥(`theme`만 두고 `darkTheme`을 두지 않음) |
 | 스크롤 끝 | 기기 기본(안드로이드 늘어남, iOS 튕김) | 골격 |
-| 앱 이름·아이콘 | 이름은 flavor마다(개발용 「<앱 이름> 개발」 — 앱 뼈대 틀). 아이콘은 Flutter 기본 그림 그대로 두고, 플레이에 올리기 전에 사람과 정한다 | 바닥 |
+| 앱 이름·아이콘 | 이름은 flavor마다(개발용 「<앱 이름> 개발」 — 앱 뼈대 템플릿). 아이콘은 Flutter 기본 그림 그대로 두고, 플레이에 올리기 전에 사람과 정한다 | 바닥 |
 
 ## 3. 완료 체크리스트
 
 - [ ] **도구 점검표** (§2.1) — 지금 필요한 도구의 확인 결과를 한 표로 보여 줬다. AI가 깔 수 있는 것은 묻지 않고 깔았고, Android Studio는 묻고 깔았고, 깐 것을 결과 표로 알렸다. 사람 몫(Android Studio 첫 설정과 약관, 폰의 USB 디버깅)을 한 단계씩 안내했다. 맥이면 아이폰을 지금 볼지 한 번 물었다(이미 준비돼 있으면 묻지 않음). 「지금」이면 남은 저장 공간을 먼저 쟀고, Xcode가 4단계에 필요한 판보다 낮으면 「4단계 전에 업데이트」를 알렸다.
 - [ ] **이름 확정** (§2.1) — 서비스 이름·패키지 이름·Dart 패키지 이름을 사용자에게 확인받아 `mvp/adr.md`에 적었고, `AGENTS.md` 「앱 패키지 이름」 줄이 같다.
 - [ ] **판** (§2.2) — `.fvmrc`·`.nvmrc`가 있고 `fvm flutter --version`·`fnm exec --using=.nvmrc -- node -v`가 그 판. `.fvm/`은 무시 목록에 있다. `pubspec.yaml`의 `environment`가 같은 판에 맞다. 원래 있던 Flutter·Node·셸 설정은 그대로. ADR에 판·근거·안드로이드 빌드 도구 넷·`flutter_svg` 확인 결과.
-- [ ] **앱 뼈대** (§2.3) — 앱 뼈대 틀 README §3 ①~⑩. 진입점 `main_dev.dart`·`main_prod.dart`, flavor `dev`·`prod`(안드로이드·iOS), 서명 자리, `shared_preferences`·`flutter_svg`·`riverpod_lint`. 루트에 원래 있던 파일을 덮지 않았고, Flutter의 무시 목록 줄을 합쳤다. `pubspec.lock`·생성 파일이 git에 있다. K-스타일 토큰 밖의 디자인 값 층은 **없다**.
+- [ ] **앱 뼈대** (§2.3) — 앱 뼈대 템플릿 README §3 ①~⑩. 진입점 `main_dev.dart`·`main_prod.dart`, flavor `dev`·`prod`(안드로이드·iOS), 서명 자리, `shared_preferences`·`flutter_svg`·`riverpod_lint`. 루트에 원래 있던 파일을 덮지 않았고, Flutter의 무시 목록 줄을 합쳤다. `pubspec.lock`·생성 파일이 git에 있다. K-스타일 토큰 밖의 디자인 값 층은 **없다**.
 - [ ] **개발 기기** (§2.4) — 가진 기기에 맞춰 「무엇으로 보나」 표에서 골랐다. 쓸 폰이 보이거나 사람에게 안내했다. 윈도우 + 아이폰이면 4단계부터 안드로이드폰이 필요하다고 알렸다. 아이폰을 「지금」으로 골랐으면 iOS 시뮬레이터 런타임이 있고 `<폴더 이름> 폰` 시뮬레이터가 하나 보인다.
 - [ ] **상태 흉내** (§2.5) — `dev_state.dart`(`devViewProvider` 포함)와 `dev_route_state.dart`, 라우터 테스트 통과.
 - [ ] **앱 동작 기본값** (§2.6) — 「바닥」 줄(세로 고정·다크 모드 없음·flavor별 앱 이름)이 코드에 있다. 「셸」 줄은 ④ 이식 준비에서 확인한다.
-- [ ] **화면 밖 검사** — 앱 뼈대 틀 README §3 ⑩의 명령이 통과했다(남은 빌드는 사람이 마친 뒤 통과).
+- [ ] **화면 밖 검사** — 앱 뼈대 템플릿 README §3 ⑩의 명령이 통과했다(남은 빌드는 사람이 마친 뒤 통과).
 - [ ] **단계 이름표** — `.claude/scripts/stage-tag.sh 3-0 "3단계 바닥 깔기 끝"`(SKILL.md §3.2).
 
 ## 4. 사용자 응대 톤

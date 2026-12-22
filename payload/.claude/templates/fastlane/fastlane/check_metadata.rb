@@ -17,7 +17,7 @@ module MetadataCheck
     "full_description.txt" => 4000
   }.freeze
   CHANGELOG_LIMIT = 500
-  # 틀에 남은 자리 표시 — 「<앱 이름>」·「__PACKAGE_NAME__」 같은 꼴
+  # 템플릿에 남은 자리 표시 — 「<앱 이름>」·「__PACKAGE_NAME__」 같은 꼴
   PLACEHOLDER = /<[^<>\n]{1,40}>|__[A-Z_]+__/.freeze
 
   module_function
@@ -43,7 +43,7 @@ module MetadataCheck
         text = File.read(path, encoding: "UTF-8").strip
         problems << "#{loc}/#{name} 비어 있음" if text.empty?
         problems << "#{loc}/#{name} #{text.length}자 — 한도 #{limit}자" if text.length > limit
-        problems << "#{loc}/#{name} 틀의 자리 표시가 남음: #{text[PLACEHOLDER]}" if text.match?(PLACEHOLDER)
+        problems << "#{loc}/#{name} 템플릿의 자리 표시가 남음: #{text[PLACEHOLDER]}" if text.match?(PLACEHOLDER)
       end
 
       changelogs = File.join(dir, "changelogs")
@@ -51,7 +51,7 @@ module MetadataCheck
         text = File.read(path, encoding: "UTF-8").strip
         rel = "#{loc}/changelogs/#{File.basename(path)}"
         problems << "#{rel} #{text.length}자 — 한도 #{CHANGELOG_LIMIT}자" if text.length > CHANGELOG_LIMIT
-        problems << "#{rel} 틀의 자리 표시가 남음" if text.match?(PLACEHOLDER)
+        problems << "#{rel} 템플릿의 자리 표시가 남음" if text.match?(PLACEHOLDER)
       end
       if version_code
         path = File.join(changelogs, "#{version_code}.txt")

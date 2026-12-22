@@ -5,7 +5,7 @@
 #   5  `onSubmitted`·`onEditingComplete`·`TextInputAction.done/send/search`를 쓰는 곳을 찍는다 — 걸린 곳마다 열어
 #      한글 조합 중 제출을 막았는지 확인한다(`3-flutter-quality.md` 「한국어라서 챙길 것」).
 #   13 `lib/main_prod.dart`와 그것이 부르는 파일이 `lib/dev/`를 import하는 곳 0건 — 실서비스 앱에 개발용 코드가 안 들어가게.
-#   14 `lib/features`·`lib/shared`에서 Firebase `.instance` 직접 호출 0건 — Firebase 객체는 provider로 받는다(앱 뼈대 틀 README §1).
+#   14 `lib/features`·`lib/shared`에서 Firebase `.instance` 직접 호출 0건 — Firebase 객체는 provider로 받는다(앱 뼈대 템플릿 README §1).
 #   15 앱 글자 배율을 막는 코드(`TextScaler.noScaling`·`textScaleFactor`·`MediaQuery.withNoTextScaling`·`TextScaler.linear(1)`) 0건
 #      (`ui/`·`lib/app/` 포함) — `3-flutter-quality.md` Q16.
 #   16 화면·부품에 글자를 직접 쓴 `Text('…')`·`Text("…")` 0건 (`lib/features`·`lib/shared/components`·`lib/app`, `ui/`·`lib/dev` 제외)

@@ -146,7 +146,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 - **서브에이전트(subagent)** — 특정 일만 전담하는 **보조 AI**입니다. 본 대화와 따로 떨어져 일하기 때문에, 긴 작업을 맡겨도 본 대화가 지저분해지지 않습니다. 대개 스킬이 알아서 호출하므로 사용자가 직접 부를 일은 적습니다.
 - **훅(hook)** — 정해진 순간마다 **자동으로 실행되는 규칙**입니다. 사용자가 부르지 않아도 걸립니다. 예: main에 직접 올리거나 강제로 덮으려 하면 막고, 답변이 끝날 때마다 작업 내용을 자동 저장합니다.
 
-이 세 부품 말고 **규칙·설정 파일과 틀**도 하네스에 들어 있습니다 — Claude가 항상 지킬 규칙(`AGENTS.md`), 특정 파일을 다룰 때만 적용되는 세부 규칙(`.claude/rules/`), 훅을 작동시키는 등록 설정(`.claude/settings.json`에 합쳐집니다), 단계마다 프로젝트에 펼쳐 넣는 코드·설정 틀(`.claude/templates/`) 같은 것들입니다. 전체 목록은 [§5.3](#53-프로젝트에-무엇이-생기나)에 있습니다.
+이 세 부품 말고 **규칙·설정 파일과 템플릿**도 하네스에 들어 있습니다 — Claude가 항상 지킬 규칙(`AGENTS.md`), 특정 파일을 다룰 때만 적용되는 세부 규칙(`.claude/rules/`), 훅을 작동시키는 등록 설정(`.claude/settings.json`에 합쳐집니다), 단계마다 프로젝트에 펼쳐 넣는 코드·설정 템플릿(`.claude/templates/`) 같은 것들입니다. 전체 목록은 [§5.3](#53-프로젝트에-무엇이-생기나)에 있습니다.
 
 ### 3.3 어떻게 전해지나 — 파일 복사
 
@@ -187,7 +187,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 | 훅 | `auto-wip-commit` | 응답이 끝날 때마다 로컬 main(작업 폴더면 그 폴더의 브랜치)에 진행 중 커밋(wip)을 자동 생성. 이름이 비밀 파일 꼴(`.env`·`*.key`·`*.pem`·`credentials.json` 등)인 파일은 커밋에서 뺌. 커밋 전에 `doc-sync-stop`을 먼저 부름 |
 | 훅 | `doc-sync-notify` · `doc-sync-stop` | 기획서·정책 문서·프로젝트 규칙의 사본 자리처럼 한 사실의 정본(`.claude/doc-graph.json`에 적힌 자리)을 고치면, 고친 직후 함께 볼 곳을 AI에게 알리고, 답을 마치기 직전 그 짝이 함께 고쳐졌는지(또는 「고칠 필요 없음」 이유가 남았는지) 확인해 한 번 막습니다. 남은 기록은 `doc-sync.sh report`가 최종 보고 표로 만듭니다 |
 
-위 표는 부품(스킬·서브에이전트·훅)만 담았고, 함께 복사되는 규칙·설정 파일과 틀은 [§5.3](#53-프로젝트에-무엇이-생기나)에 정리돼 있습니다.
+위 표는 부품(스킬·서브에이전트·훅)만 담았고, 함께 복사되는 규칙·설정 파일과 템플릿은 [§5.3](#53-프로젝트에-무엇이-생기나)에 정리돼 있습니다.
 
 용어 참고 — **PR(Pull Request)**은 "내가 고친 걸 본체에 반영해 달라"고 올리는 제안입니다. 팀원이 보낼 때만 씁니다. **CI(Continuous Integration)**는 GitHub main에 올라온 커밋과 팀원 PR이 깨지지 않았는지 GitHub이 자동으로 검사하는 절차입니다. **wip(work in progress)**는 아직 끝나지 않은 진행 중 상태를 뜻합니다.
 
@@ -223,10 +223,12 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 - **`.claude/skills/`·`.claude/agents/`·`.claude/hooks/`** — 세션을 열 때 등록돼 스킬·서브에이전트·훅이 작동합니다. 스킬 본문은 부를 때마다 읽어서 고치면 다음 호출부터 바로 반영되고, 에이전트 정의는 응답을 한 번 끝낸 다음 턴부터, 훅은 바뀐 다음 명령부터 지금 세션에 잡힙니다([§6.3](#63-언제부터-적용되나)).
 - **`.claude/scripts/`** — 실행기 `with-owner.sh`(gh·Firebase CLI·fastlane처럼 키가 필요한 명령을 이 컴퓨터의 계정 장부 키로 돌립니다)와 3단계 내보내기 전 디자인 규칙 검사 `design-check.sh`, 빌드 잠금 `build-lock.sh`(한 맥에서 여러 프로젝트가 돌 때 안드로이드·iOS 빌드와 골든 테스트를 맥 전체에서 한 번에 하나만 돌립니다), 하네스 받기 `harness-fetch.sh`(적용·동기화할 때 GitHub main을 임시 폴더에 받아 검사하고, 다 쓰면 지웁니다), 그리고 단계 이름표 `stage-tag.sh`(idea-to-mvp 단계가 끝날 때와 판을 고르기 직전에 지금 모습을 커밋하고 `stage/<이름>` 태그를 붙여 GitHub에 올립니다 — 나중에 그때 모습으로 돌아가 볼 수 있습니다), 출시판 덮어 설치 `android-release-check.sh`(지난 APK를 `build/release-check/`에 남기고, 출시판을 빌드해 연결한 안드로이드폰에 덮어 설치한 뒤 켭니다 — 서명이 달라도 앱을 지우지 않고 멈춥니다), 웹으로 보며 고치기 `web-preview.sh`(앱을 브라우저에 띄워 고친 것을 바로 반영합니다 — 같은 와이파이의 폰 브라우저로도 볼 수 있습니다), K-스타일 도구 `kstyle-run.mjs`(2단계 시안 준비·해제·가져오기)·`kstyle-tools-check.sh`(2단계 도구 확인)·`kstyle-sync.sh`(하네스 저장소 전용 — 플러그인 새 판 바꿔 끼우기).
 - **`.claude/rules/`** — 특정 종류의 파일을 다룰 때만 적용되는 세부 규칙 모음(문서 작성 규칙·보안 기본 규칙).
-- **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), K-스타일 시안을 Flutter로 옮기는 틀(`kstyle-flutter/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
+- **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 템플릿입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), K-스타일 시안을 Flutter로 옮기는 템플릿(`kstyle-flutter/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
 - **`docs/git-workflow.md`** — 훅과 `sync-main`이 따르는 git 작업 흐름, 작업 폴더·급한 고침, 되돌리기를 사람이 읽으라고 정리해 둔 문서.
 - **`docs/account-check.md`** — 계정 확인 절차와 서비스별 함정. 첫 push·첫 배포·4단계 준비(4-0) 직전에 읽습니다.
 - **`docs/delegation.md`** — Claude가 서브에이전트에 일을 맡기기 전에 읽는 점검표.
+- **`docs/device-check.md`** — 폰·시뮬레이터·빌드 쓰는 법과, 고친 것을 화면에 반영하는 법.
+- **`docs/writing.md`** — 사용자가 읽는 글을 쓸 때의 예시와 점검표.
 - **`docs/doc-map.html`** — 문서 관계도. 어느 문서가 무엇을 보고 만들어지고, 한 사실의 정본이 어디이며 고치면 어디를 함께 보는지 한 페이지로 봅니다. 자료는 `.claude/doc-graph.json`이고, 프로젝트에서 `bash .claude/scripts/doc-sync.sh map`을 돌리면 「이 프로젝트에 지금 있는 것」 표시까지 넣은 판을 만듭니다.
 - **`.github/workflows/ci.yml`** — GitHub main에 올라온 커밋과 팀원 PR에서 도는 검사. `sync-main`이 같은 검사를 보내기 전에 이 맥에서 먼저 돌립니다. 앱 코드는 형식·정적 분석·테스트·개발용 빌드, 서버 함수는 린트·빌드·테스트, 보안 규칙은 에뮬레이터 안 규칙 테스트를 돌립니다.
 - **`.gitignore`** — 원본의 `gitignore.template`에서 만듭니다. Flutter·Firebase 빌드 찌꺼기와 업로드 키(`*.jks`·`key.properties`)·서비스 계정 키 같은 비밀 파일을 git에서 막는 줄이 들어 있습니다. 이미 있으면 빠진 줄만 끝에 덧붙입니다.
@@ -280,7 +282,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 3. **`/clear`** — 동기화로 바뀐 `AGENTS.md`는 컴팩션이나 `/clear`부터 반영됩니다([§6.3](#63-언제부터-적용되나)).
 4. **"보내줘"** — 동기화 보고를 확인한 뒤 말하면 `/sync-main`이 GitHub main에 올립니다(팀원이면 PR).
 
-**시작하기 전에 프로젝트 쪽에도 확인하는 조건이 하나 있습니다.** 동기화는 프로젝트에 있는 하네스 파일(`.claude/`·`docs/git-workflow.md`·`docs/account-check.md`·`docs/delegation.md`·`docs/doc-map.html`·`.github/workflows/ci.yml`)을 최신 원본 내용으로 덮어씁니다. 그래서 `/project-init`은 시작하기 전에 이 자리에 커밋 안 된 변경이 있는지 먼저 보고, 있으면 멈춘 뒤 커밋하거나 되돌려 달라고 물어봅니다. 이 검사는 저 자리에만 해당합니다 — 프로젝트의 다른 파일(`lib/` 등)에 커밋 안 된 작업이 남아 있는 건 상관없습니다.
+**시작하기 전에 프로젝트 쪽에도 확인하는 조건이 하나 있습니다.** 동기화는 프로젝트에 있는 하네스 파일(`.claude/`·`docs/git-workflow.md`·`docs/account-check.md`·`docs/delegation.md`·`docs/device-check.md`·`docs/writing.md`·`docs/doc-map.html`·`.github/workflows/ci.yml`)을 최신 원본 내용으로 덮어씁니다. 그래서 `/project-init`은 시작하기 전에 이 자리에 커밋 안 된 변경이 있는지 먼저 보고, 있으면 멈춘 뒤 커밋하거나 되돌려 달라고 물어봅니다. 이 검사는 저 자리에만 해당합니다 — 프로젝트의 다른 파일(`lib/` 등)에 커밋 안 된 작업이 남아 있는 건 상관없습니다.
 
 파일별 비교 결과는 이렇게 처리됩니다.
 
@@ -291,7 +293,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 예외가 둘 있습니다.
 
 - **`AGENTS.md`** — 프로젝트마다 고유한 내용(서비스 정의·타겟·계정 표·앱 패키지 이름, 직접 덧붙인 규칙)이 담긴 파일이라 덮어쓰지 않고 **합칩니다** — 원본에서 온 공용 문구와 구조만 비교해 최신으로 맞춘 안을 보여 준 뒤, 확인을 받고 반영합니다. 하네스는 `<!-- BEGIN:project-rules -->` 구역만 관리하고 나머지는 건드리지 않습니다.
-- **`.gitignore`** — 프로젝트 파일이라 덮어쓰지 않고, 원본 틀에 새로 생긴 줄만 끝에 덧붙입니다.
+- **`.gitignore`** — 프로젝트 파일이라 덮어쓰지 않고, 원본 템플릿에 새로 생긴 줄만 끝에 덧붙입니다.
 
 **옛 원본에서 넘어오는 첫 동기화** — 버전 표시 파일의 커밋이 이 저장소 이력에 없는 프로젝트(이 저장소가 생기기 전의 하네스를 쓰던 프로젝트)는, 옛 버전과 대조할 수 없어 달라진 파일이 전부 「손본 흔적인지 모름」이 됩니다. 그래서 파일마다 묻기 전에 달라진 파일 목록을 한 번에 보여 주고 「전부 원본으로 교체」와 「하나씩 고르기」 가운데 고르게 합니다. 이때도 `mvp/`·`lib/`·`.claude/owner`와 `AGENTS.md`의 프로젝트 값(계정 표·서비스 정의·앱 패키지 이름)은 건드리지 않습니다.
 
@@ -357,23 +359,25 @@ payload/.claude/agents/               # 서브에이전트
 payload/.claude/hooks/                # 훅 스크립트
 payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·보내기 sync-main.sh·문서 정합성 doc-sync.sh·하네스 받기 harness-fetch.sh·출시판 덮어 설치 android-release-check.sh·웹으로 보며 고치기 web-preview.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
 payload/.claude/rules/                # 특정 파일을 다룰 때만 적용되는 세부 규칙
-payload/.claude/templates/            # 앱 뼈대·Firebase·서명·K-스타일 이식(kstyle-flutter)·Hosting 웹 페이지·fastlane·스토어 등록정보 틀
+payload/.claude/templates/            # 앱 뼈대·Firebase·서명·K-스타일 이식(kstyle-flutter)·Hosting 웹 페이지·fastlane·스토어 등록정보 템플릿
 payload/docs/git-workflow.md          # 훅·sync-main이 따르는 작업 흐름·되돌리기 — 사람용
 payload/docs/account-check.md         # 계정 확인 절차·서비스별 함정 — 첫 push·첫 배포·4-0 직전에 읽는 온디맨드 문서
 payload/docs/delegation.md            # 서브에이전트에 맡기기 전에 읽는 점검표
+payload/docs/device-check.md          # 폰·시뮬레이터·빌드 쓰는 법 — 화면을 확인하기 전에 읽는다
+payload/docs/writing.md               # 사용자가 읽는 글 — 예시와 점검표
 payload/docs/doc-map.html             # 문서 관계도 — payload/.claude/doc-graph.json을 그린 페이지(doc-sync.sh map --static으로 만듦)
 payload/.github/workflows/ci.yml      # GitHub main·팀원 PR에서 도는 검사(앱·서버 함수·보안 규칙)
 payload/.claude/settings-hooks.json   # (예외) 복사 아님 — 훅 등록 원본, 프로젝트 설정 파일에 합쳐 넣는 내용
-payload/AGENTS.md.template            # (예외) 복사 아님 — 소유·계정 답을 채워 프로젝트 AGENTS.md를 만드는 틀
+payload/AGENTS.md.template            # (예외) 복사 아님 — 소유·계정 답을 채워 프로젝트 AGENTS.md를 만드는 템플릿
 payload/gitattributes.template        # (예외) 복사 아님 — 프로젝트 .gitattributes의 원본. 줄 끝을 LF로 고정한다(윈도우에서 훅이 돌게)
 payload/gitignore.template            # (예외) 복사 아님 — 프로젝트 .gitignore의 원본. 없으면 이 내용으로 만들고, 있으면 빠진 줄만 덧붙인다
 ```
 
-`payload/` 아래 구조가 곧 프로젝트 루트에 놓일 모양입니다. 여기에 파일을 더하면 그게 그대로 프로젝트로 갑니다. **예외는 끝의 세 파일뿐**입니다 — 그대로 놓이는 파일이 아니라서 복사에서 빠지고, 하나는 병합 원본, 하나는 가공할 틀, 하나는 줄 단위로 덧붙이는 원본으로 쓰입니다. 그래서 이 셋만 `payload/` 안에서 자리가 특별합니다.
+`payload/` 아래 구조가 곧 프로젝트 루트에 놓일 모양입니다. 여기에 파일을 더하면 그게 그대로 프로젝트로 갑니다. **예외는 끝의 세 파일뿐**입니다 — 그대로 놓이는 파일이 아니라서 복사에서 빠지고, 하나는 병합 원본, 하나는 가공할 템플릿, 하나는 줄 단위로 덧붙이는 원본으로 쓰입니다. 그래서 이 셋만 `payload/` 안에서 자리가 특별합니다.
 
 `ci.yml`은 앱 코드(`pubspec.yaml`)가 아직 없는 프로젝트에서는 자동으로 통과 처리되고, 앱 코드가 생기는 순간부터 실제 검사가 돌기 시작합니다. 서버 함수(`functions/`)와 보안 규칙도 같은 방식입니다. 그래서 앱이 없는 이 저장소에서도 CI가 통과합니다.
 
-하네스 문서와 틀의 예시 값은 특정 제품이 아니라 가상의 앱 「예시앱」(`app.example`·`example-dev`·`example-prod`)으로 씁니다. 공개 저장소에 제품 이름이 남지 않게 하고, 시험할 때 예시가 정답지처럼 쓰이는 것도 막기 위해서입니다.
+하네스 문서와 템플릿의 예시 값은 특정 제품이 아니라 가상의 앱 「예시앱」(`app.example`·`example-dev`·`example-prod`)으로 씁니다. 공개 저장소에 제품 이름이 남지 않게 하고, 시험할 때 예시가 정답지처럼 쓰이는 것도 막기 위해서입니다.
 
 ### 7.4 시험 세션 운영
 

@@ -94,13 +94,13 @@ Draft가 풀렸는지 확실하지 않으면 사람에게 묻거나, fastlane �
 
 프로젝트 맨 위 폴더에서, 보낸 커밋(HEAD = 원격 main) 위에서 합니다.
 
-1. **업로드 키를 연결합니다** — 서명 설정은 `android/key.properties`가 있으면 업로드 키로, 없으면 debug 키로 서명합니다(서명 틀 `.claude/templates/android-signing/README.md`). 실행기가 넣어 준 이 앱의 비밀번호 파일 경로를 그 자리에 바로가기(심볼릭 링크)로 겁니다. 경로는 실행기 안에서만 펼칩니다.
+1. **업로드 키를 연결합니다** — 서명 설정은 `android/key.properties`가 있으면 업로드 키로, 없으면 debug 키로 서명합니다(서명 템플릿 `.claude/templates/android-signing/README.md`). 실행기가 넣어 준 이 앱의 비밀번호 파일 경로를 그 자리에 바로가기(심볼릭 링크)로 겁니다. 경로는 실행기 안에서만 펼칩니다.
 
    ```bash
    .claude/scripts/with-owner.sh bash -c 'test -f "$ANDROID_UPLOAD_KEY_PROPERTIES" && ln -sfn "$ANDROID_UPLOAD_KEY_PROPERTIES" android/key.properties'
    ```
 
-   실패하면 이 앱의 업로드 키 비밀번호 파일(`~/.config/harness/keys/<패키지 이름>-upload.properties`)이 없거나, 실행기가 패키지 이름을 읽지 못한 것입니다 — `.claude/scripts/with-owner.sh --check`의 「업로드 키」 줄을 보고 멈춰 사람에게 알립니다. 업로드 키를 새로 만드는 일은 3단계 문서(§2.6.2 ⑥)와 서명 틀 README 몫입니다.
+   실패하면 이 앱의 업로드 키 비밀번호 파일(`~/.config/harness/keys/<패키지 이름>-upload.properties`)이 없거나, 실행기가 패키지 이름을 읽지 못한 것입니다 — `.claude/scripts/with-owner.sh --check`의 「업로드 키」 줄을 보고 멈춰 사람에게 알립니다. 업로드 키를 새로 만드는 일은 3단계 문서(§2.6.2 ⑥)와 서명 템플릿 README 몫입니다.
 
 2. **번들을 만듭니다** — 4단계부터는 실서비스 설정 파일 `env/prod.json`이 있으면 그것을 함께 넘깁니다(`4-3-backend-deploy.md`).
 
@@ -203,7 +203,7 @@ fastlane(스토어 올리기를 명령으로 하는 도구)의 `supply`(플레�
 1. **[사람] 구글 클라우드 쪽** — 플레이 콘솔이 연결된 구글 클라우드 프로젝트에서 「Google Play Android Developer API」를 켜고, 서비스 계정(사람 대신 API를 부르는 계정)을 만들어 JSON 키를 받습니다. 새로 만든 구글 클라우드 조직은 보안 기본값으로 **서비스 계정 키 만들기가 막혀 있을 수 있습니다** — 막히면 멈추고, 조직 관리자가 그 프로젝트에만 예외를 열어야 합니다. 화면 이름은 그때 공식 안내로 확인합니다.
 2. **[AI] 키 파일을 장부 폴더로 옮깁니다** — 사람이 받은 파일을 `~/.config/harness/keys/<패키지 이름>-play.json`으로 옮기고 권한을 600으로 바꾼 뒤, 장부에 `PLAY_SERVICE_ACCOUNT_FILE=<그 경로>` 한 줄을 둡니다. 파일 내용은 열어 보지 않습니다. `.claude/scripts/with-owner.sh --check`로 이름이 보이는지 확인합니다.
 3. **[사람] 플레이 콘솔 쪽** — 「사용자 및 권한」에서 서비스 계정 이메일을 초대하고, 이 앱에 출시와 스토어 정보를 다룰 권한을 줍니다. 서비스 계정 이메일을 `AGENTS.md` 계정 표의 「플레이 올리기용 서비스 계정」 행에 적습니다. 권한이 퍼지는 데 최대 하루 걸립니다. **앱을 다른 개발자 계정으로 옮기면 이 권한은 따라오지 않습니다** — 옮긴 뒤 다시 초대합니다.
-4. **[AI] main에서 틀을 넣습니다** — `.claude/templates/fastlane/README.md`의 차례대로: `Gemfile`(프로젝트 맨 위)·`fastlane/` 복사, 패키지 이름 바꾸기, `bundle install`로 `Gemfile.lock` 만들기, `mvp/store-listing.md`의 확정 문구를 스토어 정보 파일로 옮기기, 스크린샷 만들기, `ruby fastlane/check_metadata.rb` 통과. 그다음 보고 → 「보내줘」 → `/sync-main`으로 보냅니다.
+4. **[AI] main에서 템플릿을 넣습니다** — `.claude/templates/fastlane/README.md`의 차례대로: `Gemfile`(프로젝트 맨 위)·`fastlane/` 복사, 패키지 이름 바꾸기, `bundle install`로 `Gemfile.lock` 만들기, `mvp/store-listing.md`의 확정 문구를 스토어 정보 파일로 옮기기, 스크린샷 만들기, `ruby fastlane/check_metadata.rb` 통과. 그다음 보고 → 「보내줘」 → `/sync-main`으로 보냅니다.
 5. **[메인] 보낸 뒤(HEAD = 원격 main) 키를 확인합니다** — `.claude/scripts/with-owner.sh bundle exec fastlane check_key`. 401·403이면 다시 돌리지 않고 3번 권한과 1번 API 켜기를 사람에게 확인받습니다(하루가 아직 안 지났을 수 있습니다).
 6. **[메인] 콘솔의 지금 스토어 정보와 맞대 봅니다** — 콘솔에 사람이 손으로 넣어 둔 정보가 git 파일과 다를 수 있습니다. 임시 폴더로 받아 비교합니다 — 저장소 안에 받으면 git 파일을 덮습니다.
 

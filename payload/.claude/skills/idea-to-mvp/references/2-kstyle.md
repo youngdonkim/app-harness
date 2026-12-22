@@ -178,7 +178,7 @@ node .claude/scripts/kstyle-run.mjs import
    ```
 
    `--max-cost`는 이번 구동의 비용 상한(달러)이다 — 매 턴 뒤 쓴 비용이 넘으면 멈추고 끝 상태를 `cost_cap`으로 남긴다. 모델은 기본값(`--model`·`--sim-model`, 또는 환경변수 `KSTYLE_MODEL`·`KSTYLE_SIM_MODEL`)을 그대로 쓴다.
-3. **끝 알림을 기다린다** — 띄운 뒤 할 일이 없으면 턴을 끝낸다. 대기 고리(sleep)로 기다리지 않는다(`AGENTS.md` 위임). 끝나면 알림이 와서 이어진다.
+3. **끝 알림을 기다린다** — 띄운 뒤 할 일이 없으면 턴을 끝낸다. 대기 고리(sleep)로 기다리지 않는다(`docs/delegation.md`). 끝나면 알림이 와서 이어진다.
 4. **결과 확인** — 출력의 `headless isolated <끝 상태> … · 비용 $N` 줄(가져오기까지 갔으면 `mvp/kstyle/run-log.md` 마지막 줄에도 같은 내용)과 아래 둘을 본다.
    - 끝 상태가 `done`이고 `mvp/kstyle/out/screens.json`의 `"stage"`가 `"max"`
    - `node .claude/scripts/kstyle-run.mjs verify`가 「2단계 결과 그대로입니다」로 끝남

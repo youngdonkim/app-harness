@@ -96,7 +96,7 @@ jobs:
       # 개발용·실서비스용 설정 파일 세 개(Dart 옵션·google-services.json·GoogleService-Info.plist)의
       # 프로젝트 ID가 .firebaserc의 dev·prod 별칭과 같은지 대조합니다(잘못 붙는 사고 방지).
       # 계측 검사는 정의된 이벤트 함수마다 부르는 곳이 있는지 봅니다(정의만 하고 안 부르는 사고 방지).
-      # 스크립트는 앱 뼈대 틀이 만들어 두고, 있을 때만 돕니다.
+      # 스크립트는 앱 뼈대 템플릿이 만들어 두고, 있을 때만 돕니다.
       - name: Firebase 설정 파일 대조
         if: steps.app.outputs.present == 'true'
         run: |

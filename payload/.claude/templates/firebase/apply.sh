@@ -1,5 +1,5 @@
 #!/bin/bash
-# 앱 뼈대 틀을 프로젝트에 넣습니다 — 저장소 최상위 폴더에서 돌립니다.
+# 앱 뼈대 템플릿을 프로젝트에 넣습니다 — 저장소 최상위 폴더에서 돌립니다.
 #
 #   bash .claude/templates/firebase/apply.sh app     '앱=<Dart 패키지 이름>' '앱 이름=<홈 화면 이름>'
 #   bash .claude/templates/firebase/apply.sh backend '앱=…' '리전=…' '개발용 프로젝트 ID=…' \
@@ -28,7 +28,7 @@ for kv in "$@"; do
 done
 export PH_N=$i
 
-render() { # $1 = 틀 파일 → 표준 출력
+render() { # $1 = 템플릿 파일 → 표준 출력
   perl -CSD -pe '
     BEGIN {
       for my $j (0 .. $ENV{PH_N} - 1) {

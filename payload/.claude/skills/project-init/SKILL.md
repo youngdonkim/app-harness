@@ -136,7 +136,7 @@ description: 프로젝트에 app-harness(Flutter·Firebase·안드로이드) 하
 
 ```
 <원본>/payload/.claude/  →  <프로젝트>/.claude/   (skills·agents·hooks·scripts·rules·templates·vendor — settings-hooks.json 빼고)
-<원본>/payload/docs/     →  <프로젝트>/docs/      (git-workflow.md·account-check.md·delegation.md·doc-map.html)
+<원본>/payload/docs/     →  <프로젝트>/docs/      (git-workflow.md·account-check.md·delegation.md·device-check.md·writing.md·doc-map.html)
 <원본>/payload/.github/  →  <프로젝트>/.github/   (workflows/ci.yml)
 ```
 
@@ -213,7 +213,7 @@ date=<오늘 날짜 YYYY-MM-DD>
    출력이 있으면 그 파일을 `.gitignore`에 넣을지(이미 추적 중이면 추적에서 뺄지) 사용자에게 묻고, 정리된 뒤에 커밋한다.
 3. **첫 커밋** — 하네스가 넣은 파일과, 이미 있던 1단계 산출물(`mvp/` 안 파일 — 들고 온 `intent.md` 등)을 담는다. `mvp/`를 빼면 미추적으로 남아 다음 턴의 자동 임시 저장 훅이 `wip:`로 따로 커밋한다. 그 밖에 원래 있던 미커밋 파일은 건드리지 않고 마무리 안내에 적는다.
    ```bash
-   git add -- CLAUDE.md AGENTS.md .gitignore .gitattributes .claude docs/git-workflow.md docs/account-check.md docs/delegation.md docs/doc-map.html .github/workflows/ci.yml
+   git add -- CLAUDE.md AGENTS.md .gitignore .gitattributes .claude docs/git-workflow.md docs/account-check.md docs/delegation.md docs/device-check.md docs/writing.md docs/doc-map.html .github/workflows/ci.yml
    [ -d mvp ] && git add -- mvp
    git commit -m "chore: app-harness 하네스 적용 (<적용한 하네스 커밋>)"
    ```
@@ -235,7 +235,7 @@ date=<오늘 날짜 YYYY-MM-DD>
 
 `github-connect`의 마무리 보고와 합쳐 **한 번에** 알린다. 두 길에 공통으로 알리는 것:
 
-- 방금 대상 폴더(옆 폴더 경로면 그 절대 경로를 적는다)에 들어온 것: `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.gitattributes`, `.claude/`(skills·agents·hooks·scripts·rules·templates·vendor·settings.json·harness-version·owner), `docs/git-workflow.md`, `docs/account-check.md`, `docs/delegation.md`, `docs/doc-map.html`, `.github/workflows/ci.yml`. `.claude/vendor/`에는 2단계 화면을 그리는 K-스타일 플러그인이 들어 있다 — 1단계가 끝나면 idea-to-mvp가 필요한 도구를 점검하고 이 프로젝트에만 등록한다. **8단계에서 첫 커밋으로 main에 들어갔고, 9단계에서 GitHub에 올라갔다** — 팀원은 프로젝트를 clone하는 것만으로 하네스를 그대로 받는다. 팀원이 하네스 저장소를 따로 받을 필요는 없다. 8단계에서 건드리지 않은 원래 파일(미커밋)이 있었으면 그 목록도 알린다.
+- 방금 대상 폴더(옆 폴더 경로면 그 절대 경로를 적는다)에 들어온 것: `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.gitattributes`, `.claude/`(skills·agents·hooks·scripts·rules·templates·vendor·settings.json·harness-version·owner), `docs/git-workflow.md`, `docs/account-check.md`, `docs/delegation.md`, `docs/device-check.md`, `docs/writing.md`, `docs/doc-map.html`, `.github/workflows/ci.yml`. `.claude/vendor/`에는 2단계 화면을 그리는 K-스타일 플러그인이 들어 있다 — 1단계가 끝나면 idea-to-mvp가 필요한 도구를 점검하고 이 프로젝트에만 등록한다. **8단계에서 첫 커밋으로 main에 들어갔고, 9단계에서 GitHub에 올라갔다** — 팀원은 프로젝트를 clone하는 것만으로 하네스를 그대로 받는다. 팀원이 하네스 저장소를 따로 받을 필요는 없다. 8단계에서 건드리지 않은 원래 파일(미커밋)이 있었으면 그 목록도 알린다.
 - 키 자리: 이 컴퓨터의 `~/.config/harness/<소유>.env` — 프로젝트 밖이라 커밋되지 않고, 같은 소유의 다른 프로젝트와 나눠 쓴다. 팀원은 clone한 뒤 자기 컴퓨터에서 「깃헙 연결해줘」로 자기 장부를 채운다.
 - 훅 4개가 자동 작동: `doc-sync-notify`(기획서·정책 문서·프로젝트 규칙의 사본 자리처럼 `.claude/doc-graph.json`에 적힌 정본을 고치면 함께 볼 곳을 알림 — 막지 않음), `no-main-push`(main 직접 push·강제 push 차단 — main 보내기는 「보내줘」 뒤 `sync-main`만), `owner-runner-guard`(gh·Firebase CLI·FlutterFire CLI·fastlane 명령을 실행기 없이 부르면 차단 — 컴퓨터에 남은 다른 계정 로그인으로 도는 것을 막음. `--project dev`·`--project prod` 없는 firebase 명령, 실서비스 데이터 지우기, 평문 비밀번호·개인 키가 든 커밋도 막는다), `auto-wip-commit`(응답 끝날 때마다 지금 자리(main 또는 작업 폴더 브랜치)에 wip 커밋 — 첫 커밋 전과 브랜치 없는 폴더만 건너뛴다. 커밋 전에 `doc-sync-stop`을 불러, 정본을 고치고 함께 볼 곳을 그대로 둔 턴은 한 번 막는다). 뭔가 잘못돼서 되돌리고 싶으면 `docs/git-workflow.md` §3 「되돌리기」를 본다.
 - 그다음부터는 main에서 바로 일하고, 보고를 확인하신 뒤 「보내줘」라고 하시면 `/sync-main`이 GitHub에 보낸다. (idea-to-mvp가 `mvp/` 산출물을 보고 현재 단계를 스스로 판별하니, 이미 진행한 프로젝트면 알아서 이어서 시작한다.)
@@ -269,7 +269,7 @@ date=<오늘 날짜 YYYY-MM-DD>
 동기화는 하네스 소유 파일을 **원본 내용으로 덮어쓴다.** 그 전에 프로젝트 쪽에 커밋 안 된 변경이 있는지도 먼저 본다 — 있는 채로 진행하면 되돌릴 수 없이 사라진다.
 
 ```bash
-git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md docs/delegation.md docs/doc-map.html .github/workflows/ci.yml
+git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md docs/delegation.md docs/device-check.md docs/writing.md docs/doc-map.html .github/workflows/ci.yml
 ```
 
 - **출력이 있으면** 멈추고 사용자에게 묻는다. 이 파일들을 곧 덮어쓸 참이라 커밋하거나 되돌린 뒤 다시 진행해야 한다고 짚고, 걸린 파일 목록을 보여준다.
@@ -280,7 +280,7 @@ git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md doc
 프로젝트에서 고치지 않는 전제의 파일들이다. 하네스가 관리하니 **원본 내용으로 교체**하는 게 기본이다.
 
 - `payload/.claude/*` ↔ `.claude/*` (skills·agents·hooks·scripts·rules·templates — `settings-hooks.json`은 아래 hooks 블록으로 따로)
-- `payload/docs/*` ↔ `docs/git-workflow.md`·`docs/account-check.md`·`docs/delegation.md`·`docs/doc-map.html`
+- `payload/docs/*` ↔ `docs/git-workflow.md`·`docs/account-check.md`·`docs/delegation.md`·`docs/device-check.md`·`docs/writing.md`·`docs/doc-map.html`
 - `payload/.github/workflows/ci.yml` ↔ `.github/workflows/ci.yml`
 - `payload/.claude/settings-hooks.json`의 hooks 블록 ↔ `.claude/settings.json`의 hooks 블록
 
@@ -312,7 +312,7 @@ git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md doc
 1. **다른 파일을 한 목록으로 먼저 보여 준다** — 파일마다 경로와 다른 곳의 요지 한 줄(`diff --stat` 줄 수와, 눈에 띄는 차이 한 가지).
 2. **한 번에 고를 길을 먼저 묻는다** — 「원본과 다른 하네스 파일이 N개입니다. 어떻게 할까요? (가) 전부 원본으로 교체 (나) 하나씩 고르기」(예시 답: 「전부 원본으로」, 「하나씩 볼게」). (나)면 파일마다 (a) 원본으로 교체 (b) 프로젝트 것 유지를 묻고, 도중에 「남은 것 전부 원본으로」도 고를 수 있게 한다.
 3. **「원본에 없는 파일」은 따로 묻는다** — 프로젝트 `.claude/`에 있는데 원본 `payload/.claude/`에 없는 파일은, 원본에서 사라진 것인지 프로젝트가 스스로 더한 것인지 가릴 수 없다. 지우는 쪽을 기본으로 두지 않는다 — 목록을 보여 주고 「전부 남김 / 전부 지움 / 하나씩」 가운데 고르게 한다.
-4. **프로젝트 고유 파일은 이 갈래에서도 건드리지 않는다** — `mvp/`, `lib/`(앱 코드 전체), `docs/` 안의 하네스 문서 넷(`git-workflow.md`·`account-check.md`·`delegation.md`·`doc-map.html`) 말고 다른 문서, `.claude/owner`, `.claude/settings.json`의 hooks 밖 키. `AGENTS.md`는 [4번](#4-agentsmd--예외-하나-병합이-기본) 병합으로만 바꾸고, 계정 표·서비스 정의·패키지 이름 같은 프로젝트 값은 그대로 남긴다. `.gitignore`는 [5번](#5-폴더와-gitignoregitattributes-보정)대로 빠진 줄만 덧붙인다.
+4. **프로젝트 고유 파일은 이 갈래에서도 건드리지 않는다** — `mvp/`, `lib/`(앱 코드 전체), `docs/` 안의 하네스 문서 여섯(`git-workflow.md`·`account-check.md`·`delegation.md`·`device-check.md`·`writing.md`·`doc-map.html`) 말고 다른 문서, `.claude/owner`, `.claude/settings.json`의 hooks 밖 키. `AGENTS.md`는 [4번](#4-agentsmd--예외-하나-병합이-기본) 병합으로만 바꾸고, 계정 표·서비스 정의·패키지 이름 같은 프로젝트 값은 그대로 남긴다. `.gitignore`는 [5번](#5-폴더와-gitignoregitattributes-보정)대로 빠진 줄만 덧붙인다.
 5. **버전 기록 파일은 새 모양으로 다시 쓴다** — [6번](#6-버전-기록-파일-갱신)에서 `origin=self`·`forked-from=` 같은 옛 줄을 지우고 `repo=`·`commit=`·`date=` 세 줄로 쓴다. `repo=`는 이번 원본 주소다.
 
 사람이 바로 대답할 수 없는 동기화면 1번 목록과 2번 질문을 「확인이 필요한 것」 한 항목으로 남긴다(고를 길: 「전부 원본으로 / 하나씩」). 3번도 같다. 이때 하는 일은 동일 파일 넘기기와 새 파일 복사뿐이다 — 옛 버전과 대조할 수 없으니 「뒤처진 것만 확인된 파일 교체」에 드는 파일이 없다.
@@ -344,7 +344,7 @@ git status --porcelain -- .claude docs/git-workflow.md docs/account-check.md doc
 
 - 마커 구역이 아예 없으면 템플릿의 마커 구역을 파일 맨 끝에 덧붙인다. 파일 자체가 없으면 [3. AGENTS.md 생성](#3-agentsmd-생성)대로 템플릿에서 새로 만든다.
 - 병합으로 「소유와 계정」 표가 **처음 들어오는** 옛 프로젝트면, 소유(개인/회사)와 서비스별 계정을 사용자에게 물어 채운다 ([3. AGENTS.md 생성](#3-agentsmd-생성)과 같은 방식).
-- 「소유와 계정」 절처럼 **템플릿의 규칙 문단이 크게 줄어든 경우** — 규칙 문단은 템플릿대로 줄이고, 표의 행과 채워진 값은 그대로 둔다.
+- **템플릿의 규칙 문단이 크게 줄어든 경우** — 규칙 문단은 템플릿대로 줄이고, 표의 행과 채워진 값, 프로젝트가 더한 문장은 그대로 둔다. 2026-12-22에 템플릿 전체를 줄이며 자세한 절차를 `docs/device-check.md`·`docs/writing.md`·`docs/delegation.md`·`docs/account-check.md`로 옮겼다. 그 전 판의 프로젝트는 옛 절(「앱 개발 컨벤션」 아래 「개발용 데이터 넣기와 지우기」, 「검증」의 긴 문단 등)의 공용 문구를 남기지 않는다 — 남기면 두 판이 함께 읽힌다. 프로젝트가 고친 문장인지는 버전 기록 커밋의 옛 템플릿과 견줘 가린다.
 - **프로젝트가 하네스 원본을 겸하던 때의 문단** — 옛 원본에서 넘어오는 첫 동기화면, 프로젝트 `AGENTS.md`에 「이 저장소가 하네스의 원본이다」를 전제한 문장(하네스 파일을 이 저장소에서 바로 고친다, 다른 하네스의 개선을 손으로 옮긴다, `origin=self` 같은 것)이 남아 있을 수 있다. 템플릿의 같은 절 문단(프로젝트 안의 하네스 사본은 고치지 않고 고칠 내용을 문안으로 넘긴다)으로 바꾸는 안을 병합안에 넣는다.
 - **템플릿에서 표의 행이 빠진 경우** — 프로젝트 표에 그 행의 값이 채워져 있으면 지우지 않고 그대로 둔다. 채운 값은 프로젝트 소유물이고, 그 행을 쓰는 절차가 그 프로젝트에 아직 남아 있을 수 있다. 값 없이 `{{…}}` 자리 표시만 남은 행은 템플릿대로 빼는 쪽으로 병합안에 넣는다.
 - **템플릿에서 절이 통째로 빠진 경우** — 프로젝트 쪽 그 절에 값이 채워져 있으면 지우지 않고 그대로 둔다(예: 옛 「디자인 시스템 연결 정보」 절). 값 없이 빈 안내만 있는 절이면 병합안에 「지워도 됨」으로 올린다.

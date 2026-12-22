@@ -1,15 +1,15 @@
-# kstyle-flutter — K-스타일 HTML을 Flutter 앱으로 옮기는 틀
+# kstyle-flutter — K-스타일 HTML을 Flutter 앱으로 옮기는 템플릿
 
-idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/kstyle/out/`에 들인 K-스타일 HTML 화면(폭 375 모바일 웹 시안)을 Flutter 화면으로 옮길 때, 사람·에이전트가 손으로 채우던 자리를 기계가 만들고, 옮긴 결과를 기계가 가릅니다. 절차의 정본은 idea-to-mvp `references/3-kstyle-port.md`이고, 이 문서는 파일과 차례만 적습니다.
+idea-to-mvp 3단계가 쓰는 템플릿과 스크립트입니다. 2단계가 `mvp/kstyle/out/`에 들인 K-스타일 HTML 화면(폭 375 모바일 웹 시안)을 Flutter 화면으로 옮길 때, 사람·에이전트가 손으로 채우던 자리를 기계가 만들고, 옮긴 결과를 기계가 가릅니다. 절차의 정본은 idea-to-mvp `references/3-kstyle-port.md`이고, 이 문서는 파일과 차례만 적습니다.
 
-**틀은 얇습니다** — 토큰과 골격 부품 10종만 Dart로 줍니다. 프로젝트는 한 번 복사해 와서 자기 것으로 고쳐 씁니다(다시 돌려도 덮지 않습니다). 큰 머리글·칩·세그먼트·배지·진행 막대 같은 나머지 부품은 이식 에이전트가 화면 HTML과 `components.css`를 보고 직접 짓습니다. 부품의 기준은 K-스타일 원본(`.claude/vendor/k-style-ui-ux/core/foundation/`의 `COMPONENTS.md`·`components.css`·`specimens.html`)입니다 — 이 세 파일이 바뀌면 `kstyle-sync.sh`가 이 틀을 점검하라고 알립니다.
+**템플릿은 얇습니다** — 토큰과 골격 부품 10종만 Dart로 줍니다. 프로젝트는 한 번 복사해 와서 자기 것으로 고쳐 씁니다(다시 돌려도 덮지 않습니다). 큰 머리글·칩·세그먼트·배지·진행 막대 같은 나머지 부품은 이식 에이전트가 화면 HTML과 `components.css`를 보고 직접 짓습니다. 부품의 기준은 K-스타일 원본(`.claude/vendor/k-style-ui-ux/core/foundation/`의 `COMPONENTS.md`·`components.css`·`specimens.html`)입니다 — 이 세 파일이 바뀌면 `kstyle-sync.sh`가 이 템플릿을 점검하라고 알립니다.
 
 ## 목차
 
 1. [파일](#1-파일)
    - [1.1 스크립트](#11-스크립트)
-   - [1.2 Dart 틀 — 프로젝트로 복사](#12-dart-틀--프로젝트로-복사)
-   - [1.3 문서 틀](#13-문서-틀)
+   - [1.2 Dart 템플릿 — 프로젝트로 복사](#12-dart-템플릿--프로젝트로-복사)
+   - [1.3 문서 템플릿](#13-문서-템플릿)
 2. [쓰는 차례](#2-쓰는-차례)
 3. [기계가 가르는 것과 AI가 보는 것](#3-기계가-가르는-것과-ai가-보는-것)
 4. [사진 — 개발용 빌드에만](#4-사진--개발용-빌드에만)
@@ -26,10 +26,10 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | 파일 | 하는 일 | 부르는 법 |
 |---|---|---|
 | `ks_tokens.py` | `mvp/kstyle/out/tokens.css`(+ `tokens-*.css` 색 묶음)를 `lib/core/design/kstyle/ks_tokens.g.dart`로. 이름은 CSS 변수와 1:1(`--c-text-1` → `cText1`). `:root` 변수 → `ksTokensBase`, `.text-large` → `ksTokensLargeBase`, 꼬리 규칙(흰 글자 대비 보정으로 붙는 `.btn.primary { font-size; font-weight }`) → `btnPrimaryFontSize`·`btnPrimaryFontWeight`, 색 묶음 → `ksPalettesBase`. **모르는 규칙·모르는 값 꼴·골격이 쓰는 변수가 없음이면 실패**(끝 코드 1). `--check`는 쓰지 않고 지금 파일이 tokens.css와 같은지만 봅니다 | 보통은 `ks_prepare.py`가 부릅니다 |
-| `ks_prepare.py` | 이식 앞의 기계 준비 — ① `ROUTES.md` 표 검사(걸리면 아무것도 안 씀) ② `--init`이면 Dart 틀을 프로젝트에 놓음 ③ 토큰 ④ 그림을 `assets/kstyle/`(모든 빌드)·`assets/kstyle_dev/`(개발용 빌드만)로 나눠 복사하고 `ks_assets.g.dart` ⑤ 화면 HTML의 인라인 아이콘을 `ks_icons.g.dart`로 ⑥ 화면마다 글자·버튼·입력칸·그림 목록을 `test/kstyle/ks_inventory.g.dart`로, 누르는 것마다 가는 화면(이동표)을 `test/kstyle/ks_links.g.dart`로 ⑦ 경로 꼴을 `lib/app/ks_paths.g.dart`로 ⑧ 이식 재료 `mvp/kstyle/port/brief.md`(프로젝트 전용 CSS 규칙 — 프로젝트 `components.css`와 vendor 원본의 차이, 탭바, 화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·사진). 생성한 Dart 파일은 `fvm dart format`으로 맞춥니다. pubspec의 assets 줄·`flutter_svg`·`cupertino_ui`·서체 등록이 빠졌으면 넣을 줄을 「살펴볼 것」으로 찍습니다(pubspec은 고치지 않음) | `python3 .claude/templates/kstyle-flutter/ks_prepare.py [--init] [--dry]` |
+| `ks_prepare.py` | 이식 앞의 기계 준비 — ① `ROUTES.md` 표 검사(걸리면 아무것도 안 씀) ② `--init`이면 Dart 템플릿을 프로젝트에 놓음 ③ 토큰 ④ 그림을 `assets/kstyle/`(모든 빌드)·`assets/kstyle_dev/`(개발용 빌드만)로 나눠 복사하고 `ks_assets.g.dart` ⑤ 화면 HTML의 인라인 아이콘을 `ks_icons.g.dart`로 ⑥ 화면마다 글자·버튼·입력칸·그림 목록을 `test/kstyle/ks_inventory.g.dart`로, 누르는 것마다 가는 화면(이동표)을 `test/kstyle/ks_links.g.dart`로 ⑦ 경로 꼴을 `lib/app/ks_paths.g.dart`로 ⑧ 이식 재료 `mvp/kstyle/port/brief.md`(프로젝트 전용 CSS 규칙 — 프로젝트 `components.css`와 vendor 원본의 차이, 탭바, 화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·사진). 생성한 Dart 파일은 `fvm dart format`으로 맞춥니다. pubspec의 assets 줄·`flutter_svg`·`cupertino_ui`·서체 등록이 빠졌으면 넣을 줄을 「살펴볼 것」으로 찍습니다(pubspec은 고치지 않음) | `python3 .claude/templates/kstyle-flutter/ks_prepare.py [--init] [--dry]` |
 | `ks_side_by_side.py` | 나란히 그림 — 원본 HTML을 375 × 812(2배)로 찍고, 같은 크기로 찍어 둔 앱 골든 그림과 나란히 놓은 `mvp/kstyle/compare/index.html`. **AI가 보고 보고하는 참고 그림이고 관문이 아닙니다** — 픽셀 차이를 재지 않습니다 | 앱 골든을 먼저 찍은 뒤(§2 6번) `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py [--only id1,id2]` |
 
-### 1.2 Dart 틀 — 프로젝트로 복사
+### 1.2 Dart 템플릿 — 프로젝트로 복사
 
 `ks_prepare.py --init`이 끝의 `.template`을 떼고 `<앱>`(pubspec 이름)을 채워 같은 경로에 놓습니다. 이미 있는 파일은 덮지 않습니다 — 놓인 뒤로는 프로젝트 소유입니다.
 
@@ -63,7 +63,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 
 생성 파일(`*.g.dart` — `ks_tokens`·`ks_assets`·`ks_icons`·`ks_paths`·`ks_inventory`·`ks_links`)은 손으로 고치지 않고 git에 올립니다. CI가 `golden`을 뺀 테스트를 그대로 돌립니다.
 
-### 1.3 문서 틀
+### 1.3 문서 템플릿
 
 | 파일 | 어디로 |
 |---|---|
@@ -72,7 +72,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 
 ## 2. 쓰는 차례
 
-`3-kstyle-port.md`의 ①~⑥ 가운데 이 틀이 닿는 자리입니다.
+`3-kstyle-port.md`의 ①~⑥ 가운데 이 템플릿이 닿는 자리입니다.
 
 1. **ROUTES** — `screens.json`의 화면 id를 빠짐없이 `mvp/kstyle/ROUTES.md`에(②).
 2. **표 검사** — `python3 .claude/templates/kstyle-flutter/ks_prepare.py --dry`. 걸리면 표를 고쳐 다시.
@@ -116,9 +116,9 @@ K-스타일이 검토용으로 가져온 사진(저작권 미확인 — `credits
 
 ## 5. 실측 메모
 
-- **Flutter 3.50.3 (2026-12-14)** — Material은 `material_ui` 패키지로 나뉘었습니다. 틀은 모두 `package:material_ui/material_ui.dart`로 import하고(`flutter/material.dart`는 deprecated 경고, 앱 뼈대와 섞으면 ko 로캘 Material 문구를 못 찾음), `ks_theme`의 화면 전환(`CupertinoPageTransitionsBuilder`)은 `material_ui`가 내보내지 않아 `cupertino_ui`를 직접 의존으로 둡니다. 아래 3.47 실측 이후 같은 틀로 `analyze`·`dart analyze` 0건, 골격 부품(`KsPage`·`KsButton`·`KsField`·`KsSheet`·`KsTabbar`·`KsBlock`)을 그려 보는 시험 통과를 확인했습니다.
+- **Flutter 3.50.3 (2026-12-14)** — Material은 `material_ui` 패키지로 나뉘었습니다. 템플릿은 모두 `package:material_ui/material_ui.dart`로 import하고(`flutter/material.dart`는 deprecated 경고, 앱 뼈대와 섞으면 ko 로캘 Material 문구를 못 찾음), `ks_theme`의 화면 전환(`CupertinoPageTransitionsBuilder`)은 `material_ui`가 내보내지 않아 `cupertino_ui`를 직접 의존으로 둡니다. 아래 3.47 실측 이후 같은 템플릿으로 `analyze`·`dart analyze` 0건, 골격 부품(`KsPage`·`KsButton`·`KsField`·`KsSheet`·`KsTabbar`·`KsBlock`)을 그려 보는 시험 통과를 확인했습니다.
 
-빈 Flutter 앱(Flutter 3.47, 앱 뼈대 틀 app 묶음)에 K-스타일 원본 예시 화면(`core/foundation/examples/`)으로 돌려 확인한 것입니다.
+빈 Flutter 앱(Flutter 3.47, 앱 뼈대 템플릿 app 묶음)에 K-스타일 원본 예시 화면(`core/foundation/examples/`)으로 돌려 확인한 것입니다.
 
 - 생성 토큰과 골격 부품 10종이 `flutter analyze`·`dart analyze` 0건으로 컴파일됩니다.
 - 손으로 옮긴 화면(목록 화면 하나, 입력 화면과 그 오류 모습)이 구조 덮임 테스트를 통과하고, 옮기지 않은 빈 화면은 빠진 것을 하나씩 찍으며 실패합니다. 넘침 테스트는 일부러 넣은 넘침을 배율마다 잡습니다.

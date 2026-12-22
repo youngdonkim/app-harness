@@ -50,10 +50,10 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 | `screens.json` | 화면 id·묶음·차례·상태(`state_of`·`state`) — ② 주소 약속의 줄 목록 |
 | `decisions.json` | `core`(서비스가 푸는 갈등)·뺀 것과 미룬 것 — ③에서 화면에 없는 기능을 넣지 않는 근거, ⑤ 순간 고르기 |
 | `spec_inventory.json` · `journey.md` | 대상마다 만들기·보기·고치기·끝 화면, 사실 표·시나리오 데이터 — ③ 대상 표와 예시 값의 출처 |
-| `credits.json` | 저작권 미확인 사진 — 개발용 빌드에만 싣는다(§2.5.1, 틀 README §4) |
+| `credits.json` | 저작권 미확인 사진 — 개발용 빌드에만 싣는다(§2.5.1, 템플릿 README §4) |
 | `mvp/intent.md` | 「1. 서비스」의 핵심 행동·Aha moment(⑤) · 「8. 말투와 문구」(⑥ 문구 검사 기준). 디자인 값은 K-스타일 CSS가 정한다 |
 
-**틀** — `.claude/templates/kstyle-flutter/`(토큰 변환·기계 준비·골격 부품 10종·테스트·나란히 그림). 파일과 차례의 정본은 그 폴더의 `README.md`다.
+**템플릿** — `.claude/templates/kstyle-flutter/`(토큰 변환·기계 준비·골격 부품 10종·테스트·나란히 그림). 파일과 차례의 정본은 그 폴더의 `README.md`다.
 
 **여기서 안 하는 것** — ❌ HTML에 없는 화면·상태 짓기(빠진 상태는 보고만 — 로딩·불러오기 실패는 3-0 §2.6 기본값) · ❌ `mvp/kstyle/out/`·vendor 폴더 고치기 · ❌ 관문 전 접근성 자동 수정(원본에서 온 것은 보고만) · ❌ 넓은 화면 배치 · ❌ 백엔드·로그인·계측(4단계) · ❌ 플레이에 올리기(사람 계정 — `store-release`) · ❌ K-스타일 토큰 밖의 디자인 값 층을 새로 만들기.
 
@@ -90,7 +90,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 
 ### 2.3 ② 주소 약속
 
-`mvp/kstyle/ROUTES.md`(틀 `.claude/templates/kstyle-flutter/ROUTES.md.template`)를 메인이 **③ 데이터 에이전트를 띄우기 전에** 쓴다 — 데이터·이식 에이전트와 테스트가 이 표 하나로 맞춘다. 화면 id와 묶음만 보고 쓰는 일이라 몇 분이다.
+`mvp/kstyle/ROUTES.md`(템플릿 `.claude/templates/kstyle-flutter/ROUTES.md.template`)를 메인이 **③ 데이터 에이전트를 띄우기 전에** 쓴다 — 데이터·이식 에이전트와 테스트가 이 표 하나로 맞춘다. 화면 id와 묶음만 보고 쓰는 일이라 몇 분이다.
 
 - `screens.json`의 화면 id마다 한 줄, 캔버스의 묶음(`groups`)·차례대로. 빠진 화면 id 0.
 - **경로 꼴**(go_router) — 화면 하나 = 경로 하나. 값이 달라지는 자리는 `:id`. 하단 탭 화면은 탭 이름이 드러나는 짧은 경로(첫 탭은 `/`).
@@ -106,7 +106,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 
 - **읽는 것** — `mvp/kstyle/out/screens/*.html` 전부, `screens.json`·`spec_inventory.json`(`objects`)·`journey.md`(사실 표)·`decisions.json`.
 - **규칙** — 화면에 보이는 대상·필드·예시 값(제목·날짜·숫자)과 버튼·시트에서 나오는 동작이 곧 데이터 모양이다. **화면에 없는 상태·필드·기능은 넣지 않는다.** 통계 숫자는 예시 데이터에서 센 값이 화면 숫자와 같아야 한다.
-- **산출물** — 흐름마다 모델·저장·조회 코드·예시 데이터(`lib/features/<흐름>/data/` — 저장·조회 함수는 `Future<Result<T>>`, 기기 안 저장소 `shared_preferences`에 JSON, 맨 앞에서 `devStateAnswer`, 화면은 provider로만 받음) + 「지금」을 주는 provider 하나(테스트가 예시 데이터의 「오늘」로 덮는다) + `mvp/kstyle/DATA.md`(틀 `DATA.md.template`). 기기 안 저장소를 화면에서 직접 부르지 않는다 — 4단계가 저장·조회 코드만 Firestore로 바꾼다.
+- **산출물** — 흐름마다 모델·저장·조회 코드·예시 데이터(`lib/features/<흐름>/data/` — 저장·조회 함수는 `Future<Result<T>>`, 기기 안 저장소 `shared_preferences`에 JSON, 맨 앞에서 `devStateAnswer`, 화면은 provider로만 받음) + 「지금」을 주는 provider 하나(테스트가 예시 데이터의 「오늘」로 덮는다) + `mvp/kstyle/DATA.md`(템플릿 `DATA.md.template`). 기기 안 저장소를 화면에서 직접 부르지 않는다 — 4단계가 저장·조회 코드만 Firestore로 바꾼다.
 - **맡기기** — 메인이 먼저 `DATA.md`의 대상 표(대상·모델 이름·저장 열쇠)를 채워 이름을 정한다. 대상이 넷 이하면 **sonnet** 하나, 많으면 대상 묶음으로 나눠 sonnet 둘~셋(같은 이름 표를 모두에게 똑같이 — 파일끼리 이름이 어긋나지 않게). 같은 파일을 고칠 수 있으면 동시에 띄우지 않는다. 지시서:
   - 위 규칙 · 맡은 대상과 그 화면 HTML 경로 · `DATA.md` 대상 표
   - 「예시 값은 HTML과 `journey.md` 사실 표에서만 — 지어내지 마라」 「화면 파일(`screens/`)을 만들지 마라」
@@ -120,7 +120,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 
 #### 2.5.1 기계 준비
 
-1. `python3 .claude/templates/kstyle-flutter/ks_prepare.py --init` — 골격 틀을 놓고(이미 있는 파일은 덮지 않음), 토큰·그림·아이콘·구조 목록·이동표·주소 모음·이식 재료(`mvp/kstyle/port/brief.md`)를 만든다. 무엇을 만드는지는 틀 README §1.1. **손으로 채우지 않는다.** 표 검사나 토큰 변환에 걸리면 아무것도 쓰지 않고 멈춘다 — 토큰이 「모르는 규칙」으로 멈추면 `ks_tokens.py`의 아는 규칙을 늘리는 일이라 하네스 저장소에 보고한다(프로젝트에서 틀을 고치지 않는다).
+1. `python3 .claude/templates/kstyle-flutter/ks_prepare.py --init` — 골격 템플릿을 놓고(이미 있는 파일은 덮지 않음), 토큰·그림·아이콘·구조 목록·이동표·주소 모음·이식 재료(`mvp/kstyle/port/brief.md`)를 만든다. 무엇을 만드는지는 템플릿 README §1.1. **손으로 채우지 않는다.** 표 검사나 토큰 변환에 걸리면 아무것도 쓰지 않고 멈춘다 — 토큰이 「모르는 규칙」으로 멈추면 `ks_tokens.py`의 아는 규칙을 늘리는 일이라 하네스 저장소에 보고한다(프로젝트에서 템플릿을 고치지 않는다).
 2. 「살펴볼 것」대로 맞춘다.
    - pubspec `flutter: assets:` 줄 — 찍힌 그대로(개발용 전용 사진 폴더는 `flavors: [dev]`).
    - **서체** — `ks_tokens.g.dart`의 `ksFontImports`가 가리키는 서체(K-스타일 기본은 Pretendard, 무료 SIL OFL)의 파일을 공식 배포처에서 받아 `assets/fonts/`에 두고 pubspec `fonts:`에 그 이름 그대로 등록한다. 바깥 내려받기라 같은 실패 2회면 멈추고 보고. 지킬 것:
@@ -131,9 +131,9 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
      - **이름이 같아야 한다** — pubspec `family`와 `ksFontImports`의 이름이 한 글자라도 다르면 Flutter는 오류 없이 기기 기본 서체로 그린다. 화면에 `fontFamily: '…'`를 직접 쓰지 않는다.
    - `fvm flutter pub get` 뒤 `ks_prepare.py`를 다시 — 「살펴볼 것」이 서체·assets로 남지 않을 때까지.
 3. **테마와 셸** — 메인이 직접(몇 줄이다).
-   - `lib/app/app.dart`의 `MaterialApp.router`에 `theme: buildKsTheme(ksTokens)`(앱 뼈대 틀 README §3 ⑪), `test/app/router_test.dart`의 `_testApp`에도 같은 줄. 첫 화면이 provider를 읽기 시작하면 그 파일의 「라우터를 동시에 여러 개」 테스트가 `ProviderScope` 없이 깨지니, `_testApp`이 돌려주는 앱을 `ProviderScope(overrides: ksTestOverrides(Uri.parse('/')), child: …)`로 감싼다(`test/kstyle/ks_test_app.dart`).
+   - `lib/app/app.dart`의 `MaterialApp.router`에 `theme: buildKsTheme(ksTokens)`(앱 뼈대 템플릿 README §3 ⑪), `test/app/router_test.dart`의 `_testApp`에도 같은 줄. 첫 화면이 provider를 읽기 시작하면 그 파일의 「라우터를 동시에 여러 개」 테스트가 `ProviderScope` 없이 깨지니, `_testApp`이 돌려주는 앱을 `ProviderScope(overrides: ksTestOverrides(Uri.parse('/')), child: …)`로 감싼다(`test/kstyle/ks_test_app.dart`).
    - 하단 탭이 있으면 `brief.md` 「탭바」대로 탭 셸을 짓는다 — `router.dart`에 `StatefulShellRoute.indexedStack`, 바깥 틀의 `bottomNavigationBar`에 `KsTabbar`(탭 이름은 `.arb`, 아이콘은 `KsIcon`). 같은 탭을 다시 누르면 그 탭 첫 화면으로(`goBranch(i, initialLocation: i == currentIndex)`), 시스템 뒤로 가기는 첫 탭이 아니면 첫 탭으로(`3-0-foundation.md` §2.6 「셸」 줄). 탭 화면 자리와 나머지 경로는 아직 빈 `KsPage`로 두고 이식 에이전트가 채운다. 경로 글자는 `KsPaths`(`lib/app/ks_paths.g.dart`)에서.
-4. **저작권 사진** — 그대로 쓴다. 개발용 빌드에만 실리고 실서비스 빌드에는 자리 그림이 저절로 들어간다(틀 README §4). 사람에게 한 줄 알린다 — 「검토용 사진은 개발용 앱에만 들어가고, 실서비스 앱에는 같은 자리에 빈 그림 틀이 들어갑니다. 실제 사진은 출시 전에 바꿉니다.」
+4. **저작권 사진** — 그대로 쓴다. 개발용 빌드에만 실리고 실서비스 빌드에는 자리 그림이 저절로 들어간다(템플릿 README §4). 사람에게 한 줄 알린다 — 「검토용 사진은 개발용 앱에만 들어가고, 실서비스 앱에는 같은 자리에 빈 그림 틀이 들어갑니다. 실제 사진은 출시 전에 바꿉니다.」
 
 #### 2.5.2 이식 규칙 — 지시서마다 그대로
 
@@ -160,12 +160,12 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 지시서(`<direction>`·`<constraints>`·`<done-when>`·`<data>`):
 
 - 이식 규칙(§2.5.2) 전부 · 맡은 줄(ROUTES) · 이동표의 그 화면 줄 · 그 HTML 경로 · `brief.md`의 그 화면 묶음과 「프로젝트 전용 CSS 규칙」·「탭바」(`<data>`) · 쓸 저장·조회 함수(`DATA.md`)
-- 「`lib/shared/kstyle/`·`lib/core/design/kstyle/`·생성 파일(`*.g.dart`)·`mvp/kstyle/out/`·`.claude/` 안 틀을 고치지 마라 — 필요하면 보고하라」
+- 「`lib/shared/kstyle/`·`lib/core/design/kstyle/`·생성 파일(`*.g.dart`)·`mvp/kstyle/out/`·`.claude/` 안 템플릿을 고치지 마라 — 필요하면 보고하라」
 - 「`.arb` 키와 `router.dart`에 더할 줄은 파일을 고치지 말고 보고에 적어라」
 - 「끝나면 `fvm flutter analyze`·`fvm dart analyze`, 그리고 `.claude/scripts/build-lock.sh fvm flutter test --flavor dev test/kstyle/ks_coverage_test.dart test/kstyle/ks_overflow_test.dart --plain-name '<화면 id>'`로 맡은 화면의 구조 덮임·넘침을 돌려 보고하라(메인이 `.arb`·라우터를 합치기 전이면 실패가 정상일 수 있다 — 그 사실을 적어라). 시뮬레이터·폰을 띄우지 마라」
 - 「이동 테스트는 돌리지 마라 — 다른 화면이 다 있어야 돌아 메인이 합친 뒤 돌린다. 먼저 골라야 켜지는 버튼은 고르는 차례를 보고에 적어라」
 - 「프로젝트에 없는 도구를 새로 받지 마라 — `dart pub global activate`·`brew install`·`npx` 금지. 줄 맞춤은 `fvm dart format`만 쓴다.」 (웹 하네스 실측 2026-10-22: 에이전트가 프로젝트에 없는 줄 맞춤 도구를 `npx`로 바깥에서 받았다)
-- 「명령을 백그라운드로 돌리지 마라(`run_in_background`·`&` 금지) — 남은 백그라운드 명령이 있으면 보고를 낸 뒤에도 네가 닫히지 않는다. 한 명령이 5분을 넘기면 끊고 보고하라. 끝나기를 기다리는 셸 고리(`sleep`·`pgrep` 고리)를 짜지 마라.」 — `AGENTS.md`의 대기 고리 금지는 메인에게 하는 말이라 서브 에이전트는 모른다. 지시서마다 넣는다. (웹 하네스 실측 2026-10-21: 에이전트가 점검 스크립트를 백그라운드로 돌리고 `pgrep -f`로 끝나기를 기다리는 고리를 짰다. 스크립트는 첫 장에서 오류로 이미 끝났는데, 그 고리가 자기 명령 줄과도 맞아 30분 동안 끝나지 않았다.)
+- 「명령을 백그라운드로 돌리지 마라(`run_in_background`·`&` 금지) — 남은 백그라운드 명령이 있으면 보고를 낸 뒤에도 네가 닫히지 않는다. 한 명령이 5분을 넘기면 끊고 보고하라. 끝나기를 기다리는 셸 고리(`sleep`·`pgrep` 고리)를 짜지 마라.」 — `docs/delegation.md`의 대기 고리 금지는 메인에게 하는 말이라 서브 에이전트는 모른다. 지시서마다 넣는다. (웹 하네스 실측 2026-10-21: 에이전트가 점검 스크립트를 백그라운드로 돌리고 `pgrep -f`로 끝나기를 기다리는 고리를 짰다. 스크립트는 첫 장에서 오류로 이미 끝났는데, 그 고리가 자기 명령 줄과도 맞아 30분 동안 끝나지 않았다.)
 - 「`git checkout`·`git restore`로 파일을 되돌리지 마라. 자동 임시 저장 커밋은 정상이다」 「재위임 금지: 다른 에이전트를 띄우지 말고, 필요해 보이면 멈추고 보고하라」
 
 **여럿을 함께 띄울 때 알아 둘 사고 셋**

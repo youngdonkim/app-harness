@@ -1,4 +1,4 @@
-/// K-스타일 골격 부품 — 프로젝트 소유. 하네스 틀(`.claude/templates/kstyle-flutter/`)에서 한 번 복사해 왔고,
+/// K-스타일 골격 부품 — 프로젝트 소유. 하네스 템플릿(`.claude/templates/kstyle-flutter/`)에서 한 번 복사해 왔고,
 /// 이 프로젝트의 화면에 맞게 고쳐 쓴다(다시 복사해도 덮지 않는다).
 ///
 /// 부품의 기준은 K-스타일 원본 부품(`.claude/vendor/k-style-ui-ux/core/foundation/`의 COMPONENTS.md·components.css·

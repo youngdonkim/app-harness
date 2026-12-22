@@ -1,9 +1,9 @@
-# 앱 뼈대 틀 (Flutter + Firebase)
+# 앱 뼈대 템플릿 (Flutter + Firebase)
 
-새 앱의 뼈대를 만드는 틀입니다. 두 번에 나눠 넣습니다.
+새 앱의 뼈대를 만드는 템플릿입니다. 두 번에 나눠 넣습니다.
 
 - **`app/` 묶음 — 3단계 바닥 깔기(`3-0-foundation.md`)에서.** 개발용·실서비스용 두 벌 빌드(flavor), 진입점 둘, 오류 모양(`Result`·`AppError`), 화면 이동 표, 「개발」 띠, 검사 스크립트. 아직 Firebase는 붙지 않습니다.
-- **`backend/` 묶음 — 4단계 준비(4-0)에서.** Firebase 연결, Firebase 객체 공급자, 계측 이벤트 파일, 보안 규칙, 서버 함수, 보안 규칙 테스트, Remote Config 틀, Hosting 설정.
+- **`backend/` 묶음 — 4단계 준비(4-0)에서.** Firebase 연결, Firebase 객체 공급자, 계측 이벤트 파일, 보안 규칙, 서버 함수, 보안 규칙 테스트, Remote Config 템플릿, Hosting 설정.
 
 안드로이드 서명은 옆 폴더 `../android-signing/`에 따로 있습니다. 바닥 깔기에서 함께 넣습니다.
 
@@ -40,7 +40,7 @@
 
 패키지 이름이 달라서 한 폰에 두 앱을 함께 깔 수 있습니다.
 
-**코드 규칙 둘을 틀이 먼저 깔아 둡니다.**
+**코드 규칙 둘을 템플릿이 먼저 깔아 둡니다.**
 
 1. **오류는 `Result<T>`로 돌려줍니다.** 저장·조회 함수는 예외를 화면까지 던지지 않고 「성공(`Ok`) 또는 실패(`Err`)」를 돌려줍니다. 실패는 `AppError`의 네 갈래(네트워크·권한 없음·찾을 수 없음·알 수 없음) 중 하나라, 화면이 갈래마다 오류 상태를 고릅니다. `Result.guard`가 예외를 이 모양으로 감싸 줍니다.
 2. **Firebase 객체는 생성자로 받습니다.** 저장·조회 코드(repository)는 `FirebaseFirestore.instance`를 직접 부르지 않습니다. `lib/core/firebase/firebase_providers.dart`의 provider(앱 어디서나 꺼내 쓰는 공급자 — Riverpod의 기본 단위)가 만든 객체를 생성자로 받습니다. 그래야 테스트에서 가짜를 넣을 수 있습니다.
@@ -69,7 +69,7 @@ MeetingRepository meetingRepository(Ref ref) =>
 
 ## 2. 파일
 
-틀 파일은 끝에 `.template`이 붙어 있습니다. 하네스 저장소 안에서 Dart 분석기가 틀을 진짜 코드로 읽지 않게 하려는 것입니다. 복사할 때 뗍니다. 파일 안의 `<앱>` 같은 자리는 복사 스크립트가 값으로 바꿉니다(§2.3).
+템플릿 파일은 끝에 `.template`이 붙어 있습니다. 하네스 저장소 안에서 Dart 분석기가 템플릿을 진짜 코드로 읽지 않게 하려는 것입니다. 복사할 때 뗍니다. 파일 안의 `<앱>` 같은 자리는 복사 스크립트가 값으로 바꿉니다(§2.3).
 
 ### 2.1 app 묶음
 
@@ -102,7 +102,7 @@ MeetingRepository meetingRepository(Ref ref) =>
 | `lib/core/firebase/firebase_providers.dart` | Firebase 객체를 공급하는 유일한 자리. 서버 함수는 리전을 맞춰 부릅니다(`functionsRegion`) |
 | `lib/core/analytics/events.dart` | 계측 이벤트를 모아 두는 유일한 파일. 이벤트 하나 = 공개 함수 하나 |
 | `.firebaserc` | 별칭 `dev`·`prod`와 두 프로젝트 ID |
-| `firebase.json` | 보안 규칙·색인·서버 함수·Hosting·Remote Config 자리와 에뮬레이터 포트. `hosting`은 웹 페이지 틀(`../hosting-site/`)의 `hosting/public`을 가리키고, `/api/deletion-request`를 서버 함수 `deletionRequest`로 넘기는 재작성 규칙(rewrite — 들어온 주소를 다른 대상으로 넘기는 규칙)을 담습니다 |
+| `firebase.json` | 보안 규칙·색인·서버 함수·Hosting·Remote Config 자리와 에뮬레이터 포트. `hosting`은 웹 페이지 템플릿(`../hosting-site/`)의 `hosting/public`을 가리키고, `/api/deletion-request`를 서버 함수 `deletionRequest`로 넘기는 재작성 규칙(rewrite — 들어온 주소를 다른 대상으로 넘기는 규칙)을 담습니다 |
 | `remoteconfig.template.json` | Remote Config 값의 정본 — 강제 업데이트용 `min_version`·`latest_version`(`4-3-backend-deploy.md`) |
 | `firestore.rules`·`storage.rules` | 보안 규칙 뼈대 — 기본은 전부 거부, 보호 필드 예, 웹 폼 컬렉션(`deletionRequests` — 클라이언트 읽기·쓰기 전부 막음, 서버 함수만 씀) 예 |
 | `firestore.indexes.json` | 색인 — 비어 있음 |
@@ -246,7 +246,7 @@ cd rules-test && fnm exec --using=../.nvmrc -- npm install -D @firebase/rules-un
 
 ⑧ **리전 세 곳이 같은지 봅니다** — `functions/src/config/region.ts`의 `REGION`, `lib/core/firebase/firebase_providers.dart`의 `functionsRegion`, `firebase.json`의 `hosting.rewrites`의 `region`. 앞의 둘이 다르면 앱이 서버 함수를 찾지 못하고, 셋째가 다르면 웹 폼이 함수를 찾지 못합니다. `apply.sh`가 세 곳에 같은 `리전` 값을 넣습니다.
 
-⑨ **웹 페이지 틀을 넣습니다** — `firebase.json`의 `hosting`이 `hosting/public`을 가리키므로, `../hosting-site/README.md` 「4-0에서 합치기」대로 합니다. 3단계에서 이미 넣었으면 `hosting/` 안의 3단계 설정만 지웁니다.
+⑨ **웹 페이지 템플릿을 넣습니다** — `firebase.json`의 `hosting`이 `hosting/public`을 가리키므로, `../hosting-site/README.md` 「4-0에서 합치기」대로 합니다. 3단계에서 이미 넣었으면 `hosting/` 안의 3단계 설정만 지웁니다.
 
 ## 5. 검사
 
@@ -260,7 +260,7 @@ cd rules-test && fnm exec --using=../.nvmrc -- npm install -D @firebase/rules-un
 
 ## 6. 실측 메모
 
-빈 Flutter 앱에 이 틀을 넣어 실제로 빌드하며 확인한 것입니다.
+빈 Flutter 앱에 이 템플릿을 넣어 실제로 빌드하며 확인한 것입니다.
 
 - **안드로이드 빌드 도구 최근 판은 `resValue`가 기본으로 꺼져 있습니다.** flavor 조각의 `buildFeatures { resValues = true }`가 없으면 「Product Flavor dev contains custom resource values, but the feature is disabled」로 빌드가 멈춥니다.
 - **Firebase CLI를 최상위 `node_modules`에 깔면 `flutter analyze`가 오류를 냅니다.** 그 안에 Dart 견본 파일이 들어 있어서입니다. 분석 제외 줄(§3 ⑥)이 막습니다. CI의 Flutter 검사는 `node_modules`를 깔지 않아 원래 안 걸립니다.

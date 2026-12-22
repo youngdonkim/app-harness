@@ -10,7 +10,7 @@
         ]
       },
       "type": "pair",
-      "note": "단계 문서가 기획서 틀 제목·줄 머리·진행 표시·문서 이름·「어긋났을 때 무엇이 이기나」 표를 바꾸면 doc-graph.json도 맞춘다. 관계가 그대로면 ack로 이유를 남긴다"
+      "note": "단계 문서가 기획서 템플릿 제목·줄 머리·진행 표시·문서 이름·「어긋났을 때 무엇이 이기나」 표를 바꾸면 doc-graph.json도 맞춘다. 관계가 그대로면 ack로 이유를 남긴다"
     },
     {
       "from": "payload/AGENTS.md.template",
@@ -21,7 +21,7 @@
         ]
       },
       "type": "pair",
-      "note": "프로젝트 규칙 틀의 사본 자리(첫 줄·「이 프로젝트에서」·패키지 이름 줄)를 바꾸면 doc-graph.json의 copies도 맞춘다"
+      "note": "프로젝트 규칙 템플릿의 사본 자리(첫 줄·「이 프로젝트에서」·패키지 이름 줄)를 바꾸면 doc-graph.json의 copies도 맞춘다"
     },
     {
       "from": "payload/.claude/doc-graph.json",

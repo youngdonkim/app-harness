@@ -7,7 +7,7 @@
 하는 일 (차례대로 — ①에서 걸리면 아무것도 쓰지 않고 끝 코드 1):
   ① ROUTES.md 표 검사 — screens.json의 화면 id가 표에 빠짐없이 있나(주소 칸이 「없음」인 줄은 사람이 뺀 화면),
      여는 주소가 `/`로 시작하고 물음표 뒤는 `state=<영문 소문자>` 하나뿐인가, 기본 화면 줄의 경로 꼴이 여는 주소와 맞나.
-  ② --init이면 골격 틀(lib/·test/의 *.template)을 프로젝트에 놓는다 — 이미 있는 파일은 덮지 않는다. `<앱>`은 pubspec 이름.
+  ② --init이면 골격 템플릿(lib/·test/의 *.template)을 프로젝트에 놓는다 — 이미 있는 파일은 덮지 않는다. `<앱>`은 pubspec 이름.
   ③ 토큰 — ks_tokens.py로 lib/core/design/kstyle/ks_tokens.g.dart를 다시 만든다(모르는 규칙이면 실패, 끝 코드 1).
   ④ 그림 — mvp/kstyle/out/assets/를 assets/kstyle/(모든 빌드)과 assets/kstyle_dev/(개발용 빌드만 — credits.json에 적힌
      파일과 photos/ 폴더 전부)로 나눠 복사하고, lib/shared/kstyle/ks_assets.g.dart(개발용 전용 그림 목록)를 쓴다.
@@ -41,8 +41,8 @@ from html.parser import HTMLParser
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.dont_write_bytecode = True  # 틀 폴더(.claude/templates/)에 __pycache__를 남기지 않는다
-import ks_tokens  # noqa: E402  (같은 폴더의 틀 스크립트)
+sys.dont_write_bytecode = True  # 템플릿 폴더(.claude/templates/)에 __pycache__를 남기지 않는다
+import ks_tokens  # noqa: E402  (같은 폴더의 템플릿 스크립트)
 
 STATE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 DATA_STATES = {"empty", "loading", "error", "forbidden"}  # dev_state.dart의 DevState — 저장·조회 코드가 답한다
@@ -597,7 +597,7 @@ def build_links(screens, rows, parsed, allow, ks: pathlib.Path, out_dir: pathlib
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="K-스타일 HTML → Flutter 이식 준비")
     ap.add_argument("--project", default=".")
-    ap.add_argument("--init", action="store_true", help="골격 틀(lib/·test/)을 놓는다 — 이미 있는 파일은 덮지 않음")
+    ap.add_argument("--init", action="store_true", help="골격 템플릿(lib/·test/)을 놓는다 — 이미 있는 파일은 덮지 않음")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--vendor", default=".claude/vendor/k-style-ui-ux/core/foundation/components.css")
     a = ap.parse_args(argv)
@@ -641,7 +641,7 @@ def main(argv=None) -> int:
     m = re.search(r"^name:\s*([a-z0-9_]+)", pubspec, re.M)
     app = m.group(1) if m else None
 
-    # ② 골격 틀
+    # ② 골격 템플릿
     placed, kept = [], []
     if a.init:
         if not app:
@@ -861,7 +861,7 @@ def main(argv=None) -> int:
           f"- 개발용 빌드만: `assets/kstyle_dev/` — {len(dev_only)}개(credits.json·photos/). 실서비스 빌드에는 KsPhoto가 자리 그림을 그린다.", ""]
     o.write("mvp/kstyle/port/brief.md", "\n".join(b))
 
-    # 생성한 Dart 파일과 새로 놓은 골격 틀의 형식을 프로젝트 형식대로(CI 형식 검사)
+    # 생성한 Dart 파일과 새로 놓은 골격 템플릿의 형식을 프로젝트 형식대로(CI 형식 검사)
     fmt_err = ks_tokens.dart_format([root / w for w in o.wrote + placed if w.endswith(".dart")])
     if fmt_err:
         LOOK.append(fmt_err)
@@ -872,7 +872,7 @@ def main(argv=None) -> int:
     print(f"ks_prepare: 끝 — 화면 {len(inv)}장 · 아이콘 {len(icon_ids)}개 · 그림 {len(want_files)}개(개발용 전용 {len(dev_only)}) · 프로젝트 전용 CSS 규칙 {len([d for d in diff if not d.startswith('(')])}개")
     print(f"  이동표: {links['all']}개(바깥 주소 {links['outside']}) · links.md 예외 {links['allow']}개 · 자기 화면으로 가는 링크 {links['self']}개는 뺌")
     if a.init:
-        print(f"  골격 틀: 놓음 {len(placed)} · 이미 있어 그대로 {len(kept)}")
+        print(f"  골격 템플릿: 놓음 {len(placed)} · 이미 있어 그대로 {len(kept)}")
     for w in o.wrote[:40]:
         print(f"  씀: {w}")
     if len(o.wrote) > 40:

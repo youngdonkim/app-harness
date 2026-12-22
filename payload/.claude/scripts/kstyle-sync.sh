@@ -10,7 +10,7 @@
 #   ② payload/.claude/vendor/k-style-ui-ux/ 를 지우고 원본으로 채운다(__pycache__·.DS_Store 제외). 안의 파일은 고치지 않는다.
 #   ③ LICENSE-kstyle.txt · sim_user.md · k-style-ui-ux.VERSION(repo·version·commit·date)을 다시 쓴다.
 #   ④ K-스타일 부품 정의(core/foundation/specimens.html·components.css·derive.py)가 바뀌었으면
-#      「Flutter 부품 묶음을 점검하라」고 알린다 — 3단계가 HTML 부품을 Flutter 위젯으로 옮기는 틀은 이 셋을 기준으로 짠다.
+#      「Flutter 부품 묶음을 점검하라」고 알린다 — 3단계가 HTML 부품을 Flutter 위젯으로 옮기는 템플릿은 이 셋을 기준으로 짠다.
 #   --dry-run 이면 ①과 ④만 하고 무엇이 바뀔지 보인 뒤 아무것도 쓰지 않는다.
 set -euo pipefail
 

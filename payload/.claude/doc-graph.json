@@ -1,5 +1,5 @@
 {
-  "about": "문서 관계 자료 — 관계도 페이지(docs/doc-map.html)와 문서 훅(.claude/hooks/doc-sync-*.sh)·검사(.claude/scripts/doc-sync.sh)가 함께 읽는다. 원칙과 「어긋났을 때 무엇이 이기나」 표는 idea-to-mvp SKILL.md §2.2 「살아 있는 문서」. 자리는 제목(`## 1. 서비스`)과 줄 머리(`- **핵심 행동**:`)로 찾으니, 단계 문서의 틀 제목·줄 머리를 바꾸면 이 파일도 함께 고친다. `index: true`인 문서는 맨 위 색인(`## 목차` — 줄마다 「— 찾을 것: …」)이 있어야 하고, 그 문서가 정본인 사실(facts의 home.section)을 색인이 가리켜야 한다. registry는 등록 안 된 문서 검사의 범위다.",
+  "about": "문서 관계 자료 — 관계도 페이지(docs/doc-map.html)와 문서 훅(.claude/hooks/doc-sync-*.sh)·검사(.claude/scripts/doc-sync.sh)가 함께 읽는다. 원칙과 「어긋났을 때 무엇이 이기나」 표는 idea-to-mvp SKILL.md §2.2 「살아 있는 문서」. 자리는 제목(`## 1. 서비스`)과 줄 머리(`- **핵심 행동**:`)로 찾으니, 단계 문서의 템플릿 제목·줄 머리를 바꾸면 이 파일도 함께 고친다. `index: true`인 문서는 맨 위 색인(`## 목차` — 줄마다 「— 찾을 것: …」)이 있어야 하고, 그 문서가 정본인 사실(facts의 home.section)을 색인이 가리켜야 한다. registry는 등록 안 된 문서 검사의 범위다.",
   "version": 1,
   "status_file": "mvp/kstyle/status.md",
   "stages": [
@@ -632,7 +632,7 @@
       "files": [
         "pubspec.yaml"
       ],
-      "by": "AI (하네스 틀로)",
+      "by": "AI (하네스 템플릿으로)",
       "what": "Flutter 앱의 바탕입니다. 판 고정, 개발용·실서비스용 두 벌 빌드, 개발 기기 연결까지 여기서 정합니다.",
       "until": "끝까지 자랍니다.",
       "from": [
@@ -781,7 +781,7 @@
       "files": [
         "test/"
       ],
-      "by": "하네스 틀 + AI",
+      "by": "하네스 템플릿 + AI",
       "what": "주소표의 주소로 화면을 하나씩 열어, 길이 있는지·글자가 넘치지 않는지·원본 구조가 다 있는지·버튼이 원본과 같은 화면으로 가는지 확인합니다.",
       "until": "끝까지 돕니다.",
       "from": [
@@ -986,7 +986,7 @@
       "files": [
         "AGENTS.md"
       ],
-      "by": "하네스 틀 + 프로젝트가 채움",
+      "by": "하네스 템플릿 + 프로젝트가 채움",
       "what": "이 앱이 무엇인지, 계정 표, 응답·문서 말투, 작업 원칙, 검증 원칙입니다. AI가 매 대화 자동으로 읽습니다. 첫 줄(「이 저장소가 만드는 것」)과 「이 프로젝트에서」 단은 기획서의 사본이라 「사본」 표시가 붙습니다.",
       "until": "끝까지 고쳐 씁니다.",
       "from": [
@@ -1059,15 +1059,17 @@
       "col": "sx",
       "kind": "harness",
       "name": "참고 문서",
-      "path": "docs/ (account-check.md · git-workflow.md · delegation.md · doc-map.html 등)",
+      "path": "docs/ (account-check.md · git-workflow.md · delegation.md · device-check.md · writing.md · doc-map.html 등)",
       "files": [
         "docs/account-check.md",
         "docs/git-workflow.md",
         "docs/delegation.md",
+        "docs/device-check.md",
+        "docs/writing.md",
         "docs/doc-map.html"
       ],
       "by": "하네스 + AI",
-      "what": "계정 확인 절차, git 쓰는 법, 서브에이전트에 맡기는 점검표, 이 관계도 같은 자료입니다. AI가 매 대화 자동으로 읽지 않습니다.",
+      "what": "계정 확인 절차, git 쓰는 법, 서브에이전트에 맡기는 점검표, 폰·빌드 쓰는 법, 글쓰기 점검표, 이 관계도 같은 자료입니다. AI가 매 대화 자동으로 읽지 않습니다.",
       "until": "필요할 때 읽습니다.",
       "from": [
         "docgraph"

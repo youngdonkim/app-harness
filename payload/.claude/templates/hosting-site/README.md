@@ -1,13 +1,13 @@
-# 웹 페이지 틀 (Firebase Hosting)
+# 웹 페이지 템플릿 (Firebase Hosting)
 
-앱만 있어도 구글 플레이는 웹 주소 둘을 요구합니다 — ① **개인정보처리방침 웹 주소**, ② 계정을 만드는 앱이면 **앱 밖에서 계정 삭제를 요청할 수 있는 웹 주소**. 이 틀은 그 두 페이지와 이용약관, 간단한 랜딩을 실서비스 Firebase 프로젝트의 Hosting(Firebase의 웹 페이지 호스팅)에 올리는 묶음입니다. 이전 앱에서 확인한 방식을 틀로 옮겼습니다.
+앱만 있어도 구글 플레이는 웹 주소 둘을 요구합니다 — ① **개인정보처리방침 웹 주소**, ② 계정을 만드는 앱이면 **앱 밖에서 계정 삭제를 요청할 수 있는 웹 주소**. 이 템플릿은 그 두 페이지와 이용약관, 간단한 랜딩을 실서비스 Firebase 프로젝트의 Hosting(Firebase의 웹 페이지 호스팅)에 올리는 묶음입니다. 이전 앱에서 확인한 방식을 템플릿으로 옮겼습니다.
 
 주소는 기본 주소(`https://<실서비스 프로젝트 ID>.web.app`)로 시작하고, 자기 도메인은 6단계 전에 검토합니다.
 
 ## 목차
 
 1. [파일](#1-파일)
-2. [플레이 요건과 이 틀](#2-플레이-요건과-이-틀)
+2. [플레이 요건과 이 템플릿](#2-플레이-요건과-이-템플릿)
 3. [플레이 준비 때 먼저 띄우기](#3-플레이-준비-때-먼저-띄우기)
 4. [4-0에서 합치기](#4-4-0에서-합치기)
 5. [출시 단계 바꾸기 — RELEASE_PHASE](#5-출시-단계-바꾸기--release_phase)
@@ -23,7 +23,7 @@
 
 프로젝트에는 `hosting/public/` 아래로 들어갑니다.
 
-| 틀 파일 | 넣는 자리 | 하는 일 |
+| 템플릿 파일 | 넣는 자리 | 하는 일 |
 |---|---|---|
 | `public/index.html`·`landing.js` | `hosting/public/` | 랜딩 — 출시 단계에 맞는 블록 하나만 보여 줍니다(§5) |
 | `public/privacy.html` | 〃 | 개인정보처리방침 — 처리 항목·위탁·국외 이전·광고 ID·보유 기간. **초안 표시가 붙어 있습니다** |
@@ -31,8 +31,8 @@
 | `public/delete-account.html`·`delete-account.js` | 〃 | 계정 삭제 요청 — 앱 안 삭제 방법, 웹 요청 폼(또는 메일 안내), 지워지는 데이터와 남는 데이터. 폼은 같은 사이트의 `/api/deletion-request`(서버 함수)로 보냅니다(§6) |
 | `public/site-config.js` | 〃 | **이 파일 하나로** 출시 단계·연락처·스토어 링크·폼 켜기를 바꿉니다 |
 | `public/styles.css`·`404.html` | 〃 | 겉모습·없는 주소 페이지 |
-| `public/.well-known/assetlinks.json.template` | 〃(`.template` 붙은 채) | 안드로이드 앱 링크 확인 파일 틀(§8). 배포에서 빠집니다 |
-| `stage3/firebase.json`·`.firebaserc`·`package.json` | `hosting/` | 3단계에서 Hosting만 먼저 올릴 때의 설정(§3). 4-0 뒤의 `hosting` 설정은 이 폴더가 아니라 앱 뼈대 틀의 최상위 `firebase.json`(`../firebase/backend/firebase.json.template`)에 처음부터 들어 있습니다(§4) |
+| `public/.well-known/assetlinks.json.template` | 〃(`.template` 붙은 채) | 안드로이드 앱 링크 확인 파일 템플릿(§8). 배포에서 빠집니다 |
+| `stage3/firebase.json`·`.firebaserc`·`package.json` | `hosting/` | 3단계에서 Hosting만 먼저 올릴 때의 설정(§3). 4-0 뒤의 `hosting` 설정은 이 폴더가 아니라 앱 뼈대 템플릿의 최상위 `firebase.json`(`../firebase/backend/firebase.json.template`)에 처음부터 들어 있습니다(§4) |
 | `apply.sh` | — | 복사하면서 `<앱 이름>` 같은 자리를 값으로 바꿉니다 |
 
 `apply.sh`가 받는 값
@@ -48,11 +48,11 @@
 
 `<앱 한 줄 소개>`·`<예: …>`·`<처리 기간 — …>`처럼 프로젝트마다 다른 내용은 `apply.sh`가 남은 자리로 알려 줍니다. AI가 그 프로젝트의 실제 수집 항목·화면 경로로 채우고, 사람이 읽고 확정합니다. 화면에 뜨는 문구는 프로젝트 `mvp/intent.md` 「8. 말투와 문구」를 따르고, 정해진 말투가 없으면 합쇼체로 씁니다.
 
-## 2. 플레이 요건과 이 틀
+## 2. 플레이 요건과 이 템플릿
 
-플레이 콘솔 도움말이 정한 「계정 삭제 웹 주소」 요건과, 이 틀이 그것을 맞추는 자리입니다. 요건 문구는 바뀔 수 있으니 콘솔에 주소를 넣기 전에 도움말을 다시 확인합니다.
+플레이 콘솔 도움말이 정한 「계정 삭제 웹 주소」 요건과, 이 템플릿이 그것을 맞추는 자리입니다. 요건 문구는 바뀔 수 있으니 콘솔에 주소를 넣기 전에 도움말을 다시 확인합니다.
 
-| 요건 | 이 틀에서 |
+| 요건 | 이 템플릿에서 |
 |---|---|
 | 링크가 오류 없이 열린다 | Hosting의 정적 페이지 |
 | 삭제 요청 방법이 눈에 잘 띈다 | 페이지 맨 위 제목이 「계정 삭제 요청」, 바로 아래에 방법 |
@@ -72,7 +72,7 @@
 1. **[사람] 계정부터 대조합니다** — 4-0 §2와 §3.2 ①. Firebase 콘솔 오른쪽 위 이메일이 `AGENTS.md` 「소유와 계정」 표의 소유 계정인지 봅니다.
 2. **[사람] 실서비스 프로젝트만 만듭니다** — 4-0 §3.2 ②의 실서비스 행. 개발용 프로젝트는 4-0에서 만듭니다. Google Analytics 연결은 켭니다. 만든 뒤 실제 프로젝트 ID를 계정 표에 적습니다. **Firestore는 아직 만들지 않습니다** — 위치(리전)는 한 번 정하면 못 바꾸니 4-0 §3.2 ③에서 두 프로젝트를 함께 정합니다. Hosting만이면 요금제를 바꾸지 않아도 되는지는 그때 공식 요금 안내로 확인합니다.
 3. **[사람] Firebase CLI 로그인** — 4-0 §3.4 앞부분(`firebase login`은 사람이 자기 터미널에서). **[AI]**는 계정 장부에 `FIREBASE_ACCOUNT=<그 이메일>`을 두고 `.claude/scripts/with-owner.sh --check`로 확인합니다.
-4. **[AI] 틀을 넣습니다** — 보내기 전에(main에서), 저장소 최상위 폴더에서.
+4. **[AI] 템플릿을 넣습니다** — 보내기 전에(main에서), 저장소 최상위 폴더에서.
 
    ```bash
    bash .claude/templates/hosting-site/apply.sh --stage3 '앱 이름=예시앱' '개발자 이름=<…>' '문의 메일=<…>' \
@@ -80,7 +80,7 @@
    cd hosting && fnm exec --using=../.nvmrc -- npm install --save-dev --save-exact firebase-tools && cd ..
    ```
 
-   Firebase CLI를 `hosting/`에 따로 까는 이유 — 최상위 `package.json`·`firebase.json`·`.firebaserc`는 4-0에서 앱 뼈대 틀(backend 묶음)이 넣는데, 그 스크립트는 이미 있는 파일을 덮어쓰지 않고 멈춥니다. 3단계 것을 `hosting/` 안에 가둬 두면 4-0에서 부딪히지 않습니다. `hosting/node_modules` 안의 Dart 견본 파일은 `flutter analyze`가 읽어 오류를 냅니다(앱 뼈대 틀 README 「실측 메모」). 3단계 바닥 깔기에서 앱 뼈대 틀의 분석 제외 조각(`snippets/analysis_options-exclude.yaml`)을 넣었다면 `- hosting/**`가 이미 있습니다. 없으면 `analysis_options.yaml`의 `analyzer: exclude:`에 그 한 줄을 더합니다(웹 페이지 폴더는 Dart가 아닙니다).
+   Firebase CLI를 `hosting/`에 따로 까는 이유 — 최상위 `package.json`·`firebase.json`·`.firebaserc`는 4-0에서 앱 뼈대 템플릿(backend 묶음)이 넣는데, 그 스크립트는 이미 있는 파일을 덮어쓰지 않고 멈춥니다. 3단계 것을 `hosting/` 안에 가둬 두면 4-0에서 부딪히지 않습니다. `hosting/node_modules` 안의 Dart 견본 파일은 `flutter analyze`가 읽어 오류를 냅니다(앱 뼈대 템플릿 README 「실측 메모」). 3단계 바닥 깔기에서 앱 뼈대 템플릿의 분석 제외 조각(`snippets/analysis_options-exclude.yaml`)을 넣었다면 `- hosting/**`가 이미 있습니다. 없으면 `analysis_options.yaml`의 `analyzer: exclude:`에 그 한 줄을 더합니다(웹 페이지 폴더는 Dart가 아닙니다).
 5. **[AI] 내용을 채웁니다** — `site-config.js`는 `releasePhase: 'pre-register'`, `deletionForm: false`. 개인정보처리방침은 **지금 앱이 실제로 하는 것**만 적습니다 — 3단계 앱은 데이터를 폰 안에만 저장하고 서버로 보내지 않으므로, 위탁·국외 이전·광고 ID 줄은 지금 해당이 없으면 지우고 4단계에서 다시 넣습니다(`4-2-backend-auth.md` §9).
 6. **[사람] 내 컴퓨터에서 열어 봅니다** — `python3 -m http.server --directory hosting/public 8080`을 AI가 띄우고, 사람이 `http://localhost:8080/privacy.html` 등을 엽니다. 주소에서 `.html`을 빼는 것(`/privacy`)은 Hosting에서만 됩니다. 다 보면 AI가 띄운 그 서버만 끕니다.
 7. **보내기** — 3단계를 보낼 때 함께 들어갑니다(보고 → 「보내줘」 → `/sync-main`).
@@ -94,7 +94,7 @@
 
 ## 4. 4-0에서 합치기
 
-4-0에서 앱 뼈대 틀(backend 묶음)이 최상위에 넣는 `firebase.json`에는 `hosting` 설정이 처음부터 들어 있습니다 — `public`이 `hosting/public`이고, 계정 삭제 요청 폼의 주소(`/api/deletion-request`)를 서버 함수로 넘기는 재작성 규칙과 머리글이 함께 있습니다. 그래서 손으로 합칠 설정은 없고, 3단계 설정을 지우기만 합니다.
+4-0에서 앱 뼈대 템플릿(backend 묶음)이 최상위에 넣는 `firebase.json`에는 `hosting` 설정이 처음부터 들어 있습니다 — `public`이 `hosting/public`이고, 계정 삭제 요청 폼의 주소(`/api/deletion-request`)를 서버 함수로 넘기는 재작성 규칙과 머리글이 함께 있습니다. 그래서 손으로 합칠 설정은 없고, 3단계 설정을 지우기만 합니다.
 
 1. **[AI]** `hosting/firebase.json`·`hosting/.firebaserc`·`hosting/package.json`·`hosting/package-lock.json`·`hosting/node_modules/`를 지웁니다. 별칭과 Firebase CLI는 이제 최상위 것 하나만 씁니다 — 두 벌이 있으면 언젠가 프로젝트 ID가 어긋납니다. 3단계 설정의 머리글을 손으로 바꿨다면 지우기 전에 최상위 `firebase.json`의 `hosting`에 옮깁니다.
 2. 3단계를 건너뛰고 4-0에서 처음 넣는 경우는 `--stage3` 없이 `apply.sh`를 돌립니다. 합칠 것은 없습니다.
@@ -116,14 +116,14 @@
 
 ## 6. 계정 삭제 요청 처리
 
-폼은 같은 사이트의 `/api/deletion-request`로 보내고, Hosting이 그 요청을 서버 함수 `deletionRequest`(앱 뼈대 틀 `functions/src/deletion/`)로 넘깁니다. 함수가 받는 순서는 이렇습니다.
+폼은 같은 사이트의 `/api/deletion-request`로 보내고, Hosting이 그 요청을 서버 함수 `deletionRequest`(앱 뼈대 템플릿 `functions/src/deletion/`)로 넘깁니다. 함수가 받는 순서는 이렇습니다.
 
 1. POST만 받고, 이메일 형식·길이(320자)와 이유 길이(500자)를 다시 검사합니다. 페이지의 검사는 사람이 바로 고칠 수 있게 하려는 것이고, 막는 일은 함수가 합니다.
 2. 봇이 채우는 빈칸(사람에게 안 보이는 칸)이 채워졌으면 받은 척만 하고 쓰지 않습니다.
 3. 같은 이메일의 요청이 24시간 안에 이미 있으면 새로 쓰지 않습니다. 어느 경우든 답은 같습니다 — 어떤 이메일이 요청했는지 바깥에서 알아낼 수 없게 하려는 것입니다.
 4. 실서비스 Firestore의 `deletionRequests` 컬렉션에 `email`(소문자로 맞춤)·`reason`·`createdAt`(서버 시간) 셋을 관리자 권한으로 씁니다.
 
-보안 규칙은 이 컬렉션의 앱·웹 읽기·쓰기를 전부 막습니다(앱 뼈대 틀 `firestore.rules`). 함수만 씁니다.
+보안 규칙은 이 컬렉션의 앱·웹 읽기·쓰기를 전부 막습니다(앱 뼈대 템플릿 `firestore.rules`). 함수만 씁니다.
 
 **처리는 사람이 합니다.** 실서비스 데이터를 지우는 일이라 AI가 하지 않습니다(감시 훅도 막음).
 
@@ -138,7 +138,7 @@
 
 App Check는 「우리 앱에서 온 요청인지」를 확인하는 장치입니다. 웹 페이지는 앱이 아니라서 App Check 토큰이 없습니다. 그래서 폼이 Firestore에 바로 쓰면, Firestore의 App Check 강제를 켜는 순간(`backend-release` §7.1) 폼이 막힙니다.
 
-이 틀은 그래서 폼을 **서버 함수로 받습니다** — 폼 → 같은 사이트 주소 → Hosting 재작성 규칙 → `deletionRequest` 함수 → 관리자 권한으로 Firestore. 관리자 권한 쓰기는 App Check 강제와 보안 규칙을 거치지 않으므로, Firestore 강제를 켜도 폼은 그대로 동작합니다.
+이 템플릿은 그래서 폼을 **서버 함수로 받습니다** — 폼 → 같은 사이트 주소 → Hosting 재작성 규칙 → `deletionRequest` 함수 → 관리자 권한으로 Firestore. 관리자 권한 쓰기는 App Check 강제와 보안 규칙을 거치지 않으므로, Firestore 강제를 켜도 폼은 그대로 동작합니다.
 
 - 이 함수에는 App Check를 요구하지 않습니다. 웹 페이지가 토큰을 낼 수 없기 때문입니다. 대신 함수 안의 검사(§6)가 막는 일을 합니다.
 - 웹 페이지를 App Check에 등록하는 길(웹용 공급자 + 폼에 토큰)은 쓰지 않습니다. 웹용 Firebase SDK와 웹 앱 등록이 필요해 이 작은 사이트에 비해 무겁습니다.
@@ -154,12 +154,12 @@ App Check는 「우리 앱에서 온 요청인지」를 확인하는 장치입�
 
 ## 9. 확인한 것
 
-이 틀을 만들며 임시 폴더에서 확인한 것입니다(실제 Firebase에는 올리지 않았습니다).
+이 템플릿을 만들며 임시 폴더에서 확인한 것입니다(실제 Firebase에는 올리지 않았습니다).
 
 - 페이지 다섯 개가 내 컴퓨터의 정적 서버로 열리고, 서로의 링크가 맞습니다.
 - `landing.js`·`delete-account.js` 문법 검사(`node --check`) 통과.
 - `stage3/*.json` JSON 형식 통과.
-- `demo-` 가짜 프로젝트로 Hosting·서버 함수·Firestore 에뮬레이터를 함께 띄워, 앱 뼈대 틀의 `firebase.json`대로 `/api/deletion-request`가 서울 리전 함수로 넘어가고 문서가 서버 시간과 함께 쓰이는 것을 확인했습니다. 같은 이메일 두 번째 요청과 봇 빈칸은 쓰이지 않고, 잘못된 이메일은 400, GET은 405입니다.
+- `demo-` 가짜 프로젝트로 Hosting·서버 함수·Firestore 에뮬레이터를 함께 띄워, 앱 뼈대 템플릿의 `firebase.json`대로 `/api/deletion-request`가 서울 리전 함수로 넘어가고 문서가 서버 시간과 함께 쓰이는 것을 확인했습니다. 같은 이메일 두 번째 요청과 봇 빈칸은 쓰이지 않고, 잘못된 이메일은 400, GET은 405입니다.
 - `apply.sh`가 자리를 바꾸고, 채우지 않은 `<…>` 자리를 알립니다.
 
 실제 Hosting 배포와 실제 서버 함수로의 재작성은 처음 올릴 때 개발용 프로젝트에서 먼저 확인합니다 — 개발용 프로젝트에 서버 함수와 Hosting을 `--project dev`로 올려 폼을 한 번 보내 보고, 개발용 콘솔에 문서가 생기는지 봅니다.

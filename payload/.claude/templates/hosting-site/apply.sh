@@ -1,5 +1,5 @@
 #!/bin/bash
-# 웹 페이지 틀을 프로젝트의 hosting/ 폴더에 넣습니다 — 저장소 최상위 폴더에서 돌립니다.
+# 웹 페이지 템플릿을 프로젝트의 hosting/ 폴더에 넣습니다 — 저장소 최상위 폴더에서 돌립니다.
 #
 #   bash .claude/templates/hosting-site/apply.sh [--stage3] '앱 이름=예시앱' '개발자 이름=…' \
 #        '문의 메일=…' '패키지 이름=app.example' '실서비스 프로젝트 ID=example-prod' '저장소 이름=example'
@@ -25,7 +25,7 @@ for kv in "$@"; do
 done
 export PH_N=$i
 
-render() { # $1 = 틀 파일 → 표준 출력
+render() { # $1 = 템플릿 파일 → 표준 출력
   perl -CSD -pe '
     BEGIN {
       for my $j (0 .. $ENV{PH_N} - 1) {
@@ -40,7 +40,7 @@ render() { # $1 = 틀 파일 → 표준 출력
 
 conflicts=()
 copied=()
-copy_tree() { # $1 = 틀 폴더, $2 = 넣을 폴더
+copy_tree() { # $1 = 템플릿 폴더, $2 = 넣을 폴더
   local src rel dst tmp
   while IFS= read -r -d '' src; do
     rel="${src#"$1/"}"

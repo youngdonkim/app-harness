@@ -26,7 +26,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.dont_write_bytecode = True  # 틀 폴더(.claude/templates/)에 __pycache__를 남기지 않는다
+sys.dont_write_bytecode = True  # 템플릿 폴더(.claude/templates/)에 __pycache__를 남기지 않는다
 from ks_prepare import parse_routes  # noqa: E402
 
 

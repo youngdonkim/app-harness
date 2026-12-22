@@ -553,7 +553,7 @@ check_indexes() {
   while IFS=$SEP read -r did dname dfiles <&6; do
     f=$(first_file "$dfiles") || continue
     if ! grep -q '^## 목차' "$TOP/$f"; then
-      cfail "${dname}($f)에 맨 위 색인(## 목차 — 「무엇을 찾나 → 어느 제목」)이 없음 — 그 문서의 틀대로 넣습니다"; continue
+      cfail "${dname}($f)에 맨 위 색인(## 목차 — 「무엇을 찾나 → 어느 제목」)이 없음 — 그 문서의 템플릿대로 넣습니다"; continue
     fi
     anchors=$(index_anchors "$TOP/$f"); slugs=$(heading_slugs "$TOP/$f"); bad=""; n=0
     while IFS= read -r a; do
@@ -602,7 +602,7 @@ cmd_check() {
       reached "$creq" || continue
       [ -n "$hf" ] || continue
       if [ -n "$(extract_work "$hf" "$hsec" "$hline" 0)" ]; then cpass "$fname 줄이 $hf 「${hsec#\#\# }」에 있음"
-      else cfail "$fname 줄(\`$hline\`)이 $hf 「${hsec#\#\# }」에 없음 — 기획서 틀(1-intent.md §4.1)대로 채웁니다"; fi
+      else cfail "$fname 줄(\`$hline\`)이 $hf 「${hsec#\#\# }」에 없음 — 기획서 템플릿(1-intent.md §4.1)대로 채웁니다"; fi
       continue
     fi
     [ -n "$hf" ] || continue
@@ -675,7 +675,7 @@ cmd_map() {
     [ -f "$tpl" ] && grep -q 'id="doc-graph"' "$tpl" && break
     tpl=""
   done
-  [ -n "$tpl" ] || { say "멈춤: 관계도 틀(docs/doc-map.html)을 찾지 못함" >&2; exit 1; }
+  [ -n "$tpl" ] || { say "멈춤: 관계도 템플릿(docs/doc-map.html)을 찾지 못함" >&2; exit 1; }
   G=$(command jq . "$gfile" | tr -d '\r')
   if [ "$static" = 1 ]; then
     data=$(gq -c '. + {reached: null}')
