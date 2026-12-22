@@ -30,7 +30,7 @@
 작업 중     클로드가 일을 나눠 서브 에이전트에 맡김
             답변이 끝날 때마다 auto-wip-commit 훅이 로컬 main에 wip 커밋
    ↓
-작업 끝     code-cleanup → (화면이 바뀌었으면) 출시판 폰 확인 → sync-main.sh check
+작업 끝     code-cleanup → (화면이 바뀌었으면) 개발판 폰 확인 → sync-main.sh check
    ↓
 최종 보고   "보고를 확인하셨다면 보내도 되겠습니까?"
    ↓
