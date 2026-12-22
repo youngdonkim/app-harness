@@ -1,0 +1,42 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+
+/// 이동 테스트(ks_links_test.dart)의 앞 단계 — 프로젝트 소유 파일. 비워 두고 시작해, 테스트가 막힌 줄만 채운다.
+///
+/// 버튼을 누르기 전에 할 일. 열쇠는 `(화면 id, 원본 버튼 이름)`.
+///
+///     ('order', '주문하기'): KsLinkStep(before: (t) => t.tap(find.text('매장에서 받기'))),
+///     ('home', '내 목록'): KsLinkStep(name: '보관함'), // 사람이 이름을 바꿈
+final ksLinkSteps = <(String, String), KsLinkStep>{};
+
+/// 화면을 다르게 여는 법. null이면 ROUTES.md의 여는 주소 그대로 연다.
+///
+/// `?state=`로 연 화면은 그 모습에 묶여, 눌러도 다음 모습으로 넘어가지 않을 수 있다(주소가 그대로라서). 그런 화면은
+/// 그때까지의 기록을 저장소에 넣고 `?state=` 없이 열거나, 앞 화면에서 [KsLinkOpen.then]으로 눌러 온다.
+Future<KsLinkOpen?> ksLinkOpen(String id) async => null;
+
+class KsLinkStep {
+  const KsLinkStep({this.name, this.before, this.sees});
+
+  /// 앱에서의 버튼 이름 — 사람이 이름을 바꾸기로 정했을 때만(까닭은 allow.md).
+  final String? name;
+
+  /// 누르기 전에 할 일(고르기·적기). 끝나면 테스트가 화면이 자리 잡기를 기다린다.
+  final Future<void> Function(WidgetTester tester)? before;
+
+  /// 도착한 화면을 알아볼 앱의 글자 — 원본은 여러 항목을 견본 화면 하나로 잇지만 앱은 누른 항목의 내용을 보일 때만.
+  /// 경로 꼴은 그대로 확인한다. 왜 원본 글자로 못 가르는지 옆에 적는다.
+  final String? sees;
+}
+
+class KsLinkOpen {
+  const KsLinkOpen(this.location, {this.overrides = const [], this.then});
+
+  final String location;
+
+  /// 갈아 끼울 덮어쓰기. 같은 provider면 `ksTestOverrides`의 것을 이긴다.
+  final List<Override> overrides;
+
+  /// 연 뒤 그 화면까지 눌러 가는 길.
+  final Future<void> Function(WidgetTester tester)? then;
+}

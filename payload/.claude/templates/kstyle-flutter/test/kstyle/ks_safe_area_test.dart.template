@@ -1,6 +1,9 @@
 // 안전 영역 테스트 — ROUTES.md의 모든 여는 주소를 위쪽 상태 표시줄(40)과 아래쪽 버튼 세 개짜리 내비게이션 바(48)가 있는
 // 폰으로 그려, 그 두 자리에 글자·버튼·입력칸이 들어가지 않아야 통과다. 스크롤 밖에 붙은 것은 연 모습 그대로, 스크롤 안의
 // 것은 맨 위에서 위쪽을, 끝까지 내려 아래쪽을 본다.
+//
+// 키보드 테스트 — 입력칸이 있는 화면마다 입력칸을 하나씩 눌러 키보드(300)를 올리고, 적는 칸과 하단에 붙은 버튼이 키보드에
+// 가리지 않고 넘침 오류가 없어야 통과다.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:<앱>/shared/kstyle/ks.dart';
@@ -11,6 +14,7 @@ import 'ks_test_app.dart';
 const _size = Size(360, 780);
 const _top = 40.0;
 const _bottom = 48.0;
+const _keyboard = 300.0;
 
 /// 아래쪽 바 자리를 덮는 부품 — 하단에 붙는 부품을 프로젝트가 새로 지었으면(예: 글 쓰는 줄) 여기에 더한다.
 bool _coversBottom(Widget w) =>
@@ -116,6 +120,72 @@ void main() {
           .evaluate()
           .where((e) => scrollOf(e) != null)
           .forEach(expectAboveBottom);
+    });
+  }
+
+  for (final s in ksInventory) {
+    if (s.inputs.isEmpty) continue;
+    testWidgets('키보드 — ${s.id}', (tester) async {
+      tester.view
+        ..physicalSize = _size
+        ..devicePixelRatio = 1
+        ..padding = const FakeViewPadding(top: _top, bottom: _bottom)
+        ..viewPadding = const FakeViewPadding(top: _top, bottom: _bottom);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ksTestApp(s.location));
+      await ksSettle(tester);
+
+      Rect rectOf(Element e) {
+        final box = e.renderObject! as RenderBox;
+        return box.localToGlobal(Offset.zero) & box.size;
+      }
+
+      // 눌러도 키보드가 안 뜨는 칸(날짜 고르기 등)은 뺀다.
+      final fields = find.byWidgetPredicate(
+        (w) => w is EditableText && !w.readOnly,
+      );
+      final line = _size.height - _keyboard; // 키보드 윗선
+      for (var i = 0; i < fields.evaluate().length; i++) {
+        final field = fields.at(i);
+        await tester.ensureVisible(field);
+        await tester.showKeyboard(field);
+        // 키보드가 뜨면 아래쪽 바 자리는 키보드에 덮여 안전 영역이 0이 된다.
+        tester.view
+          ..viewInsets = const FakeViewPadding(bottom: _keyboard)
+          ..padding = const FakeViewPadding(top: _top);
+        await ksSettle(tester);
+
+        final where = '${s.id} (${s.location}) 입력칸 ${i + 1}번째';
+        expect(tester.takeException(), isNull, reason: '$where — 넘침 등 오류');
+        final box = rectOf(field.evaluate().single);
+        expect(
+          box.bottom,
+          lessThanOrEqualTo(line),
+          reason: '$where — 적는 칸이 키보드에 가림',
+        );
+        expect(
+          box.bottom,
+          greaterThan(_top),
+          reason: '$where — 적는 칸이 위쪽으로 밀려 나감',
+        );
+        // 스크롤 밖에 붙은 버튼. 하단 탭은 키보드 뒤에 남는 것이 맞다.
+        final fixed = find.byWidgetPredicate((w) => w is KsPressable);
+        for (final e in fixed.evaluate()) {
+          if (Scrollable.maybeOf(e, axis: Axis.vertical) != null) continue;
+          if (e.findAncestorWidgetOfExactType<KsTabbar>() != null) continue;
+          expect(
+            rectOf(e).bottom,
+            lessThanOrEqualTo(line),
+            reason: '$where — 하단에 붙은 버튼이 키보드에 가림: ${e.widget}',
+          );
+        }
+
+        FocusManager.instance.primaryFocus?.unfocus();
+        tester.view
+          ..resetViewInsets()
+          ..padding = const FakeViewPadding(top: _top, bottom: _bottom);
+        await ksSettle(tester);
+      }
     });
   }
 }

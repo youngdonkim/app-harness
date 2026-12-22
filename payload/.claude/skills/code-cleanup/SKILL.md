@@ -50,9 +50,9 @@ not=$(git rev-parse -q --verify origin/main >/dev/null && echo ^origin/main)
 - **목록이 비었으면** 정리할 코드가 없다 — 표시 커밋 없이 「지난 정리 뒤 바뀐 코드가 없습니다」로 끝낸다.
 - **자잘하면 건너뛴다** — `git diff "$base" --stat -- <목록>` 기준 주석·문구 몇 줄뿐이고 로직이 없으면 「자잘해 건너뜀」으로 끝낸다. 표시 커밋을 남기지 않으니, 다음 정리 때 이 파일들도 다시 대상에 든다.
 
-### 3. 검토 — 에이전트 하나(sonnet), 보고서 하나
+### 3. 검토 — 에이전트 하나(opus), 보고서 하나
 
-일반(general-purpose) 에이전트를 `model: sonnet`으로 하나 띄운다. 사용자에게 「코드 정리 검토를 sonnet 에이전트 하나에 맡깁니다」라고 알린다. 지시서에 2의 파일 목록과 기준점을 그대로 붙인다(에이전트가 목록을 다시 뽑지 않게).
+일반(general-purpose) 에이전트를 `model: opus`, `effort: high`로 하나 띄운다. 사용자에게 「코드 정리 검토를 opus 에이전트 하나에 맡깁니다」라고 알린다. 지시서에 2의 파일 목록과 기준점을 그대로 붙인다(에이전트가 목록을 다시 뽑지 않게).
 
 <example>
 <direction>
@@ -89,7 +89,7 @@ not=$(git rev-parse -q --verify origin/main >/dev/null && echo ^origin/main)
 
 ### 5. 반영 — 에이전트 하나(opus)
 
-일반 에이전트를 `model: opus`로 하나 띄운다(구조를 바꾸는 판단이 섞인다). 사용자에게 「반영을 opus 에이전트 하나에 맡깁니다」라고 알린다. 지시서에 4에서 남긴 항목을 그대로 붙인다.
+일반 에이전트를 `model: opus`, `effort: high`로 하나 띄운다(구조를 바꾸는 판단이 섞인다). 사용자에게 「반영을 opus 에이전트 하나에 맡깁니다」라고 알린다. 지시서에 4에서 남긴 항목을 그대로 붙인다.
 
 <example>
 <direction>

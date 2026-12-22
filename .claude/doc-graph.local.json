@@ -1,5 +1,5 @@
 {
-  "about": "하네스 저장소 전용 관계 — payload에 없다(프로젝트로 복사되지 않음). doc-sync.sh가 .claude/doc-graph.json과 함께 읽는다. 하네스 단계 문서를 고치면 관계 자료(doc-graph.json)·관계도·루트 미러도 함께 맞추게 한다.",
+  "about": "하네스 저장소 전용 관계 — payload에 없다(프로젝트로 복사되지 않음). doc-sync.sh가 .claude/doc-graph.json과 함께 읽는다. 하네스 단계 문서를 고치면 관계 자료(doc-graph.json)·관계도도 함께 맞추게 한다.",
   "links": [
     {
       "from": "payload/.claude/skills/idea-to-mvp/",
@@ -32,20 +32,6 @@
         ]
       },
       "type": "pair"
-    },
-    {
-      "from": "payload/.claude/",
-      "to": {
-        "name": "루트 미러(.claude/ 같은 자리)",
-        "files": [
-          ".claude/{rest}"
-        ]
-      },
-      "type": "pair",
-      "except": [
-        "payload/.claude/settings-hooks.json"
-      ],
-      "note": "AGENTS.md 「화면 밖 검사」의 diff -rq 미러"
     },
     {
       "from": "payload/.claude/settings-hooks.json",

@@ -9,10 +9,9 @@
 #   ① 원본 plugins/k-style-ui-ux/ 와 LICENSE, loop/sim_user.md 를 찾는다.
 #   ② payload/.claude/vendor/k-style-ui-ux/ 를 지우고 원본으로 채운다(__pycache__·.DS_Store 제외). 안의 파일은 고치지 않는다.
 #   ③ LICENSE-kstyle.txt · sim_user.md · k-style-ui-ux.VERSION(repo·version·commit·date)을 다시 쓴다.
-#   ④ 루트 .claude/vendor/ 미러에 같은 내용을 맞춘다(payload가 원본 — 이 저장소 AGENTS.md).
-#   ⑤ K-스타일 부품 정의(core/foundation/specimens.html·components.css·derive.py)가 바뀌었으면
+#   ④ K-스타일 부품 정의(core/foundation/specimens.html·components.css·derive.py)가 바뀌었으면
 #      「Flutter 부품 묶음을 점검하라」고 알린다 — 3단계가 HTML 부품을 Flutter 위젯으로 옮기는 틀은 이 셋을 기준으로 짠다.
-#   --dry-run 이면 ①과 ⑤만 하고 무엇이 바뀔지 보인 뒤 아무것도 쓰지 않는다.
+#   --dry-run 이면 ①과 ④만 하고 무엇이 바뀔지 보인 뒤 아무것도 쓰지 않는다.
 set -euo pipefail
 
 REPO_URL="https://github.com/vmc-inner-circle/k-style-ui-ux"
@@ -22,14 +21,13 @@ while [ $# -gt 0 ]; do
     --from) FROM="${2:?--from 경로 필요}"; shift 2 ;;
     --ref) REF="${2:?--ref 필요}"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "모르는 옵션: $1" >&2; exit 2 ;;
   esac
 done
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 VENDOR_P="$ROOT/payload/.claude/vendor"
-VENDOR_M="$ROOT/.claude/vendor"
 [ -d "$ROOT/payload/.claude" ] || { echo "payload/.claude 가 없다 — 하네스 저장소 최상위에서 실행한다" >&2; exit 1; }
 
 TMP=""
@@ -95,7 +93,5 @@ commit=$COMMIT
 date=$(date +%Y-%m-%d)
 EOV
 
-mkdir -p "$VENDOR_M"
-rsync -a --delete "${EXCL[@]}" "$VENDOR_P/" "$VENDOR_M/"
 parts_notice
-echo "끝: payload와 루트 미러를 맞췄다 — 이어서 고정 PRD 시범을 한 번 돌려 3단계 Flutter 이식 규칙이 깨지지 않는지 본다"
+echo "끝: payload를 새 판으로 바꿨다 — 이어서 고정 PRD 시범을 한 번 돌려 3단계 Flutter 이식 규칙이 깨지지 않는지 본다"

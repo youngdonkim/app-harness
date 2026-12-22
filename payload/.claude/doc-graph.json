@@ -722,12 +722,13 @@
       "col": "s3",
       "kind": "human",
       "name": "허용한 차이",
-      "path": "mvp/kstyle/port/allow.md",
+      "path": "mvp/kstyle/port/allow.md · links.md",
       "files": [
-        "mvp/kstyle/port/allow.md"
+        "mvp/kstyle/port/allow.md",
+        "mvp/kstyle/port/links.md"
       ],
       "by": "사람이 정한 것을 AI가 적음",
-      "what": "원본 화면과 앱이 다르지만 그대로 두기로 사람이 정한 곳입니다.",
+      "what": "원본 화면과 앱이 다르지만 그대로 두기로 사람이 정한 글자(allow.md)와 이동(links.md)입니다.",
       "until": "3단계 이식 승인 때 씁니다.",
       "from": [
         "compare"
@@ -776,12 +777,12 @@
       "col": "s3",
       "kind": "code",
       "name": "화면 테스트",
-      "path": "test/ (라우터 · 넘침 · 구조 덮임 · 골든)",
+      "path": "test/ (라우터 · 넘침 · 구조 덮임 · 이동 · 골든)",
       "files": [
         "test/"
       ],
       "by": "하네스 틀 + AI",
-      "what": "주소표의 주소로 화면을 하나씩 열어, 길이 있는지·글자가 넘치지 않는지·원본 구조가 다 있는지 확인합니다.",
+      "what": "주소표의 주소로 화면을 하나씩 열어, 길이 있는지·글자가 넘치지 않는지·원본 구조가 다 있는지·버튼이 원본과 같은 화면으로 가는지 확인합니다.",
       "until": "끝까지 돕니다.",
       "from": [
         "routes",
@@ -1057,15 +1058,16 @@
       "id": "humandocs",
       "col": "sx",
       "kind": "harness",
-      "name": "사람용 참고 문서",
-      "path": "docs/ (account-check.md · git-workflow.md · doc-map.html 등)",
+      "name": "참고 문서",
+      "path": "docs/ (account-check.md · git-workflow.md · delegation.md · doc-map.html 등)",
       "files": [
         "docs/account-check.md",
         "docs/git-workflow.md",
+        "docs/delegation.md",
         "docs/doc-map.html"
       ],
       "by": "하네스 + AI",
-      "what": "계정 확인 절차, git 쓰는 법, 이 관계도 같은 사람용 자료입니다. AI가 매 대화 자동으로 읽지 않습니다.",
+      "what": "계정 확인 절차, git 쓰는 법, 서브에이전트에 맡기는 점검표, 이 관계도 같은 자료입니다. AI가 매 대화 자동으로 읽지 않습니다.",
       "until": "필요할 때 읽습니다.",
       "from": [
         "docgraph"

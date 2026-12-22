@@ -75,4 +75,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(devStateProvider), isNull);
   });
+
+  // runApp은 프레임 밖에서 첫 화면을 붙입니다 — pumpWidget으로는 이때의 오류가 나지 않습니다.
+  // 첫 화면이 provider를 읽기 시작하면 이 ProviderScope에도 `ksTestOverrides(Uri.parse('/'))`를 넣습니다.
+  testWidgets('runApp처럼 띄워도 오류 없이 첫 화면이 열린다', (tester) async {
+    tester.binding.attachRootWidget(
+      tester.binding.wrapWithDefaultView(const ProviderScope(child: App())),
+    );
+    tester.binding.buildOwner!.buildScope(tester.binding.rootElement!);
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -51,6 +51,9 @@ class _AppState extends ConsumerState<App> {
     devBranchRoutes: widget.devBranchRoutes,
   );
 
+  /// 첫 화면의 주소를 받았나.
+  bool _started = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,8 +64,12 @@ class _AppState extends ConsumerState<App> {
     final uri = _router.routerDelegate.currentConfiguration.uri;
     // 화면을 그리는 도중(앱이 처음 뜰 때)에는 provider를 바꿀 수 없어, 그 프레임이
     // 끝난 뒤에 넣습니다. 버튼으로 옮겨 갈 때는 새 화면을 그리기 전에 바로 들어갑니다.
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
+    // 첫 주소는 프레임 단계로 가릴 수 없습니다 — runApp은 프레임 밖에서 첫 화면을 붙입니다.
+    final first = !_started;
+    _started = true;
+    if (first ||
+        SchedulerBinding.instance.schedulerPhase ==
+            SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (mounted) ref.read(currentLocationProvider.notifier).set(uri);
       });

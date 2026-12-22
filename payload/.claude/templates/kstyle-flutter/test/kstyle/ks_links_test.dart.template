@@ -1,0 +1,472 @@
+// 이동 테스트 — 원본 화면의 버튼을 앱에서 실제로 누르면 원본과 같은 화면으로 가는가.
+//
+// 이동표는 ks_prepare.py가 화면 HTML에서 뽑은 test/kstyle/ks_links.g.dart(손으로 고치지 않는다).
+// 줄마다 그 화면을 열고 → 버튼을 누르고 → 도착한 곳을 본다. 실패 0이어야 통과다.
+//
+// - 도착: ① 경로 꼴(ROUTES.md)이 같고 ② 같은 경로를 쓰는 다른 화면에는 없는 글자가 하나라도 보이나.
+//   주소가 그대로면 누르기 전에 없던 글자가 새로 보여야 한다.
+// - 먼저 골라야 켜지는 버튼, 이름이 바뀐 버튼, `?state=`로는 이어지지 않는 화면은 ks_links_setup.dart에 앞 단계를 적는다.
+// - 뒤로: 도착한 뒤 아이폰의 왼쪽 끝 밀기(밀면 앞 화면이 딸려 나오나 — 반쯤 밀었다 놓는다)와 안드로이드의 시스템 뒤로
+//   가기(떠나온 화면으로 돌아오나)를 함께 본다. 같은 주소 안에서 내용만 바뀐 것, 하단 탭, 첫 화면으로 가는 버튼, 뒤로·닫기와
+//   그것과 같은 곳으로 돌아가는 버튼은 보지 않는다.
+// - 사람이 다르게 하기로 정한 이동과 바깥으로 나가는 이동은 mvp/kstyle/port/links.md에 이유와 함께 적으면 빠진다.
+//   뒤로 가기만 다르면(로그인·한 번 답하면 끝나는 물음·탈퇴) 버튼 이름 뒤에 「 · 뒤로」를 붙인다.
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:<앱>/core/dev_state/dev_state.dart';
+
+import 'ks_links.g.dart';
+import 'ks_links_setup.dart';
+import 'ks_test_app.dart';
+
+String _strip(String s) => s.replaceAll(RegExp(r'\s+'), '');
+
+// ── 앱 열기 ──
+
+/// 맨 위 화면의 `?state=` — 개발용 앱처럼, 다른 화면으로 옮겨 가면 상태 흉내도 따라 바뀐다.
+class _TopState extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? value) => state = value;
+}
+
+final _topState = NotifierProvider<_TopState, String?>(_TopState.new);
+
+GoRouter _router(WidgetTester tester) =>
+    tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
+        as GoRouter;
+
+Future<void> _open(WidgetTester tester, String id) async {
+  final open =
+      await ksLinkOpen(id) ?? KsLinkOpen(ksLinkScreens[id]!.location);
+  final scope = ksTestApp(open.location) as ProviderScope;
+  // 뒤의 것이 이긴다 — 프로젝트의 평소 덮어쓰기 → 주소를 따라가는 상태 흉내 → 이 화면만의 것.
+  final overrides = {
+    for (final o in [
+      ...scope.overrides,
+      devStateProvider.overrideWith(
+        (ref) => DevState.parse(ref.watch(_topState)),
+      ),
+      devViewProvider.overrideWith((ref) => ref.watch(_topState)),
+      _topState.overrideWithBuild(
+        (_, _) => Uri.parse(open.location).queryParameters['state'],
+      ),
+      ...open.overrides,
+    ])
+      o.origin: o,
+  };
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [...overrides.values],
+      child: scope.child,
+    ),
+  );
+  final router = _router(tester);
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  void follow() {
+    void set() => container
+        .read(_topState.notifier)
+        .set(router.state.uri.queryParameters['state']);
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => set());
+    } else {
+      set();
+    }
+  }
+
+  router.routerDelegate.addListener(follow);
+  await ksSettle(tester);
+  if (open.then case final then?) {
+    await then(tester);
+    await ksSettle(tester);
+  }
+}
+
+// ── 버튼 찾기 ──
+
+bool _isTap(SemanticsNode n) =>
+    n.getSemanticsData().hasAction(SemanticsAction.tap);
+
+bool _isButton(SemanticsNode n) =>
+    n.flagsCollection.isButton || n.flagsCollection.isLink;
+
+/// 이 노드와 안쪽의 글을 줄마다(그림 이름·제목·설명이 저마다 한 줄).
+List<String> _lines(SemanticsNode n) {
+  final out = [
+    for (final s in [n.label, n.tooltip, n.value]) ...s.split('\n'),
+  ];
+  n.visitChildren((c) {
+    out.addAll(_lines(c));
+    return true;
+  });
+  return [
+    for (final s in out)
+      if (_strip(s).isNotEmpty) _strip(s),
+  ];
+}
+
+/// 버튼·링크와, 그렇게 표시되지 않았어도 제 이름이 있고 눌리는 것. 버튼 안쪽의 눌리는 노드는 그 버튼으로 친다.
+bool _isTarget(SemanticsNode n) {
+  if (_isButton(n)) return true;
+  if (!_isTap(n) || n.label.isEmpty) return false;
+  for (var up = n.parent; up != null; up = up.parent) {
+    if (_isButton(up)) return false;
+  }
+  return true;
+}
+
+/// 눌리나 — 누르기 동작이 버튼의 안쪽 노드에 붙기도 한다.
+bool _canTap(SemanticsNode n) {
+  if (_isTap(n)) return true;
+  var found = false;
+  n.visitChildren((c) => !(found = found || (!_isButton(c) && _canTap(c))));
+  return found;
+}
+
+/// 누르는 것 가운데 이름이 [name]인 [nth]번째. 한 줄이 이름과 같은 것 → 이름으로 시작하는 것 → 이름이 든 것 차례로 찾는다.
+SemanticsNode? _find(String name, int nth) {
+  final want = _strip(name);
+  if (want.isEmpty) return null;
+  final targets = [
+    for (final n in find.semantics.byPredicate(_isTarget).evaluate())
+      (node: n, lines: _lines(n)),
+  ];
+  for (final same in <bool Function(List<String>)>[
+    (lines) => lines.contains(want) || lines.join() == want,
+    (lines) => lines.any((l) => l.startsWith(want)),
+    (lines) => lines.join().contains(want),
+  ]) {
+    final found = [
+      for (final t in targets)
+        if (same(t.lines)) t.node,
+    ];
+    if (found.length > nth) return found[nth];
+  }
+  return null;
+}
+
+/// 시트가 열려 있으면 뒤 화면의 버튼은 가려져 있다 — 시트 안에 없으면 닫고 다시 찾는다.
+Future<SemanticsNode?> _findBehind(
+  WidgetTester tester,
+  String name,
+  int nth,
+) async {
+  final node = _find(name, nth);
+  final sheet = find.byType(BottomSheet);
+  if (node != null || sheet.evaluate().isEmpty) return node;
+  Navigator.of(tester.element(sheet.first)).pop();
+  await ksSettle(tester);
+  return _find(name, nth);
+}
+
+Offset _center(SemanticsNode node) {
+  var rect = node.rect;
+  for (SemanticsNode? n = node; n != null; n = n.parent) {
+    if (n.transform case final t?) rect = MatrixUtils.transformRect(t, rect);
+  }
+  return rect.center;
+}
+
+// ── 도착한 곳 ──
+
+typedef _Place = ({Uri uri, String text});
+
+_Place _place(WidgetTester tester) => (
+  uri: _router(tester).state.uri,
+  text: _strip(
+    tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((w) => w.text.toPlainText())
+        .join(),
+  ),
+);
+
+bool _onPath(String pattern, Uri uri) {
+  final want = Uri.parse(pattern).pathSegments, got = uri.pathSegments;
+  return want.length == got.length &&
+      [
+        for (var i = 0; i < want.length; i++)
+          want[i].startsWith(':') || want[i] == got[i],
+      ].every((same) => same);
+}
+
+Set<String> _marks(String id, String text) => {
+  for (final m in ksLinkScreens[id]!.marks)
+    if (text.contains(_strip(m))) m,
+};
+
+/// 같은 경로 꼴의 다른 화면들.
+Iterable<String> _siblings(String id) => ksLinkScreens.keys.where(
+  (x) => x != id && ksLinkScreens[x]!.pattern == ksLinkScreens[id]!.pattern,
+);
+
+bool _arrived(String id, _Place before, _Place after, {String? sees}) {
+  if (!_onPath(ksLinkScreens[id]!.pattern, after.uri)) return false;
+  final moved = before.uri != after.uri;
+  if (sees != null) {
+    return after.text.contains(_strip(sees)) &&
+        (moved || !before.text.contains(_strip(sees)));
+  }
+  if (ksLinkScreens[id]!.marks.isEmpty) {
+    // 이 화면에만 있는 글자가 없으면, 다른 화면의 글자가 하나도 없는지로 가른다.
+    return _siblings(id).every((x) => _marks(x, after.text).isEmpty) &&
+        (moved || _siblings(id).any((x) => _marks(x, before.text).isNotEmpty));
+  }
+  final now = _marks(id, after.text);
+  return (moved ? now : now.difference(_marks(id, before.text))).isNotEmpty;
+}
+
+/// 도착한 곳을 사람이 알아볼 말로 — 주소와, 글자가 가장 많이 맞는 화면 id.
+String _where(_Place place) {
+  var best = '', most = 0.0;
+  for (final MapEntry(key: id, value: screen) in ksLinkScreens.entries) {
+    if (screen.marks.isEmpty || !_onPath(screen.pattern, place.uri)) continue;
+    final share = _marks(id, place.text).length / screen.marks.length;
+    if (share > most) (best, most) = (id, share);
+  }
+  return '${place.uri}${best.isEmpty ? '' : '($best에 가까운 모습)'}';
+}
+
+// ── 누르고 가르기 ──
+
+enum _Kind {
+  missing('못 찾은 버튼'),
+  off('꺼져 있어 못 누른 버튼 — 먼저 고를 것이 있으면 ks_links_setup.dart에 앞 단계를 적는다'),
+  stayed('눌러도 그대로인 버튼'),
+  elsewhere('다른 곳으로 간 버튼'),
+  outside('바깥 주소로 나가는 버튼 — links.md에 이유와 함께 적는다'),
+  broken('확인하지 못한 버튼');
+
+  const _Kind(this.title);
+  final String title;
+}
+
+typedef _Fail = ({_Kind kind, String note});
+
+/// 버튼 하나의 결과. [back]은 뒤로 가기 — null이면 대상이 아니거나 도착하지 못해 보지 않은 것, 빈 글자면 통과, 아니면 실패한 까닭.
+typedef _Result = ({_Fail? fail, String? back});
+
+Future<_Result> _check(WidgetTester tester, KsLink link) async {
+  _Result failed(_Kind kind, [String note = '']) =>
+      (fail: (kind: kind, note: note), back: null);
+  if (link.to.isEmpty) return failed(_Kind.outside);
+  await _open(tester, link.from);
+  final step = ksLinkSteps[(link.from, link.button)];
+  if (step?.before case final before?) {
+    await before(tester);
+    await ksSettle(tester);
+  }
+  final opened = _place(tester);
+  if (!_onPath(ksLinkScreens[link.from]!.pattern, opened.uri)) {
+    return failed(_Kind.broken, '여는 화면이 아님 — ${_where(opened)}');
+  }
+  final node = await _findBehind(tester, step?.name ?? link.button, link.nth);
+  if (node == null) return failed(_Kind.missing);
+  if (!_canTap(node)) return failed(_Kind.off);
+  final before = _place(tester);
+  final stack = _stack(tester);
+  await tester.tapAt(_center(node));
+  await ksSettle(tester);
+  final after = _place(tester);
+  if (tester.takeException() case final error?) {
+    return failed(_Kind.broken, '누르다 난 오류 — $error');
+  }
+  if (!_arrived(link.to, before, after, sees: step?.sees)) {
+    return before == after
+        ? failed(_Kind.stayed)
+        : failed(_Kind.elsewhere, '앱은 ${_where(after)}');
+  }
+  final popped = _isStart(_stack(tester), stack);
+  return (
+    fail: null,
+    back: link.allowBack != null || !_goesForward(link, before, after) || popped
+        ? null
+        : await _checkBack(tester, link.from, before, after),
+  );
+}
+
+// ── 뒤로 가기 ──
+
+/// 쌓인 화면들(맨 아래부터).
+List<String> _stack(WidgetTester tester) {
+  final out = <String>[];
+  void add(List<RouteMatchBase> matches) {
+    for (final m in matches) {
+      out.add(m.pageKey.value);
+      if (m is ShellRouteMatch) add(m.matches);
+    }
+  }
+
+  add(_router(tester).routerDelegate.currentConfiguration.matches);
+  return out;
+}
+
+/// [now]가 [before]에서 위쪽만 걷어 낸 것인가 — 그러면 버튼이 앞 화면으로 돌아간 것이다.
+bool _isStart(List<String> now, List<String> before) =>
+    now.length < before.length &&
+    [
+      for (final (i, key) in now.indexed) key == before[i],
+    ].every((same) => same);
+
+const _backNames = {'뒤로', '뒤로가기', '닫기', '이전', '취소'};
+
+/// 앞으로 나아가는 이동인가 — 뒤로 갔을 때 떠나온 화면이 나와야 하는 것.
+bool _goesForward(KsLink link, _Place before, _Place after) {
+  if (link.tab || before.uri.path == after.uri.path) return false;
+  if (ksLinkScreens[link.to]!.pattern == ksLinkScreens.values.first.pattern) {
+    return false;
+  }
+  // 이 화면의 「뒤로」가 가는 곳으로 가는 버튼(저장하기·계속 쓰기 등)은 돌아가는 것이다.
+  return !ksLinks.any(
+    (l) =>
+        l.from == link.from &&
+        l.to == link.to &&
+        _backNames.contains(_strip(l.button)),
+  );
+}
+
+/// 돌아온 화면이 [before]인가. 글자는 이 화면에만 있던 것이 하나라도 다시 보이면 된다.
+bool _isBack(String from, _Place before, String text) {
+  final had = _marks(from, before.text);
+  return had.isEmpty || had.any((m) => text.contains(_strip(m)));
+}
+
+Future<String> _checkBack(
+  WidgetTester tester,
+  String from,
+  _Place before,
+  _Place after,
+) async {
+  final wrong = <String>[];
+
+  // 반쯤 밀면 앞 화면이 밑에서 딸려 나온다. 놓으면 제자리로 돌아가, 이어서 시스템 뒤로 가기로 그 화면이 맞는지 볼 수 있다.
+  final finger = await tester.startGesture(const Offset(4, 300));
+  for (var i = 0; i < 5; i++) {
+    await finger.moveBy(const Offset(30, 0));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pump(const Duration(milliseconds: 300));
+  final under = _place(tester).text;
+  await finger.up();
+  await ksSettle(tester);
+  if (under == after.text) {
+    wrong.add('왼쪽 끝을 밀어도 앞 화면이 나오지 않음');
+  } else if (_place(tester) != after) {
+    wrong.add('왼쪽 끝을 반쯤 밀었다 놓으면 제자리로 돌아오지 않음');
+  }
+
+  await tester.binding.handlePopRoute();
+  await ksSettle(tester);
+  final back = _place(tester);
+  if (back == after) {
+    wrong.add('뒤로 가도 그대로(돌아갈 화면이 없어 앱이 닫힘)');
+  } else if (back.uri != before.uri) {
+    wrong.add('뒤로 가면 ${_where(back)}');
+  } else if (!_isBack(from, before, back.text)) {
+    wrong.add('뒤로 가면 주소는 돌아왔는데 모습이 다름(${_where(back)})');
+  }
+  if (tester.takeException() case final error?) {
+    wrong.add('뒤로 가다 난 오류 — $error');
+  }
+  return wrong.join(' · ');
+}
+
+String _name(KsLink l) =>
+    '${l.from} · ${l.button.isEmpty ? '(이름 없음)' : l.button}'
+    '${l.nth == 0 ? '' : '(${l.nth + 1}번째)'}'
+    ' → ${l.to.isEmpty ? l.url : l.to}';
+
+void _report(Map<KsLink, _Result> done) {
+  final all = [
+    for (final l in ksLinks)
+      if (l.allow == null) l,
+  ];
+  final failed = {
+    for (final MapEntry(:key, :value) in done.entries) key: ?value.fail,
+  };
+  final backs = {
+    for (final MapEntry(:key, :value) in done.entries) key: ?value.back,
+  };
+  final noBack = [
+    for (final MapEntry(:key, :value) in backs.entries)
+      if (value.isNotEmpty) '- ${_name(key)} — $value',
+  ];
+  final out = StringBuffer(
+    '\n이동 ${ksLinks.length}개 — 통과 ${done.length - failed.length}'
+    ' · 실패 ${failed.length}'
+    ' · 예외(links.md) ${ksLinks.length - all.length}\n'
+    '뒤로 가기 — 통과 ${backs.length - noBack.length}'
+    ' · 실패 ${noBack.length}'
+    ' · 예외(links.md) ${done.keys.where((l) => l.allowBack != null).length}\n',
+  );
+  for (final kind in _Kind.values) {
+    final rows = failed.entries.where((e) => e.value.kind == kind);
+    if (rows.isEmpty) continue;
+    out.writeln('\n[${kind.title}] ${rows.length}개');
+    for (final MapEntry(:key, :value) in rows) {
+      out.writeln(
+        '- ${_name(key)}${value.note.isEmpty ? '' : ' — ${value.note}'}',
+      );
+    }
+  }
+  if (noBack.isNotEmpty) {
+    out.writeln('\n[뒤로 가면 떠나온 화면이 나오지 않는 이동] ${noBack.length}개');
+    noBack.forEach(out.writeln);
+  }
+  // 골라 돌렸으면(--plain-name) 못 가는 화면을 가를 수 없다.
+  if (done.length == all.length) {
+    final reached = {
+      for (final l in done.keys)
+        if (!failed.containsKey(l)) l.to,
+    };
+    final lost = ksLinkScreens.keys.skip(1).where((x) => !reached.contains(x));
+    out.writeln('\n[어느 버튼으로도 갈 수 없는 화면] ${lost.length}개');
+    for (final id in lost) {
+      final why = failed.keys.any((l) => l.to == id)
+          ? '가는 버튼이 위에서 실패함'
+          : ksLinks.any((l) => l.to == id)
+          ? 'links.md에 적은 이동으로만 감'
+          : ksLinkScreens[id]!.stateOf != null
+          ? '${ksLinkScreens[id]!.stateOf}의 다른 모습 — 버튼이 아니라 상태로 열림'
+          : '원본에도 가는 버튼이 없음';
+      out.writeln('- $id — $why');
+    }
+  }
+  // ignore: avoid_print
+  print(out);
+}
+
+void main() {
+  setUp(ksTestSetUp);
+
+  final done = <KsLink, _Result>{};
+  tearDownAll(() => _report(done));
+
+  for (final link in ksLinks) {
+    if (link.allow != null) continue;
+    testWidgets('이동 — ${_name(link)}', (tester) async {
+      tester.view.physicalSize = const Size(375, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      final (:fail, :back) = done[link] = await _check(tester, link);
+      semantics.dispose();
+      expect(
+        fail,
+        isNull,
+        reason: '${_name(link)} — ${fail?.kind.title} ${fail?.note}',
+      );
+      expect(back ?? '', isEmpty, reason: '${_name(link)} — 뒤로 가기');
+      // 왼쪽 끝 밀기는 아이폰의 화면 전환에만 있다. 시스템 뒤로 가기는 어느 쪽에서나 같은 길로 들어온다.
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
+}

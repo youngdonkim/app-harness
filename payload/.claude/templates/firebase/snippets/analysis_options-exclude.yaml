@@ -2,7 +2,9 @@
 # Firebase CLI를 저장소 최상위 node_modules에 깔면 그 안의 Dart 견본 파일이 flutter analyze에
 # 오류로 걸립니다. 서버 함수·규칙 테스트·Hosting 웹 페이지 폴더도 Dart가 아니라 뺍니다
 # (3단계에서 hosting/ 안에 Firebase CLI를 깔면 hosting/node_modules도 생깁니다).
+# web/**는 웹 보기(web-preview.sh)를 처음 켤 때 Flutter가 스스로 더하는 줄이라 미리 넣어 둡니다.
     - node_modules/**
     - functions/**
     - rules-test/**
     - hosting/**
+    - web/**

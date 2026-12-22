@@ -11,7 +11,10 @@ const bool _prodBuild = appFlavor == 'prod';
 
 /// 그림 경로 — 원본 HTML의 `src="../assets/photos/a.jpg"`에서 `assets/` 뒤(`photos/a.jpg`)를 그대로 넘긴다.
 /// 저작권을 확인하지 않은 사진(`ksDevOnlyAssets`)은 개발용 빌드에만 실려 있고, 실서비스 빌드에서는 null — 자리 그림을 그린다.
+///
+/// `app/`로 시작하면 원본에 없어 앱에서 새로 만든 그림(`assets/app/`)이다 — `assets/kstyle/`은 `ks_prepare.py`가 원본과 맞추며 지운다.
 String? _resolve(String src) {
+  if (src.startsWith('app/')) return 'assets/$src';
   if (ksDevOnlyAssets.contains(src)) {
     return _prodBuild ? null : 'assets/kstyle_dev/$src';
   }

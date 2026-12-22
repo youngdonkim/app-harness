@@ -165,7 +165,7 @@ fvm flutter pub add 'flutter_localizations:{"sdk":"flutter"}'
 ⑥ **`pubspec.yaml`과 `analysis_options.yaml`을 고칩니다**
 
 - `pubspec.yaml`의 `flutter:` 아래에 `generate: true`를 넣습니다. 다국어 문구 클래스(`AppLocalizations`)를 빌드 때 만들게 하는 줄입니다.
-- `analysis_options.yaml`의 `analyzer: exclude:`에 `snippets/analysis_options-exclude.yaml`의 네 줄을 더합니다(`hosting/**`는 3단계 웹 페이지 폴더 — 아직 없어도 미리 넣어 둡니다).
+- `analysis_options.yaml`의 `analyzer: exclude:`에 `snippets/analysis_options-exclude.yaml`의 다섯 줄을 더합니다(`hosting/**`는 3단계 웹 페이지 폴더, `web/**`는 웹 보기를 처음 켤 때 Flutter가 스스로 더하는 줄 — 아직 없어도 미리 넣어 둡니다).
 
 ⑦ **안드로이드 flavor를 넣습니다**
 

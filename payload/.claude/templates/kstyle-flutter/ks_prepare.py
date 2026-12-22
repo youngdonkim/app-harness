@@ -14,8 +14,12 @@
      pubspec.yaml의 assets 줄·flutter_svg·cupertino_ui·서체 등록이 빠졌으면 「살펴볼 것」에 넣을 줄을 찍는다(pubspec은 고치지 않는다).
   ⑤ 아이콘 — 화면 HTML의 인라인 <svg>를 겹치지 않게 모아 lib/shared/kstyle/ks_icons.g.dart로(KsIcon('i03')로 쓴다).
   ⑥ 구조 목록 — 화면마다 글자·버튼·입력칸·그림을 뽑아 test/kstyle/ks_inventory.g.dart로(구조 덮임·넘침·라우터 테스트가 읽음).
-     mvp/kstyle/port/allow.md의 「- <화면 id> · <글자나 버튼 이름>: 이유」 줄은 목록에서 뺀다 — 사람이 「앱에 없어도 된다」고
+     mvp/kstyle/port/allow.md의 「- <화면 id> · <글자·버튼 이름·그림 경로>: 이유」 줄은 목록에서 뺀다 — 사람이 「앱에 없어도 된다」고
      정한 것만 적는다(자율 진행이면 AI가 근거를 대고 적고 줄 끝에 `(위임 — 사람 확인 아직)`).
+     이동표 — 누르는 것마다 「화면 id · 버튼 이름 · 가는 화면 id(또는 바깥 주소)」를 test/kstyle/ks_links.g.dart로(이동 테스트가
+     읽음). 가는 곳은 href·formaction·폼 action·data-*·onclick에 적힌 `<화면>.html`이나 바깥 주소에서 읽는다.
+     mvp/kstyle/port/links.md의 「- <화면 id> · <버튼 이름>: 이유」 줄은 예외로 표시한다(allow.md와 같은 꼴).
+     뒤로 가기만 예외면 버튼 이름 뒤에 「 · 뒤로」를 붙인다.
   ⑦ 주소 모음 — 기본 화면의 경로 꼴을 lib/app/ks_paths.g.dart로.
   ⑧ 이식 재료 — mvp/kstyle/port/brief.md: 프로젝트 전용 CSS 규칙(out/components.css와 vendor 원본의 차이), 탭바,
      화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·그림. 이식 지시서에 이 파일의 해당 줄을 싣는다.
@@ -55,6 +59,12 @@ SKIP_TEXT = {"script", "style", "template", "noscript", "title", "head", "option
 INTERACTIVE_ROLES = {"button", "switch", "checkbox", "radio", "tab", "link", "menuitem", "option"}
 TEXT_INPUT_EXCLUDE = {"hidden", "checkbox", "radio", "submit", "button", "reset", "range", "file", "image", "color"}
 
+# 누르면 가는 곳 — 이동표
+PAGE_RE = re.compile(r"([\w.\-]+)\.html(?=$|[?#'\"\s)])")
+OUTSIDE_RE = re.compile(r"(?:https?:)?//[^\s'\"]+|(?:mailto|tel|sms|intent|market):[^\s'\"]+")
+BACK_SUFFIX = " · 뒤로"  # links.md에서 뒤로 가기만 예외인 줄
+SCRIPT_GO_RE = re.compile(r"location(?:\.href)?\s*=[^=]|location\.(?:assign|replace)\s*\(|window\.open\s*\(")
+
 LOOK: list[str] = []
 
 
@@ -77,6 +87,36 @@ def camel(name: str) -> str:
     return ("s" + out) if out[:1].isdigit() else out
 
 
+def read_allow(path: pathlib.Path) -> dict[tuple[str, str], str]:
+    """`- <화면 id> · <글자>: 이유` 줄 — {(화면 id, 글자): 이유}. 이유가 없는 줄은 인정하지 않고 「살펴볼 것」으로 알린다."""
+    out: dict[tuple[str, str], str] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        # 글자와 이유는 「쌍점+공백」으로 가른다(글자 속 「9:00」 같은 쌍점은 그대로).
+        # 글자 속에 「쌍점+공백」까지 있으면 글자를 백틱으로 감싼다. 「」는 글자의 일부로 본다(벗기지 않는다).
+        m = re.match(r"^\s*[-*]\s*`?([\w.\-]+)`?\s*·\s*(`[^`]+`|.+?)\s*:\s+(\S.*)$", line)
+        if m:
+            out[(m.group(1), norm(m.group(2).strip("`")))] = m.group(3).strip()
+        elif re.match(r"^\s*[-*]\s*`?[\w.\-]+`?\s*·", line):
+            LOOK.append(f"{path.name} — 이유가 없어 인정하지 않은 줄: {line.strip()}")
+    return out
+
+
+def go_target(a: dict) -> str | None:
+    """누르면 가는 곳 — `<화면>.html`의 화면 파일 이름이나 바깥 주소. 자리 이동(`#…`)이나 갈 곳이 없으면 None."""
+    for key in ["href", "formaction", "onclick", *sorted(k for k in a if k.startswith("data-"))]:
+        v = (a.get(key) or "").strip()
+        # data-*는 그림 주소 같은 다른 값일 수 있어 화면 파일만 본다.
+        out = None if key.startswith("data-") else OUTSIDE_RE.search(v) if key == "onclick" else OUTSIDE_RE.match(v)
+        if out:
+            return out.group(0)
+        page = PAGE_RE.search(v)
+        if page:
+            return page.group(1) + ".html"
+    return None
+
+
 # ── HTML 읽기 ──────────────────────────────
 
 class Screen(HTMLParser):
@@ -87,7 +127,11 @@ class Screen(HTMLParser):
         self.title, self.body_classes = "", []
         self.texts: list[tuple[str, list[str]]] = []
         self.buttons: list[str] = []
+        self.links: list[dict] = []  # 이동표 — {name, to, off, tab}
+        self.scripts: list[str] = []
+        self.script_go = False  # 화면 안 스크립트가 화면을 옮기나
         self.inputs: list[str] = []
+        self.hints: list[str] = []  # 입력칸의 안내 글(placeholder)
         self.images: list[tuple[str, str]] = []
         self.classes: set[str] = set()
         self.icons: list[tuple[str, str]] = []  # (svg 글, 쓰인 자리)
@@ -98,6 +142,8 @@ class Screen(HTMLParser):
         self._svg: list[str] | None = None
         self._svg_depth = 0
         self._inter: list[dict] = []
+        self._go: list[dict] = []
+        self._in_script = False
         self._tab: dict | None = None
 
     # 글자 묶음
@@ -120,6 +166,10 @@ class Screen(HTMLParser):
             return
         if tag == "title":
             self._in_title = True
+        if tag == "script":
+            self._in_script = True
+            if a.get("src"):
+                self.scripts.append(re.sub(r"^(\.\./)+", "", a["src"]))
         if tag == "body":
             self._in_body = True
             self.body_classes = (a.get("class") or "").split()
@@ -141,6 +191,14 @@ class Screen(HTMLParser):
             self._parts.append("")
         hidden = a.get("aria-hidden") == "true" or "hidden" in a
         el = {"tag": tag, "skip": tag in SKIP_TEXT or hidden, "cls": cls}
+        if tag == "form":
+            el["form"] = go_target({"href": a.get("action")})
+        to = go_target(a) if tag not in ("form", "img", "source") else None
+        if to is None and (tag == "button" or tag == "input") and (a.get("type") or ("submit" if tag == "button" else "")).lower() == "submit":
+            to = next((e["form"] for e in reversed(self._stack) if "form" in e), None)
+        if a.get("placeholder"):
+            self.hints.append(norm(a["placeholder"]))
+        off = a.get("aria-disabled") == "true" or "disabled" in a
         if tag == "nav" and "tabbar" in cls:
             el["tabbar"] = True
         if tag == "a" and "tab" in cls and any(e.get("tabbar") for e in self._stack):
@@ -151,12 +209,16 @@ class Screen(HTMLParser):
             self.images.append((src, norm(a.get("alt") or "")))
             if self._inter and not self._inter[-1]["text"]:
                 self._inter[-1]["alt"] = self._inter[-1].get("alt") or norm(a.get("alt") or "")
+            for it in self._go:
+                it["alt"] = it["alt"] or norm(a.get("alt") or "")
             return
         if tag == "input":
             t = (a.get("type") or "text").lower()
             if t in TEXT_INPUT_EXCLUDE:
                 if t != "hidden":
                     self.buttons.append(norm(a.get("aria-label") or a.get("value") or ""))
+                    if to and not hidden and not self._skip():
+                        self.links.append({"name": self.buttons[-1], "to": to, "off": off, "tab": False})
             else:
                 self.inputs.append(a.get("id") or a.get("name") or a.get("placeholder") or t)
             return
@@ -171,6 +233,9 @@ class Screen(HTMLParser):
             self._inter.append({"aria": norm(a.get("aria-label") or ""), "text": "", "first": "", "alt": ""})
             if tag == "select":
                 el["skip"] = True
+        if to and not el["skip"] and not self._skip():
+            el["go"] = True
+            self._go.append({"aria": norm(a.get("aria-label") or ""), "first": "", "alt": "", "to": to, "off": off, "tab": any(e.get("tabbar") for e in self._stack)})
         self._stack.append(el)
 
     def handle_startendtag(self, tag, attrs):
@@ -196,6 +261,8 @@ class Screen(HTMLParser):
         if tag == "title":
             self._in_title = False
             return
+        if tag == "script":
+            self._in_script = False
         if tag == "body":
             self._flush()
             self._in_body = False
@@ -216,6 +283,9 @@ class Screen(HTMLParser):
                 it = self._inter.pop()
                 # 이름 = aria-label · 안의 첫 글자 묶음 · 그림 alt — 행 전체가 링크면 첫 글자(날짜·제목)로 찾는다
                 self.buttons.append(it["aria"] or it["first"] or it["alt"])
+            if el.get("go"):
+                it = self._go.pop()
+                self.links.append({"name": it["aria"] or it["first"] or it["alt"], "to": it["to"], "off": it["off"], "tab": it["tab"]})
             if el["tag"] == "a" and self._tab is not None and not any(e["tag"] == "a" for e in self._stack):
                 self._tab["label"] = norm(self._tab["label"])
                 self.tabs.append(self._tab)
@@ -228,12 +298,17 @@ class Screen(HTMLParser):
         if self._in_title:
             self.title += data
             return
+        if self._in_script and SCRIPT_GO_RE.search(data):
+            self.script_go = True
         if not self._in_body:
             return
         if not self._skip():
             self._parts[-1] += data
         for it in self._inter:
             it["text"] += data
+            if not it["first"] and norm(data) and not self._skip():
+                it["first"] = norm(data)
+        for it in self._go:
             if not it["first"] and norm(data) and not self._skip():
                 it["first"] = norm(data)
         if self._tab is not None:
@@ -379,6 +454,142 @@ def components_diff(project_css: pathlib.Path, vendor_css: pathlib.Path) -> list
         if sel not in p:
             lines.append(f"뺌 — {sel}")
     return lines
+
+
+# ── 이동표 ──────────────────────────────
+
+def squeeze(s: str) -> str:
+    return re.sub(r"\s+", "", s)
+
+
+def build_links(screens, rows, parsed, allow, ks: pathlib.Path, out_dir: pathlib.Path):
+    """누르는 것마다 가는 곳(ks_links.g.dart). 자기 화면으로 가는 링크는 옮겨 가는 것이 아니라 뺀다."""
+    by_id = {s["id"]: s for s in screens}
+    file_to_id = {pathlib.PurePosixPath(s["file"]).name: s["id"] for s in screens}
+    live = [s["id"] for s in screens if s["id"] in parsed and s["id"] in rows and not rows[s["id"]]["dropped"]]
+
+    def pattern(sid: str) -> str:
+        own, base = rows[sid]["pattern"], by_id[sid].get("state_of")
+        path = rows[sid]["location"].partition("?")[0]
+        for p in [own, rows.get(base, {}).get("pattern", ""), *(r["pattern"] for r in rows.values())]:
+            if p.startswith("/") and pattern_matches(p, path):
+                return p
+        return path
+
+    patterns = {sid: pattern(sid) for sid in live}
+    all_text = {sid: "\n".join(squeeze(x) for x in [*(x for f, ps in parsed[sid].texts for x in (f, *ps)), *parsed[sid].hints]) for sid in live}
+
+    def marks(sid: str) -> list[str]:
+        # 같은 경로 꼴을 쓰는 다른 화면에 없는 글자. 그 화면 자신의 다른 모습(오류 등)은 글자가 겹치는 것이 당연해 견주지 않는다.
+        others = [x for x in live if x != sid and patterns[x] == patterns[sid] and by_id[x].get("state_of") != sid]
+        texts = [f for f, _ in parsed[sid].texts if f not in allow.get(sid, set()) and len(squeeze(f)) > 1]
+        return list(dict.fromkeys(f for f in texts if not any(squeeze(f) in all_text[x] for x in others)))
+
+    allowed = read_allow(ks / "port" / "links.md")
+    used, out, selfs = set(), [], 0
+    for sid in live:
+        if parsed[sid].script_go or any(
+            SCRIPT_GO_RE.search((out_dir / x).read_text(encoding="utf-8"))
+            for x in parsed[sid].scripts if (out_dir / x).is_file()
+        ):
+            LOOK.append(f"{sid} — 스크립트가 화면을 옮깁니다(location …). 이동표에 담지 못하니 이 이동은 손으로 눌러 봅니다")
+        seen: dict[str, int] = {}
+        for l in parsed[sid].links:
+            nth = seen.get(l["name"], 0)
+            seen[l["name"]] = nth + 1
+            to, url = "", ""
+            if l["to"].endswith(".html") and not OUTSIDE_RE.match(l["to"]):
+                to = file_to_id.get(l["to"], "")
+                if not to:
+                    LOOK.append(f"{sid} · {l['name']} — screens.json에 없는 화면으로 갑니다: {l['to']}")
+                    continue
+                if to == sid:
+                    selfs += 1
+                    continue
+            else:
+                url = l["to"]
+            reason = allowed.get((sid, l["name"]))
+            back = allowed.get((sid, l["name"] + BACK_SUFFIX))
+            used.update((sid, n) for n in (l["name"], l["name"] + BACK_SUFFIX) if (sid, n) in allowed)
+            if reason is None and to and to not in live:
+                reason = "가는 화면을 사람이 뺌(ROUTES.md)"
+            out.append({"from": sid, "button": l["name"], "nth": nth, "to": to, "url": url, "off": l["off"], "tab": l["tab"], "reason": reason, "back": back})
+    for sid, name in allowed:
+        if (sid, name) not in used:
+            LOOK.append(f"links.md의 「{sid} · {name}」 — 이동표에 없는 줄입니다(화면 id와 버튼 이름을 원본 그대로 적습니다)")
+    mark = {sid: marks(sid) for sid in live}
+
+    def row(l) -> str:
+        parts = [dart_str(l["from"]), dart_str(l["button"])]
+        if l["nth"]:
+            parts.append(f"nth: {l['nth']}")
+        parts.append(f"to: {dart_str(l['to'])}" if l["to"] else f"url: {dart_str(l['url'])}")
+        if l["off"]:
+            parts.append("off: true")
+        if l["tab"]:
+            parts.append("tab: true")
+        if l["reason"] is not None:
+            parts.append(f"allow: {dart_str(l['reason'])}")
+        if l["back"] is not None:
+            parts.append(f"allowBack: {dart_str(l['back'])}")
+        return f"  KsLink({', '.join(parts)}),"
+
+    text = "\n".join([
+        "// 생성 파일 — ks_prepare.py가 K-스타일 화면 HTML의 누르는 것과 mvp/kstyle/ROUTES.md·port/links.md에서 만든다. 손으로 고치지 않는다.",
+        "// 화면마다 버튼을 누르면 가는 곳. 이동 테스트(ks_links_test.dart)가 읽는다.",
+        "// ignore_for_file: lines_longer_than_80_chars",
+        "",
+        "/// 누르면 옮겨 가는 것 하나.",
+        "class KsLink {",
+        "  const KsLink(this.from, this.button, {this.nth = 0, this.to = '', this.url = '', this.off = false, this.tab = false, this.allow, this.allowBack});",
+        "  /// 버튼이 있는 화면 id.",
+        "  final String from;",
+        "  /// 버튼 이름(aria-label·첫 글자·그림 alt).",
+        "  final String button;",
+        "  /// 그 화면에서 이름이 같은 것 가운데 몇 번째인가(0부터).",
+        "  final int nth;",
+        "  /// 가는 화면 id. 바깥으로 나가면 빈 글자이고 [url]에 주소가 있다.",
+        "  final String to;",
+        "  final String url;",
+        "  /// 원본에서 처음에 꺼져 있는 버튼(`aria-disabled`) — 먼저 고르거나 적어야 켜진다.",
+        "  final bool off;",
+        "  /// 다르게 하기로 정한 까닭(links.md). 있으면 테스트가 누르지 않는다.",
+        "  final String? allow;",
+        "  /// 하단 탭 — 옮겨도 쌓이지 않아 뒤로 가기를 보지 않는다.",
+        "  final bool tab;",
+        "  /// 뒤로 가도 이 화면으로 돌아오지 않기로 정한 까닭(links.md의 「 · 뒤로」 줄).",
+        "  final String? allowBack;",
+        "}",
+        "",
+        "/// 원본 화면 하나를 앱에서 알아보는 법.",
+        "class KsLinkScreen {",
+        "  const KsLinkScreen({required this.pattern, required this.location, required this.marks, this.stateOf});",
+        "  /// ROUTES.md의 경로 꼴.",
+        "  final String pattern;",
+        "  /// ROUTES.md의 여는 주소.",
+        "  final String location;",
+        "  /// 같은 경로 꼴을 쓰는 다른 화면에는 없는 글자 — 하나라도 보이면 이 화면이다. 비면 다른 화면의 글자가 없는지로 가른다.",
+        "  final List<String> marks;",
+        "  /// 다른 화면의 상태 모습이면 그 화면 id.",
+        "  final String? stateOf;",
+        "}",
+        "",
+        "const ksLinkScreens = <String, KsLinkScreen>{",
+        *[
+            f"  {dart_str(sid)}: KsLinkScreen(pattern: {dart_str(patterns[sid])}, location: {dart_str(rows[sid]['location'])}, "
+            f"marks: [{', '.join(dart_str(m) for m in mark[sid])}]"
+            + (f", stateOf: {dart_str(by_id[sid]['state_of'])}" if by_id[sid].get("state_of") else "") + "),"
+            for sid in live
+        ],
+        "};",
+        "",
+        "const ksLinks = <KsLink>[",
+        *[row(l) for l in out],
+        "];",
+        "",
+    ])
+    count = {"all": len(out), "allow": sum(l["reason"] is not None for l in out), "outside": sum(bool(l["url"]) for l in out), "self": selfs}
+    return count, text
 
 
 # ── 본 차례 ──────────────────────────────
@@ -531,14 +742,8 @@ def main(argv=None) -> int:
 
     # ⑥ 구조 목록 · ⑦ 주소 모음
     allow: dict[str, set[str]] = {}
-    allow_md = ks / "port" / "allow.md"
-    if allow_md.exists():
-        for line in allow_md.read_text(encoding="utf-8").splitlines():
-            # `- <화면 id> · <글자>: 이유` — 글자와 이유는 「쌍점+공백」으로 가른다(글자 속 「9:00」 같은 쌍점은 그대로).
-            # 글자 속에 「쌍점+공백」까지 있으면 글자를 백틱으로 감싼다. 「」는 글자의 일부로 본다(벗기지 않는다).
-            m = re.match(r"^\s*[-*]\s*`?([\w.\-]+)`?\s*·\s*(`[^`]+`|.+?)\s*:\s+\S", line)
-            if m:
-                allow.setdefault(m.group(1), set()).add(norm(m.group(2).strip("`")))
+    for sid, text in read_allow(ks / "port" / "allow.md"):
+        allow.setdefault(sid, set()).add(text)
     allowed_hits = 0
     inv = []
     for s in screens:
@@ -549,7 +754,8 @@ def main(argv=None) -> int:
         skip = allow.get(s["id"], set())
         kept_texts = [(f, ps) for f, ps in sc.texts if f not in skip]
         kept_buttons = [b for b in sc.buttons if b not in skip or not b]
-        allowed_hits += len(sc.texts) - len(kept_texts) + len(sc.buttons) - len(kept_buttons)
+        kept_images = [src for src, _ in sc.images if src not in skip]
+        allowed_hits += len(sc.texts) - len(kept_texts) + len(sc.buttons) - len(kept_buttons) + len(sc.images) - len(kept_images)
         texts = ", ".join(f"KsInvText({dart_str(f)}, [{', '.join(dart_str(p) for p in ps)}])" for f, ps in kept_texts)
         inv.append("\n".join([
             "  KsInvScreen(",
@@ -559,7 +765,7 @@ def main(argv=None) -> int:
             f"    texts: [{texts}],",
             f"    buttons: [{', '.join(dart_str(b) for b in kept_buttons)}],",
             f"    inputs: [{', '.join(dart_str(i) for i in sc.inputs)}],",
-            f"    images: [{', '.join(dart_str(src) for src, _ in sc.images)}],",
+            f"    images: [{', '.join(dart_str(src) for src in kept_images)}],",
             "  ),",
         ]))
     o.write("test/kstyle/ks_inventory.g.dart", "\n".join([
@@ -595,6 +801,9 @@ def main(argv=None) -> int:
         "];",
         "",
     ]))
+    links, links_text = build_links(screens, rows, parsed, allow, ks, out_dir)
+    o.write("test/kstyle/ks_links.g.dart", links_text)
+
     path_lines = []
     for s in screens:
         r = rows.get(s["id"])
@@ -661,6 +870,7 @@ def main(argv=None) -> int:
     if allow:
         print(f"  allow.md: 구조 목록에서 뺀 것 {allowed_hits}개(사람이 「앱에 없어도 된다」고 정한 것)")
     print(f"ks_prepare: 끝 — 화면 {len(inv)}장 · 아이콘 {len(icon_ids)}개 · 그림 {len(want_files)}개(개발용 전용 {len(dev_only)}) · 프로젝트 전용 CSS 규칙 {len([d for d in diff if not d.startswith('(')])}개")
+    print(f"  이동표: {links['all']}개(바깥 주소 {links['outside']}) · links.md 예외 {links['allow']}개 · 자기 화면으로 가는 링크 {links['self']}개는 뺌")
     if a.init:
         print(f"  골격 틀: 놓음 {len(placed)} · 이미 있어 그대로 {len(kept)}")
     for w in o.wrote[:40]:

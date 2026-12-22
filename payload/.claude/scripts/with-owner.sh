@@ -47,8 +47,9 @@
 
 set -euo pipefail
 
-SCRIPT_DIR=$(cd -P "$(dirname "$0")" && pwd)
-PROJECT_DIR=$(cd -P "$SCRIPT_DIR/../.." && pwd)
+# -P를 쓰지 않는다 — 하네스 저장소의 .claude/scripts는 payload를 가리키는 연결(symlink)이라, 따라가면 .claude/owner를 못 찾는다
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+PROJECT_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)
 OWNER_FILE="$PROJECT_DIR/.claude/owner"
 LEDGER_DIR="$HOME/.config/harness"
 OLD_FILE="$PROJECT_DIR/.env.cli"

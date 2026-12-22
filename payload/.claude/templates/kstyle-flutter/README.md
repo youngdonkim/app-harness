@@ -26,7 +26,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | 파일 | 하는 일 | 부르는 법 |
 |---|---|---|
 | `ks_tokens.py` | `mvp/kstyle/out/tokens.css`(+ `tokens-*.css` 색 묶음)를 `lib/core/design/kstyle/ks_tokens.g.dart`로. 이름은 CSS 변수와 1:1(`--c-text-1` → `cText1`). `:root` 변수 → `ksTokensBase`, `.text-large` → `ksTokensLargeBase`, 꼬리 규칙(흰 글자 대비 보정으로 붙는 `.btn.primary { font-size; font-weight }`) → `btnPrimaryFontSize`·`btnPrimaryFontWeight`, 색 묶음 → `ksPalettesBase`. **모르는 규칙·모르는 값 꼴·골격이 쓰는 변수가 없음이면 실패**(끝 코드 1). `--check`는 쓰지 않고 지금 파일이 tokens.css와 같은지만 봅니다 | 보통은 `ks_prepare.py`가 부릅니다 |
-| `ks_prepare.py` | 이식 앞의 기계 준비 — ① `ROUTES.md` 표 검사(걸리면 아무것도 안 씀) ② `--init`이면 Dart 틀을 프로젝트에 놓음 ③ 토큰 ④ 그림을 `assets/kstyle/`(모든 빌드)·`assets/kstyle_dev/`(개발용 빌드만)로 나눠 복사하고 `ks_assets.g.dart` ⑤ 화면 HTML의 인라인 아이콘을 `ks_icons.g.dart`로 ⑥ 화면마다 글자·버튼·입력칸·그림 목록을 `test/kstyle/ks_inventory.g.dart`로 ⑦ 경로 꼴을 `lib/app/ks_paths.g.dart`로 ⑧ 이식 재료 `mvp/kstyle/port/brief.md`(프로젝트 전용 CSS 규칙 — 프로젝트 `components.css`와 vendor 원본의 차이, 탭바, 화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·사진). 생성한 Dart 파일은 `fvm dart format`으로 맞춥니다. pubspec의 assets 줄·`flutter_svg`·`cupertino_ui`·서체 등록이 빠졌으면 넣을 줄을 「살펴볼 것」으로 찍습니다(pubspec은 고치지 않음) | `python3 .claude/templates/kstyle-flutter/ks_prepare.py [--init] [--dry]` |
+| `ks_prepare.py` | 이식 앞의 기계 준비 — ① `ROUTES.md` 표 검사(걸리면 아무것도 안 씀) ② `--init`이면 Dart 틀을 프로젝트에 놓음 ③ 토큰 ④ 그림을 `assets/kstyle/`(모든 빌드)·`assets/kstyle_dev/`(개발용 빌드만)로 나눠 복사하고 `ks_assets.g.dart` ⑤ 화면 HTML의 인라인 아이콘을 `ks_icons.g.dart`로 ⑥ 화면마다 글자·버튼·입력칸·그림 목록을 `test/kstyle/ks_inventory.g.dart`로, 누르는 것마다 가는 화면(이동표)을 `test/kstyle/ks_links.g.dart`로 ⑦ 경로 꼴을 `lib/app/ks_paths.g.dart`로 ⑧ 이식 재료 `mvp/kstyle/port/brief.md`(프로젝트 전용 CSS 규칙 — 프로젝트 `components.css`와 vendor 원본의 차이, 탭바, 화면마다 body 클래스·여는 주소·구조 수·골격이 맡지 않는 클래스·아이콘·사진). 생성한 Dart 파일은 `fvm dart format`으로 맞춥니다. pubspec의 assets 줄·`flutter_svg`·`cupertino_ui`·서체 등록이 빠졌으면 넣을 줄을 「살펴볼 것」으로 찍습니다(pubspec은 고치지 않음) | `python3 .claude/templates/kstyle-flutter/ks_prepare.py [--init] [--dry]` |
 | `ks_side_by_side.py` | 나란히 그림 — 원본 HTML을 375 × 812(2배)로 찍고, 같은 크기로 찍어 둔 앱 골든 그림과 나란히 놓은 `mvp/kstyle/compare/index.html`. **AI가 보고 보고하는 참고 그림이고 관문이 아닙니다** — 픽셀 차이를 재지 않습니다 | 앱 골든을 먼저 찍은 뒤(§2 6번) `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py [--only id1,id2]` |
 
 ### 1.2 Dart 틀 — 프로젝트로 복사
@@ -52,14 +52,16 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | `lib/shared/kstyle/ks_media.dart` | `KsPhoto`(`.photo` 비율·`.thumb` — 실서비스 빌드에서 개발용 전용 사진은 자리 그림) · `KsArt`(꾸밈 그림) · `KsIcon`(인라인 아이콘, `currentColor`) — §4 |
 | `test/kstyle/ks_test_app.dart` | 테스트가 화면을 여는 앱 — 개발용 빌드처럼 열고 여는 주소의 `?state=`를 상태 흉내에 넣음. **「오늘」 같은 덮어쓰기를 프로젝트가 여기 더합니다**. 서체 올리기(나란히 그림용) |
 | `test/kstyle/ks_coverage_test.dart` | 구조 덮임 테스트(§3) |
+| `test/kstyle/ks_links_test.dart` | 이동 테스트(§3) |
+| `test/kstyle/ks_links_setup.dart` | **이동 테스트의 앞 단계 — 프로젝트가 채웁니다.** `ksLinkSteps`(버튼을 누르기 전에 고르거나 적을 것, 사람이 바꾼 버튼 이름, 원본은 견본 화면 하나로 잇지만 앱은 누른 항목을 보일 때 알아볼 글자)와 `ksLinkOpen`(화면을 여는 주소 대신 기록을 넣고 열거나 앞 화면에서 눌러 오는 법). 비어 있어도 돕니다 |
 | `test/kstyle/ks_overflow_test.dart` | 넘침 테스트(§3) |
-| `test/kstyle/ks_safe_area_test.dart` | 안전 영역 테스트(§3) — 하단에 붙는 부품을 새로 지었으면 `_coversBottom`에 더합니다 |
+| `test/kstyle/ks_safe_area_test.dart` | 안전 영역·키보드 테스트(§3) — 하단에 붙는 부품을 새로 지었으면 `_coversBottom`에 더합니다 |
 | `test/kstyle/ks_text_test.dart` | 글자 부품 테스트 — `KsWordText`의 줄바꿈·화면 읽기·줄 길이 맞추기 |
 | `test/kstyle/ks_routes_test.dart` | 라우터 테스트 — 여는 주소마다 라우터에 길이 있다 |
 | `test/kstyle/ks_goldens_test.dart` | 나란히 그림의 앱 쪽 골든(`golden` 태그 — 관문 아님) |
 | `dart_test.yaml` | `golden` 태그 등록(없을 때만) |
 
-생성 파일(`*.g.dart` — `ks_tokens`·`ks_assets`·`ks_icons`·`ks_paths`·`ks_inventory`)은 손으로 고치지 않고 git에 올립니다. CI가 `golden`을 뺀 테스트를 그대로 돌립니다.
+생성 파일(`*.g.dart` — `ks_tokens`·`ks_assets`·`ks_icons`·`ks_paths`·`ks_inventory`·`ks_links`)은 손으로 고치지 않고 git에 올립니다. CI가 `golden`을 뺀 테스트를 그대로 돌립니다.
 
 ### 1.3 문서 틀
 
@@ -77,22 +79,28 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 3. **DATA** — 데이터 에이전트가 `DATA.md`와 저장·조회 코드를 만든다(③). 끝나면 ROUTES의 「데이터 흐름」 칸.
 4. **준비** — `python3 .claude/templates/kstyle-flutter/ks_prepare.py --init` → 「살펴볼 것」대로 pubspec(assets 줄·`flutter_svg`·`cupertino_ui`·서체)을 맞추고 `fvm flutter pub get` → `app.dart`에 `theme: buildKsTheme(ksTokens)` → 다시 `ks_prepare.py`(「살펴볼 것」이 서체·assets로 남지 않을 때까지).
 5. **이식** — 주소 단위로 에이전트에 나눠 화면을 짓는다(④). 지시서에 `brief.md`의 그 화면 묶음과 「프로젝트 전용 CSS 규칙」·「탭바」를 싣는다.
-6. **관문** — `fvm flutter analyze` · `fvm dart analyze` · `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --exclude-tags golden`(구조 덮임·넘침·안전 영역·라우터 포함, 0건이어야 통과).
+6. **관문** — `fvm flutter analyze` · `fvm dart analyze` · `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --exclude-tags golden`(구조 덮임·이동·넘침·안전 영역·라우터 포함, 0건이어야 통과).
 7. **나란히 그림** — `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --tags golden --update-goldens test/kstyle/ks_goldens_test.dart` → `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py` → 메인이 `mvp/kstyle/compare/index.html`을 사람에게 연다.
-8. **화면을 고칠 때** — 앱 코드에서 고친다. 원본 HTML은 고치지 않는다. 정한 값으로 앱을 짓고, 그래서 앱에 없어지는 원본 글자는 `mvp/kstyle/port/allow.md`에 이유와 함께 적는다(§3).
+8. **화면을 고칠 때** — 앱 코드에서 고친다. 원본 HTML은 고치지 않는다. 정한 값으로 앱을 짓고, 그래서 앱에 없어지는 원본 글자는 `mvp/kstyle/port/allow.md`에, 달라지는 이동은 `links.md`에 이유와 함께 적는다(§3). 예시 데이터나 흐름을 바꿀 때는 캔버스의 그 화면과 앞뒤 화면을 먼저 열어 보고, 고친 뒤 이동 테스트를 다시 돌린다.
 
 ## 3. 기계가 가르는 것과 AI가 보는 것
 
 | | 무엇을 보나 | 통과 |
 |---|---|---|
 | 구조 덮임 테스트 | 화면마다 ROUTES의 여는 주소로 앱을 열어(375 폭, 아래쪽까지 한 번에 그려지게 아주 긴 화면) 원본의 ① 글자 묶음이 화면 글자 안에 있나(띄어쓰기는 보지 않음, 통째로 없으면 굵게·색으로 끊긴 조각마다) ② 누르는 것의 이름(aria-label·첫 글자·그림 alt)이 앱의 누르는 것(버튼·링크) 안에 있나 ③ 입력칸 수 ④ 그림(`<img>`) 수 ≤ `KsPhoto` + `KsArt` 수 | 빠진 수 0 |
+| 이동 테스트 | 이동표의 줄마다 그 화면을 열어 버튼을 실제로 누르고, 도착한 곳이 ① 가는 화면과 경로 꼴이 같고 ② 같은 경로를 쓰는 다른 화면에는 없는 글자가 하나라도 보이나(주소가 그대로면 새로 나타나야 함). 못 찾은 버튼·꺼진 버튼·그대로인 버튼·다른 곳으로 간 버튼을 가르고, 어느 버튼으로도 갈 수 없는 화면을 적음 | 실패 0 |
+| 뒤로 가기(이동 테스트 안) | 도착한 자리에서 ① 왼쪽 끝을 반쯤 밀면 앞 화면이 딸려 나오나(아이폰) ② 시스템 뒤로 가기로 떠나온 주소와 모습이 다시 나오나(안드로이드). 같은 주소 안에서 내용만 바뀐 것, 하단 탭, 첫 화면으로 가는 버튼, 뒤로·닫기와 그것과 같은 곳으로 돌아가는 버튼은 보지 않음 | 실패 0 |
 | 넘침 테스트 | 여는 주소마다 360 × 740, 글자 배율 1.0·1.3·2.0으로 그려 그리는 도중의 오류(넘침 등) | 0 |
 | 안전 영역 테스트 | 여는 주소마다 360 × 780, 위쪽 상태 표시줄 40·아래쪽 내비게이션 바 48로 그려 ① 두 자리에 글자·버튼·입력칸이 들어가지 않나(스크롤 안의 것은 끝까지 내려서) ② 아래쪽 바 자리를 덮는 것이 있나 | 0 |
+| 키보드 테스트(안전 영역 테스트 안) | 입력칸이 있는 여는 주소마다 입력칸을 하나씩 눌러 키보드 높이 300을 준 채로 ① 적는 칸 ② 스크롤 밖에 붙은 버튼이 키보드 위에 있나 ③ 넘침 오류가 없나 | 0 |
 | 라우터 테스트 | 여는 주소마다 라우터에 맞는 길 | 빠짐 0 |
 | `analyze` | `fvm flutter analyze`와 `fvm dart analyze`(Riverpod 린트는 뒤쪽에서만 돎) | 0건 |
 | 나란히 그림 | 원본 HTML 그림과 앱 골든 그림을 나란히 | **관문 아님** — AI가 보고 원본과 다른 곳을 보고하고, 사람은 「이대로 됐어요」를 정함 |
 
-- **사람이 「앱에 없어도 된다」고 정한 원본 글자·버튼**은 `mvp/kstyle/port/allow.md`에 `- <화면 id> · <글자나 버튼 이름>: 이유` 한 줄로 적습니다. `ks_prepare.py`가 구조 목록에서 뺍니다. 글자는 원본 그대로 적습니다 — 「」로 감싸면 「」까지 글자로 읽습니다. 글자와 이유 사이는 「쌍점+공백」(`: `)이라, 「9:00」처럼 글자 속 쌍점은 그대로 둬도 됩니다. 글자 속에 「쌍점+공백」이 있으면 글자를 백틱으로 감쌉니다. 사람이 말하지 않은 것을 AI가 적지 않습니다 — 자율 진행이면 근거를 대고 적고 줄 끝에 `(위임 — 사람 확인 아직)`.
+- **사람이 「앱에 없어도 된다」고 정한 원본 글자·버튼·그림**은 `mvp/kstyle/port/allow.md`에 `- <화면 id> · <글자나 버튼 이름>: 이유`(그림은 이름 자리에 `domain/x.svg` 같은 경로) 한 줄로 적습니다. `ks_prepare.py`가 구조 목록에서 뺍니다. 글자는 원본 그대로 적습니다 — 「」로 감싸면 「」까지 글자로 읽습니다. 글자와 이유 사이는 「쌍점+공백」(`: `)이라, 「9:00」처럼 글자 속 쌍점은 그대로 둬도 됩니다. 글자 속에 「쌍점+공백」이 있으면 글자를 백틱으로 감쌉니다. 사람이 말하지 않은 것을 AI가 적지 않습니다 — 자율 진행이면 근거를 대고 적고 줄 끝에 `(위임 — 사람 확인 아직)`.
+- **사람이 다르게 하기로 정한 이동과 바깥 주소로 나가는 이동**은 `mvp/kstyle/port/links.md`에 같은 꼴로 적습니다 — `- <화면 id> · <원본 버튼 이름>: 이유`. 이유가 없는 줄은 인정하지 않고 「살펴볼 것」에 찍습니다. 버튼 이름만 바뀌었고 가는 곳은 같으면 여기 적지 말고 `ks_links_setup.dart`에 앱의 이름을 적어 그대로 눌러 봅니다. 가는 곳은 맞고 뒤로 가기만 달라야 하면(로그인·한 번 답하면 끝나는 물음·탈퇴) 버튼 이름 뒤에 「 · 뒤로」를 붙입니다 — `- <화면 id> · <원본 버튼 이름> · 뒤로: 이유`.
+- **이동표에 담는 것** — `<a href>`, 폼 보내기(`action`·`formaction`), `data-*`와 `onclick`에 적힌 `<화면>.html`이나 바깥 주소. 자기 화면으로 가는 링크는 뺍니다. 스크립트가 주소를 만들어 옮기는 화면은 담지 못해 「살펴볼 것」에 찍습니다.
+- **이동 테스트가 못 보는 것** — 글자를 보내야만 일어나는 갈래(`screens.json`의 `branches`에만 있는 것), 왼쪽 끝을 끝까지 밀어 닫는 것(반쯤 밀었다 놓고, 닫힌 뒤 모습은 시스템 뒤로 가기로 봄), 옮겨 간 화면의 데이터가 맞는지(글자 하나만 맞아도 통과). 폰에서 묶음 차례대로 눌러 볼 때 봅니다.
 - **구조 덮임 테스트가 못 보는 것** — 생김새(색·간격·크기), 차례(글자가 다른 블록에 들어가도 통과), 원본에 없는 것을 더 지은 것, 화면 밖으로 잘린 글자(줄바꿈 없이 넘친 글자는 오류가 아니라 잘림). 이것은 이식 에이전트의 「원본과 다르게 한 곳」 보고와, AI가 나란히 그림과 폰에서 보기가 맡습니다.
 
 ## 4. 사진 — 개발용 빌드에만
@@ -104,7 +112,7 @@ K-스타일이 검토용으로 가져온 사진(저작권 미확인 — `credits
 
 확인 — 실서비스 번들에 개발용 전용 그림이 0개여야 합니다: `unzip -l build/app/outputs/bundle/prodRelease/app-prod-release.aab | grep -c kstyle_dev` → `0`.
 
-실제 사진(직접 찍은 것·권리를 확인한 것)으로 바꾸면 `assets/` 아래 다른 폴더(예: `assets/images/`)에 넣고 화면이 그 경로를 쓰게 고칩니다 — `assets/kstyle*/`는 `ks_prepare.py`가 다시 돌 때 원본 그대로 덮습니다.
+실제 사진(직접 찍은 것·권리를 확인한 것)으로 바꾸면 `assets/` 아래 다른 폴더(예: `assets/images/`)에 넣고 화면이 그 경로를 쓰게 고칩니다 — `assets/kstyle*/`는 `ks_prepare.py`가 다시 돌 때 원본 그대로 덮고, 원본에 없는 파일은 지웁니다. 원본에 없어 앱에서 새로 만든 그림은 `assets/app/`에 두고 `KsPhoto('app/<파일>')`로 씁니다(pubspec에 `- assets/app/`).
 
 ## 5. 실측 메모
 

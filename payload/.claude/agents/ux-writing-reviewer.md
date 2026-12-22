@@ -3,6 +3,7 @@ name: ux-writing-reviewer
 description: Use proactively after editing or creating user-facing UI copy in 앱 코드 — Flutter 화면(`lib/**.dart`)과 다국어 문구 파일(`*.arb`). 메인이 대상으로 넘긴 스토어 등록정보(`mvp/store-listing.md`·`fastlane/metadata/`)·Hosting 페이지 문구·6단계 광고 소재 카피도 교정한다. 2단계 K-스타일 결과(`out/`·`mvp/kstyle/out/`)에는 쓰지 않는다. Audits all UI text against the embedded ux-writing principles + 프로젝트 보이스 앤 톤, FIXES it directly via Edit, then returns a summary table (file:위치 / before→after / 위반 층). Flags copy that needs a human decision (meaning change, 고정 문구, 톤 미확정) separately.
 tools: Read, Grep, Glob, Edit
 model: opus
+effort: high
 maxTurns: 25
 ---
 
