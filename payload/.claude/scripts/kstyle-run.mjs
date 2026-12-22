@@ -365,7 +365,7 @@ function verify() {
   const added = [...now.keys()].filter((f) => !old.has(f))
   const removed = [...old.keys()].filter((f) => !now.has(f))
   if (!changed.length && !added.length && !removed.length) return console.log(`2단계 결과 그대로입니다 (파일 ${now.size}개)`)
-  console.error("2단계 결과가 바뀌었습니다 — 2단계 HTML은 K-스타일로 루트 out/에서 고쳐 다시 가져옵니다")
+  console.error("2단계 결과가 바뀌었습니다 — 2단계 HTML은 고치지 않습니다. 사람에게 알리고 kstyle-run.mjs import로 되살립니다. 화면을 고칠 일이면 앱 코드에서 고칩니다")
   for (const [t, a] of [["바뀜", changed], ["더해짐", added], ["사라짐", removed]]) for (const f of a) console.error(`  ${t}: ${f}`)
   process.exit(1)
 }

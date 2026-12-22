@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
 import 'ks_button.dart';
+import 'ks_text.dart';
 
 /// `.appbar` — 쌓인 화면(들어간 화면)의 위쪽 바. 왼쪽 칸(최소 48) · 가운데 제목 · 오른쪽 칸(최소 48).
 ///
@@ -47,14 +48,19 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 48),
-                  child: lead ?? const SizedBox(),
+                  // 원본처럼 양옆 버튼(44)은 칸(48)의 왼쪽 끝에 놓인다.
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1,
+                    child: lead ?? const SizedBox(),
+                  ),
                 ),
                 Expanded(
                   child: title == null
                       ? const SizedBox()
                       : Semantics(
                           header: true,
-                          child: Text(
+                          child: KsWordText(
                             title!,
                             textAlign: TextAlign.center,
                             maxLines: 1,
@@ -66,7 +72,7 @@ class KsAppbar extends StatelessWidget implements PreferredSizeWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 48),
                   child: Align(
-                    alignment: Alignment.centerRight,
+                    alignment: Alignment.centerLeft,
                     widthFactor: 1,
                     child: trailing ?? const SizedBox(),
                   ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
 import 'ks_button.dart';
+import 'ks_text.dart';
 
 /// `.row` — 목록 행. 왼쪽([lead]) · 가운데(`.row-main` — [badge] 위, [title], [sub]) · 오른쪽([trail]).
 ///
@@ -52,10 +53,11 @@ class KsRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (badge != null) ...[badge!, const SizedBox(height: 4)],
-            if (title != null) Text(title!, style: titleStyle),
+            if (title != null)
+              KsWordText(title!, style: titleStyle, balance: true),
             if (sub != null) ...[
               const SizedBox(height: 4),
-              Text(sub!, style: t.sub),
+              KsWordText(sub!, style: t.sub, pretty: true),
             ],
           ],
         );
@@ -119,7 +121,7 @@ class KsRowDate extends StatelessWidget {
     final t = context.ks;
     return SizedBox(
       width: 52,
-      child: Text(
+      child: KsWordText(
         text,
         softWrap: false,
         style: t.sub.copyWith(fontWeight: FontWeight.w600),

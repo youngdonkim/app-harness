@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
 import 'ks_button.dart';
+import 'ks_text.dart';
 
 /// 탭 하나 — 아이콘(원본 탭바의 `<svg>` → `KsIcon('i0N')`)과 이름.
 class KsTabItem {
@@ -68,7 +69,7 @@ class KsTabbar extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              KsWordText(
                                 items[i].label,
                                 textAlign: TextAlign.center,
                                 style: t.caption.copyWith(

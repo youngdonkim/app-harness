@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
+import 'ks_text.dart';
 
 /// 누르는 것 공통 — 누르는 동안 [builder]에 `pressed: true`를 넘겨 모습을 바꾼다(K-스타일 `:active`).
 /// 잉크 번짐은 테마에서 껐다. 의미 정보(버튼·링크·켜짐)는 여기서 한 번에 단다.
@@ -148,7 +149,11 @@ class KsButton extends StatelessWidget {
               SizedBox(width: t.stackS),
             ],
             Flexible(
-              child: Text(label, style: style, textAlign: TextAlign.center),
+              child: KsWordText(
+                label,
+                style: style,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         );
@@ -169,6 +174,7 @@ class KsButton extends StatelessWidget {
               ),
               child: Center(
                 widthFactor: full ? null : 1,
+                heightFactor: 1, // 위쪽 바처럼 높이가 정해진 줄 안에서도 늘어나지 않게
                 child: loading
                     ? Stack(
                         alignment: Alignment.center,

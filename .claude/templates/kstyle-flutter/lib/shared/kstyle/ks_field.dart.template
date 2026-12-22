@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
+import 'ks_text.dart';
 
 /// `.field` — 이름(`.label`) + 입력칸(`.input`) + 오류 한 줄(`.field-msg` — 아이콘 + 글, 색만으로 알리지 않는다).
 ///
@@ -66,12 +67,16 @@ class _KsFieldState extends State<KsField> {
     OutlineInputBorder border(Color c) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(t.rM),
       borderSide: BorderSide(color: c),
+      gapPadding: 0, // 기본값 4가 글을 그만큼 안으로 민다
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.label, style: t.sub.copyWith(fontWeight: FontWeight.w600)),
+        KsWordText(
+          widget.label,
+          style: t.sub.copyWith(fontWeight: FontWeight.w600),
+        ),
         SizedBox(height: t.stackS),
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: t.hBtn),
@@ -129,7 +134,7 @@ class _KsFieldState extends State<KsField> {
                 ),
                 const SizedBox(width: 4),
                 Expanded(
-                  child: Text(
+                  child: KsWordText(
                     widget.error!,
                     style: t.sub.copyWith(color: t.cDanger),
                   ),

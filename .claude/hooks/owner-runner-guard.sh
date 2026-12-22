@@ -57,6 +57,9 @@
 #
 # 정밀화: 따옴표 안 글(커밋 메시지 등)과 리다이렉션을 먼저 지우고, shell separator
 #   (&&, ||, ;, |, &, $( , ( , ), 백틱)로 조각을 나눠 조각마다 첫 실행 낱말만 본다.
+#   히어독 본문은 cat·tee·git·gh가 받고, 끝 표시 줄이 있고, 본문 밖에 글을 실행할 수 있는 것(셸·eval·
+#   source·xargs·해석기·경로나 변수로 부르는 명령)이 없고, 끝 표시가 따옴표꼴이거나 본문에 $(·백틱이
+#   없을 때만 검사에서 뺀다. 하나라도 불확실하면 본문까지 검사한다.
 #   `cd <폴더>` 조각은 뒤 조각의 「명령이 실행될 폴더」를 바꾼다.
 #   따옴표로 감싼 --project 값은 빈 값으로 보여 ②에 걸린다(막는 쪽).
 #   bash -c "…" 처럼 따옴표 안에 숨긴 명령은 못 본다(놓치는 쪽 — 규칙 문장이 같이 막는다).
@@ -106,8 +109,102 @@ prod_id() {
   jq -r '.projects.prod // empty' "$1/.firebaserc" 2>/dev/null || true
 }
 
+# --- 히어독 본문 빼기 ------------------------------------------------------------
+# 안전한 본문을 걷어낸 명령을 낸다. 조금이라도 헷갈리면 exit 1(부른 쪽이 원문을 그대로 검사).
+heredoc_outside() {
+  awk '
+    function bail() { failed = 1; exit 1 }
+    { line_of[NR] = $0 }
+    END {
+      if (failed) exit 1
+      top = 1; st[1] = "n"; q = ""; np = 0; seg = ""
+      for (i = 1; i <= NR; i++) {
+        line = line_of[i]; len = length(line); cont = 0
+        print line
+        for (j = 1; j <= len; j++) {
+          c = substr(line, j, 1); nx = substr(line, j + 1, 1)
+          if (q == "s") { if (c == "\047") q = ""; continue }
+          if (q == "a") { if (c == "\\") j++; else if (c == "\047") q = ""; continue }
+          if (c == "\\") { if (j == len) cont = 1; j++; continue }
+          if (c == "`") bail()
+          if (c == "$" && nx == "(") {
+            if (substr(line, j + 2, 1) == "(") bail()
+            if (st[top] == "d") { top++; st[top] = "n"; depth[top] = 0; seg = ""; j++; continue }
+          }
+          if (st[top] == "d") { if (c == "\"") top--; continue }
+          if (c == "\047") { q = "s"; continue }
+          if (c == "$" && nx == "\047") { q = "a"; j++; continue }
+          if (c == "\"") { top++; st[top] = "d"; continue }
+          if (c == "#" && (j == 1 || substr(line, j - 1, 1) ~ /[ \t;&|()]/)) break
+          if (c == "(") { if (nx == "(") bail(); depth[top]++; seg = ""; continue }
+          if (c == ")") {
+            if (np > 0) bail()
+            if (depth[top] > 0) depth[top]--; else if (top > 1) top--; else bail()
+            seg = ""; continue
+          }
+          if (c ~ /[;&|]/) { seg = ""; continue }
+          if (c == "<" && nx == "<") {
+            if (substr(line, j + 2, 1) == "<") { j += 2; continue }
+            # 본문을 받는 명령이 글을 적거나 넘기기만 하는 것인가
+            nw = split(seg, w, /[ \t]+/); k = 1
+            while (k <= nw && (w[k] == "" || w[k] ~ /^[A-Za-z_][A-Za-z0-9_]*=/)) k++
+            if (w[k] ~ /with-owner\.sh$/) k++
+            if (w[k] != "cat" && w[k] != "tee" && w[k] != "git" && w[k] != "gh") bail()
+            rest = substr(line, j + 2); used = 2; dash = 0; quoted = 1
+            if (substr(rest, 1, 1) == "-") { dash = 1; rest = substr(rest, 2); used++ }
+            if (match(rest, /^[ \t]+/)) { used += RLENGTH; rest = substr(rest, RLENGTH + 1) }
+            if (match(rest, /^\047[A-Za-z_][A-Za-z0-9_]*\047/) || match(rest, /^"[A-Za-z_][A-Za-z0-9_]*"/)) word = substr(rest, 2, RLENGTH - 2)
+            else if (match(rest, /^\\[A-Za-z_][A-Za-z0-9_]*/)) word = substr(rest, 2, RLENGTH - 1)
+            else if (match(rest, /^[A-Za-z_][A-Za-z0-9_]*/)) { word = substr(rest, 1, RLENGTH); quoted = 0 }
+            else bail()
+            used += RLENGTH
+            after = substr(rest, RLENGTH + 1, 1)
+            if (after != "" && after !~ /[ \t;&|<>)]/) bail()
+            np++; end_of[np] = word; dash_of[np] = dash; quoted_of[np] = quoted
+            j += used - 1; continue
+          }
+          seg = seg c
+        }
+        if (cont) continue
+        if (q == "" && st[top] == "n") seg = ""
+        if (np == 0) continue
+        if (q != "" || st[top] != "n") bail()
+        for (p = 1; p <= np; p++) {
+          found = 0
+          while (i < NR) {
+            i++; body = line_of[i]; t = body
+            if (dash_of[p]) sub(/^\t+/, "", t)
+            if (t == end_of[p]) { found = 1; break }
+            if (index(t, end_of[p] ")") == 1) bail()
+            if (!quoted_of[p] && (index(body, "$(") || index(body, "`") || body ~ /\\$/)) bail()
+          }
+          if (!found) bail()
+        }
+        np = 0
+      }
+      if (q != "" || top != 1 || depth[1] != 0 || np > 0) exit 1
+    }'
+}
+
+# 글을 명령으로 실행할 수 있는 것 — 이름(경로 붙은 꼴 포함) · `. 파일` · ./파일 · 경로나 변수로 부르기
+RUNS_NAME='(^|[^A-Za-z0-9_.-])(bash|rbash|sh|zsh|dash|ksh|csh|tcsh|fish|eval|source|ssh|xargs|parallel|su|at|batch|crontab|make|just|python[0-9.]*|node|ruby|perl|php|osascript)($|[^A-Za-z0-9_.-])|\$\{?(SHELL|BASH)'
+CMD_POS='(^|[;&|({!]|(^|[[:space:]])(if|then|elif|else|while|until|do|exec|env|command|builtin|time|nohup|sudo|nice|timeout[[:space:]]+[0-9]+[smh]?))[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
+RUNS_DOT="${CMD_POS}\\.[[:space:]]"
+RUNS_PATH="${CMD_POS}[^][[:space:];&|<>=(){}!]*[/\$]|(^|[[:space:]])\\./"
+
+SCAN="$COMMAND"
+case "$COMMAND" in
+  *'<<'*)
+    if outside=$(printf '%s\n' "$COMMAND" | heredoc_outside); then
+      # 따옴표·역슬래시·리다이렉션·실행기 경로를 걷고 본다("bash"·ba\sh도 걸리게)
+      probe=$(printf '%s\n' "$outside" | tr -d "\"'\\\\" \
+        | sed -E 's/[0-9]*[<>]&[0-9-]+//g; s/[0-9]*>>?[[:space:]]*[^[:space:];&|()]+//g; s#[^[:space:];&|()]*(with-owner|build-lock)\.sh##g')
+      grep -qE -e "$RUNS_NAME" -e "$RUNS_DOT" -e "$RUNS_PATH" <<< "$probe" || SCAN="$outside"
+    fi ;;
+esac
+
 # 따옴표 안 글 → 빈 따옴표, 리다이렉션 지우기, 조각 나누기
-STRIPPED=$(printf '%s' "$COMMAND" \
+STRIPPED=$(printf '%s' "$SCAN" \
   | sed -E "s/'[^']*'/''/g" \
   | sed -E 's/"([^"\\]|\\.)*"/""/g' \
   | sed -E 's/[0-9]*[<>]&[0-9-]+//g; s/[0-9]*>>?[[:space:]]*[^[:space:];&|]+//g')

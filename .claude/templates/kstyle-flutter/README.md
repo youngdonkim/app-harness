@@ -38,7 +38,8 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | `lib/core/design/kstyle/ks_tokens_override.dart` | **사람이 고친 토큰 값** — `ksOverride(t, large:)`의 `copyWith`에 바꾼 필드만 적고 이유·날짜를 줄 끝에. 생성 파일을 다시 만들어도 여기 값이 이깁니다 |
 | `lib/core/design/kstyle/ks_theme.dart` | `ksTokens`·`ksTokensLarge`(생성 값 위에 덮어쓰기를 얹은 것) · `KsScope`(화면 하나 아래 토큰 한 벌) · `context.ks`(화면·부품이 값을 꺼내는 유일한 길) · `KsText`(글자 단계 `title`·`h2`·`body`·`strong`·`sub`·`caption`) · `buildKsTheme`(Material이 끼어들지 않게 맞춘 테마 — 잉크 번짐 끔·옆에서 밀려 들어오는 화면 전환) |
 | `lib/shared/kstyle/ks.dart` | 골격 부품을 한 번에 가져오는 파일 |
-| `lib/shared/kstyle/ks_page.dart` | `KsPage` — 원본 `<body class>` + `.page`(plain·text-large·has-cta, 스크롤, 키보드, 안전 영역) · `KsGutter`(페이지 여백) |
+| `lib/shared/kstyle/ks_page.dart` | `KsPage` — 원본 `<body class>` + `.page`(plain·text-large·has-cta, 스크롤, 키보드, 안전 영역. 하단 버튼 영역은 높이를 재서 본문 끝을 가리지 않음) · `KsBottomVeil`(안드로이드의 버튼 세 개짜리 내비게이션 바 자리를 화면 색으로 덮음 — `KsPage`가 씀. 하단에 붙는 것이 없는 화면을 직접 지으면 `Stack` 안에 놓음) · `KsGutter`(페이지 여백) |
+| `lib/shared/kstyle/ks_text.dart` | `KsWordText` — 한글 낱말 중간에서 줄을 바꾸지 않는 `Text`(원본 `word-break: keep-all`. `balance`·`pretty`는 원본 `text-wrap`) · `KsBalanced`(낱말을 놓은 `Wrap`의 줄 길이 맞추기). 골격 부품의 글자는 모두 이것이고, 화면도 `Text` 대신 씀 |
 | `lib/shared/kstyle/ks_appbar.dart` | `KsAppbar`(`.appbar`) · `KsAppbarButton`(`.appbar-btn` 44 × 44, 뒤로) |
 | `lib/shared/kstyle/ks_tabbar.dart` | `KsTabbar`·`KsTabItem`(`.tabbar` — 셸 경로의 바깥 틀에 둠) |
 | `lib/shared/kstyle/ks_cta.dart` | `KsCta`(`.cta` 하단 고정 버튼 영역) |
@@ -52,11 +53,13 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 | `test/kstyle/ks_test_app.dart` | 테스트가 화면을 여는 앱 — 개발용 빌드처럼 열고 여는 주소의 `?state=`를 상태 흉내에 넣음. **「오늘」 같은 덮어쓰기를 프로젝트가 여기 더합니다**. 서체 올리기(나란히 그림용) |
 | `test/kstyle/ks_coverage_test.dart` | 구조 덮임 테스트(§3) |
 | `test/kstyle/ks_overflow_test.dart` | 넘침 테스트(§3) |
+| `test/kstyle/ks_safe_area_test.dart` | 안전 영역 테스트(§3) — 하단에 붙는 부품을 새로 지었으면 `_coversBottom`에 더합니다 |
+| `test/kstyle/ks_text_test.dart` | 글자 부품 테스트 — `KsWordText`의 줄바꿈·화면 읽기·줄 길이 맞추기 |
 | `test/kstyle/ks_routes_test.dart` | 라우터 테스트 — 여는 주소마다 라우터에 길이 있다 |
 | `test/kstyle/ks_goldens_test.dart` | 나란히 그림의 앱 쪽 골든(`golden` 태그 — 관문 아님) |
 | `dart_test.yaml` | `golden` 태그 등록(없을 때만) |
 
-생성 파일(`*.g.dart` — `ks_tokens`·`ks_assets`·`ks_icons`·`ks_paths`·`ks_inventory`)은 손으로 고치지 않고 git에 올립니다. CI가 구조 덮임·넘침·라우터 테스트를 그대로 돌립니다.
+생성 파일(`*.g.dart` — `ks_tokens`·`ks_assets`·`ks_icons`·`ks_paths`·`ks_inventory`)은 손으로 고치지 않고 git에 올립니다. CI가 `golden`을 뺀 테스트를 그대로 돌립니다.
 
 ### 1.3 문서 틀
 
@@ -74,9 +77,9 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 3. **DATA** — 데이터 에이전트가 `DATA.md`와 저장·조회 코드를 만든다(③). 끝나면 ROUTES의 「데이터 흐름」 칸.
 4. **준비** — `python3 .claude/templates/kstyle-flutter/ks_prepare.py --init` → 「살펴볼 것」대로 pubspec(assets 줄·`flutter_svg`·`cupertino_ui`·서체)을 맞추고 `fvm flutter pub get` → `app.dart`에 `theme: buildKsTheme(ksTokens)` → 다시 `ks_prepare.py`(「살펴볼 것」이 서체·assets로 남지 않을 때까지).
 5. **이식** — 주소 단위로 에이전트에 나눠 화면을 짓는다(④). 지시서에 `brief.md`의 그 화면 묶음과 「프로젝트 전용 CSS 규칙」·「탭바」를 싣는다.
-6. **관문** — `fvm flutter analyze` · `fvm dart analyze` · `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --exclude-tags golden`(구조 덮임·넘침·라우터 포함, 0건이어야 통과).
+6. **관문** — `fvm flutter analyze` · `fvm dart analyze` · `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --exclude-tags golden`(구조 덮임·넘침·안전 영역·라우터 포함, 0건이어야 통과).
 7. **나란히 그림** — `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --tags golden --update-goldens test/kstyle/ks_goldens_test.dart` → `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py` → 메인이 `mvp/kstyle/compare/index.html`을 사람에게 연다.
-8. **다시 옮기기** — 2단계에서 화면을 고쳐 다시 가져왔으면 `ks_prepare.py`를 다시 돌리고(토큰·그림·목록이 새로 됨), 바뀐 화면만 다시 옮긴다.
+8. **화면을 고칠 때** — 앱 코드에서 고친다. 원본 HTML은 고치지 않는다. 정한 값으로 앱을 짓고, 그래서 앱에 없어지는 원본 글자는 `mvp/kstyle/port/allow.md`에 이유와 함께 적는다(§3).
 
 ## 3. 기계가 가르는 것과 AI가 보는 것
 
@@ -84,6 +87,7 @@ idea-to-mvp 3단계가 쓰는 틀과 스크립트입니다. 2단계가 `mvp/ksty
 |---|---|---|
 | 구조 덮임 테스트 | 화면마다 ROUTES의 여는 주소로 앱을 열어(375 폭, 아래쪽까지 한 번에 그려지게 아주 긴 화면) 원본의 ① 글자 묶음이 화면 글자 안에 있나(띄어쓰기는 보지 않음, 통째로 없으면 굵게·색으로 끊긴 조각마다) ② 누르는 것의 이름(aria-label·첫 글자·그림 alt)이 앱의 누르는 것(버튼·링크) 안에 있나 ③ 입력칸 수 ④ 그림(`<img>`) 수 ≤ `KsPhoto` + `KsArt` 수 | 빠진 수 0 |
 | 넘침 테스트 | 여는 주소마다 360 × 740, 글자 배율 1.0·1.3·2.0으로 그려 그리는 도중의 오류(넘침 등) | 0 |
+| 안전 영역 테스트 | 여는 주소마다 360 × 780, 위쪽 상태 표시줄 40·아래쪽 내비게이션 바 48로 그려 ① 두 자리에 글자·버튼·입력칸이 들어가지 않나(스크롤 안의 것은 끝까지 내려서) ② 아래쪽 바 자리를 덮는 것이 있나 | 0 |
 | 라우터 테스트 | 여는 주소마다 라우터에 맞는 길 | 빠짐 0 |
 | `analyze` | `fvm flutter analyze`와 `fvm dart analyze`(Riverpod 린트는 뒤쪽에서만 돎) | 0건 |
 | 나란히 그림 | 원본 HTML 그림과 앱 골든 그림을 나란히 | **관문 아님** — AI가 보고 원본과 다른 곳을 보고하고, 사람은 「이대로 됐어요」를 정함 |

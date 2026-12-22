@@ -1,0 +1,377 @@
+// 글자 부품 테스트 — `KsWordText`가 한글 낱말 중간에서 줄을 바꾸지 않고, 그러려고 끼운 보이지 않는 글자가 화면·화면 읽기·
+// `find.text`에 드러나지 않아야 통과다. 줄 길이 맞추기(balance·pretty)도 본다.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:<앱>/shared/kstyle/ks.dart';
+
+import 'ks_test_app.dart';
+
+const _ask = '이번 주말에 무엇을 할까요? 거리가 10km를 넘으면 「가까운 곳」을 다시 보여 줘요';
+final _style = TextStyle(
+  fontFamily: ksTokens.font,
+  fontSize: 20,
+  height: 1.4,
+  letterSpacing: -0.4,
+  color: const Color(0xFF000000),
+);
+
+Future<void> _pump(WidgetTester tester, Widget child, {double width = 170}) =>
+    tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: RepaintBoundary(
+            child: ColoredBox(
+              color: const Color(0xFFFFFFFF),
+              child: SizedBox(width: width, child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+
+RenderParagraph _paragraph(WidgetTester tester) =>
+    tester.renderObject(find.byType(RichText).first);
+
+/// 화면에 그려진 줄들 — 끼운 글자는 뺀다.
+List<String> _lines(WidgetTester tester) {
+  final p = _paragraph(tester);
+  final painter = TextPainter(
+    text: p.text,
+    textAlign: p.textAlign,
+    textDirection: p.textDirection,
+    maxLines: p.maxLines,
+    textScaler: p.textScaler,
+  )..layout(maxWidth: p.size.width);
+  final plain = p.text.toPlainText(includeSemanticsLabels: false);
+  final out = <String>[];
+  var at = 0;
+  while (at < plain.length) {
+    final r = painter.getLineBoundary(TextPosition(offset: at));
+    if (r.end <= at) break;
+    out.add(r.textInside(plain).replaceAll('\u2060', '').trim());
+    at = r.end;
+  }
+  painter.dispose();
+  return out;
+}
+
+Future<Uint8List> _pixels(WidgetTester tester) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byType(RepaintBoundary).first,
+  );
+  final data = await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 2);
+    return image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  });
+  return data!.buffer.asUint8List();
+}
+
+/// 두 그림에서 눈에 띄게 다른 색값의 수.
+int _diff(Uint8List a, Uint8List b) {
+  expect(a.length, b.length);
+  var n = 0;
+  for (var i = 0; i < a.length; i++) {
+    if ((a[i] - b[i]).abs() > 24) n++;
+  }
+  return n;
+}
+
+void main() {
+  setUpAll(() async {
+    await ksLoadFonts();
+    for (final (name, path) in _macFonts) {
+      if (!File(path).existsSync()) continue;
+      final loader = FontLoader(name)
+        ..addFont(
+          Future.value(ByteData.sublistView(File(path).readAsBytesSync())),
+        );
+      await loader.load();
+    }
+  });
+
+  testWidgets('낱말 중간에서 줄을 바꾸지 않는다', (tester) async {
+    final words = _ask.split(' ').toSet();
+    await _pump(tester, Text(_ask, style: _style));
+    expect(
+      _lines(tester).expand((l) => l.split(' ')).every(words.contains),
+      isFalse,
+      reason: '그냥 Text는 끊긴다(견줄 기준)',
+    );
+    for (var w = 110.0; w < 400; w += 7) {
+      await _pump(tester, KsWordText(_ask, style: _style), width: w);
+      final broken = _lines(tester)
+          .expand((l) => l.split(' '))
+          .where((x) => !words.contains(x));
+      expect(broken, isEmpty, reason: '폭 $w: ${_lines(tester)}');
+    }
+  });
+
+  testWidgets('이음표·쉼표·그림 글자 뒤에서는 띄어쓰기 없이도 바꾼다', (tester) async {
+    for (final s in ['동네한바퀴길/저녁에걷는길', '동네한바퀴길,저녁에걷는길', '동네한바퀴길👍저녁에걷는길']) {
+      await _pump(tester, KsWordText(s, style: _style), width: 150);
+      expect(_lines(tester).last, '저녁에걷는길', reason: s);
+    }
+  });
+
+  // 이 서체로 그려야 뜻이 있다 — 맥 서체가 없는 기계(CI)에서는 프로젝트 서체만 본다.
+  for (final name in [
+    ksTokens.font,
+    for (final (name, path) in _macFonts)
+      if (File(path).existsSync()) name,
+  ]) {
+    testWidgets('① 끼운 글자가 네모·빈틈을 만들지 않는다 — $name', (tester) async {
+      final style = _style.copyWith(fontFamily: name);
+      await _pump(tester, Text(_ask, style: style), width: 780);
+      final width = _paragraph(tester).getMaxIntrinsicWidth(double.infinity);
+      final before = await _pixels(tester);
+      expect(before.where((v) => v < 64), isNotEmpty, reason: '글이 그려졌다');
+      await _pump(tester, KsWordText(_ask, style: style), width: 780);
+      expect(
+        _paragraph(tester).getMaxIntrinsicWidth(double.infinity),
+        moreOrLessEquals(width, epsilon: 0.01),
+      );
+      expect(_diff(before, await _pixels(tester)), 0);
+    });
+  }
+
+  testWidgets('② 화면 읽기와 find에는 원래 글이 간다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, KsWordText(_ask, style: _style));
+    expect(find.text(_ask), findsOneWidget);
+    expect(find.textContaining('할까요'), findsOneWidget);
+    expect(find.text(_ask, findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel(_ask), findsOneWidget);
+
+    await _pump(tester, const KsWordText(_ask, semanticsLabel: '주말 계획'));
+    expect(find.bySemanticsLabel('주말 계획'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('섞은 글 — 모양이 바뀌는 자리에서도 붙고, 누르는 글은 한 토막으로 읽힌다', (tester) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    final tap = TapGestureRecognizer()..onTap = () => taps++;
+    addTearDown(tap.dispose);
+    const bold = TextStyle(fontWeight: FontWeight.w700);
+    await _pump(
+      tester,
+      KsWordText.rich(
+        TextSpan(
+          children: [
+            const TextSpan(text: '거리는 '),
+            const TextSpan(text: '사백미터', style: bold),
+            const TextSpan(text: '예요 '),
+            TextSpan(text: '이용약관보기', recognizer: tap),
+          ],
+        ),
+        style: _style,
+      ),
+      width: 140,
+    );
+    expect(_lines(tester), ['거리는', '사백미터예요', '이용약관보기']);
+    expect(find.text('거리는 사백미터예요 이용약관보기'), findsOneWidget);
+    expect(find.semantics.byLabel('이용약관보기'), findsOne);
+    await tester.tapAt(
+      tester.getBottomLeft(find.byType(RichText)) + const Offset(20, -10),
+    );
+    expect(taps, 1);
+    handle.dispose();
+  });
+
+  testWidgets('③ 한 낱말이 칸보다 길면 넘치지 않고 끊긴다', (tester) async {
+    for (final s in [
+      'https://example.com/posts/동네산책모임/123456789',
+      '가나다라마바사아자차카타파하거너더러머버서어저처',
+    ]) {
+      for (final scale in [1.0, 2.0]) {
+        await _pump(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: KsWordText(s, style: _style, balance: true),
+          ),
+          width: 100,
+        );
+        final p = _paragraph(tester);
+        expect(_lines(tester).join(), s);
+        expect(_lines(tester).length, greaterThan(2));
+        final boxes = p.getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: p.text
+                .toPlainText(includeSemanticsLabels: false)
+                .length,
+          ),
+        );
+        expect(boxes.every((b) => b.right <= 100.5), isTrue, reason: '$boxes');
+      }
+    }
+  });
+
+  testWidgets('④ Flexible·IntrinsicWidth 안에서도 된다', (tester) async {
+    for (final balance in [false, true]) {
+      await _pump(
+        tester,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Flexible(
+              child: KsWordText('찾아 드릴까요 지금', style: _style, balance: balance),
+            ),
+            const SizedBox(width: 80),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(_lines(tester), ['찾아', '드릴까요', '지금']);
+
+      await _pump(
+        tester,
+        Align(
+          child: IntrinsicWidth(
+            child: KsWordText('찾아 드릴까요', style: _style, balance: balance),
+          ),
+        ),
+        width: 300,
+      );
+      expect(tester.takeException(), isNull);
+      expect(_lines(tester), ['찾아 드릴까요']);
+    }
+  });
+
+  testWidgets('말줄임은 그냥 Text와 같은 곳에서 된다', (tester) async {
+    for (var w = 100.0; w < 300; w += 25) {
+      await _pump(
+        tester,
+        Text(_ask, style: _style, maxLines: 1, overflow: TextOverflow.ellipsis),
+        width: w,
+      );
+      final before = await _pixels(tester);
+      await _pump(
+        tester,
+        KsWordText(
+          _ask,
+          style: _style,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        width: w,
+      );
+      expect(_diff(before, await _pixels(tester)), 0, reason: '폭 $w');
+    }
+  });
+
+  group('balance', () {
+    const title = '주말마다 갈 곳을 찾는 일이 귀찮은 분께 드려요';
+
+    List<double> widths(WidgetTester tester) {
+      final p = _paragraph(tester);
+      final painter = TextPainter(
+        text: p.text,
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: p.size.width);
+      final out = [for (final m in painter.computeLineMetrics()) m.width];
+      painter.dispose();
+      return out;
+    }
+
+    testWidgets('줄 수와 자리는 그대로, 줄 길이만 고르다', (tester) async {
+      double spread(List<double> w) =>
+          w.reduce((a, b) => a > b ? a : b) - w.reduce((a, b) => a < b ? a : b);
+      for (var w = 120.0; w < 420; w += 20) {
+        await _pump(tester, KsWordText(title, style: _style), width: w);
+        final plain = widths(tester);
+        final size = tester.getSize(find.byType(KsWordText));
+        await _pump(
+          tester,
+          KsWordText(title, style: _style, balance: true),
+          width: w,
+        );
+        final even = widths(tester);
+        expect(even.length, plain.length, reason: '폭 $w');
+        expect(tester.getSize(find.byType(KsWordText)), size, reason: '폭 $w');
+        expect(spread(even), lessThanOrEqualTo(spread(plain) + 1));
+        expect(
+          _lines(tester).expand((l) => l.split(' ')),
+          title.split(' '),
+          reason: '폭 $w',
+        );
+      }
+    });
+
+    testWidgets('가운데 정렬은 가운데에 남는다', (tester) async {
+      await _pump(
+        tester,
+        KsWordText(
+          title,
+          style: _style,
+          balance: true,
+          textAlign: TextAlign.center,
+        ),
+        width: 300,
+      );
+      final inner = tester.getRect(find.byType(RichText));
+      expect(inner.width, lessThan(299));
+      expect(inner.center.dx, moreOrLessEquals(150, epsilon: 0.01));
+    });
+
+    testWidgets('잘린 글은 좁히지 않고, 높이가 정해져도 줄 수가 늘지 않는다', (tester) async {
+      await _pump(
+        tester,
+        KsWordText(title, style: _style, balance: true, maxLines: 2),
+        width: 130,
+      );
+      expect(tester.getSize(find.byType(RichText)).width, 130);
+
+      await _pump(
+        tester,
+        SizedBox(
+          height: 200,
+          child: KsWordText(title, style: _style, balance: true),
+        ),
+        width: 300,
+      );
+      expect(widths(tester), hasLength(2));
+    });
+  });
+
+  testWidgets('pretty — 자리는 그대로, 마지막 줄에 짧은 낱말 하나만 남지 않는다', (tester) async {
+    const text = '혼자 걸어도 좋고 여럿이 함께 걸어도 좋은 길이라 자주 가요';
+    var fixed = 0;
+    for (var w = 120.0; w < 420; w += 5) {
+      await _pump(tester, KsWordText(text, style: _style), width: w);
+      final plain = _lines(tester);
+      final size = tester.getSize(find.byType(KsWordText));
+      await _pump(
+        tester,
+        KsWordText(text, style: _style, pretty: true),
+        width: w,
+      );
+      final pretty = _lines(tester);
+      expect(tester.getSize(find.byType(KsWordText)), size, reason: '폭 $w');
+      expect(pretty.length, plain.length, reason: '폭 $w');
+      expect(
+        pretty.last.length,
+        greaterThanOrEqualTo(plain.last.length),
+        reason: '폭 $w',
+      );
+      if (pretty.last.length > plain.last.length) fixed++;
+    }
+    expect(fixed, greaterThan(0), reason: '낱말을 내린 폭이 하나는 있다');
+  });
+}
+
+/// 기기 기본 서체 대신 — 맥의 한글 서체.
+const _macFonts = [
+  ('AppleSDGothicNeo', '/System/Library/Fonts/AppleSDGothicNeo.ttc'),
+  ('AppleGothic', '/System/Library/Fonts/Supplemental/AppleGothic.ttf'),
+];

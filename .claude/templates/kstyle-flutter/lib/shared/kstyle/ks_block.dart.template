@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/kstyle/ks_theme.dart';
 import 'ks_button.dart';
+import 'ks_text.dart';
 
 /// `.block` — 흰 블록. `.block.is-list`(목록 블록)는 [list]: true — 위아래 여백이 작고 행 사이 간격이 없다.
 ///
@@ -38,7 +39,7 @@ class KsBlock extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: Text(title!, style: t.h2),
+                    child: KsWordText(title!, style: t.h2, balance: true),
                   ),
                 ),
                 if (action != null) ...[
@@ -57,9 +58,10 @@ class KsBlock extends StatelessWidget {
         ),
       );
     }
-    for (var i = 0; i < children.length; i++) {
-      if (i > 0 && !list) items.add(SizedBox(height: t.stackM));
-      items.add(children[i]);
+    for (final child in children) {
+      // components.css `.block { gap }` — 제목 줄도 첫 내용과 이만큼 떨어진다(목록 블록은 0).
+      if (items.isNotEmpty && !list) items.add(SizedBox(height: t.stackM));
+      items.add(child);
     }
     return Container(
       margin: EdgeInsets.symmetric(horizontal: t.stackM),
@@ -106,7 +108,7 @@ class KsBlockLink extends StatelessWidget {
             children: [
               // 큰 글자 배율에서 넘치지 않게 줄을 바꾼다(받은 너비 안에서).
               Flexible(
-                child: Text(label, style: t.sub.copyWith(color: color)),
+                child: KsWordText(label, style: t.sub.copyWith(color: color)),
               ),
               if (trailing != null)
                 IconTheme.merge(

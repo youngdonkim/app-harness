@@ -18,3 +18,4 @@ export 'ks_page.dart';
 export 'ks_row.dart';
 export 'ks_sheet.dart';
 export 'ks_tabbar.dart';
+export 'ks_text.dart';

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design/kstyle/ks_theme.dart';
 import 'ks_button.dart';
 import 'ks_media.dart';
+import 'ks_text.dart';
 
 /// 카카오·구글 로그인 버튼 — 원본 `.btn.kakao`·`.btn.google`.
 ///
@@ -61,7 +62,7 @@ class KsLoginButton extends StatelessWidget {
         KsArt(_logo, size: 20),
         SizedBox(width: _gap),
         Flexible(
-          child: Text(
+          child: KsWordText(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(

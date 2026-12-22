@@ -85,6 +85,7 @@ MeetingRepository meetingRepository(Ref ref) =>
 | `lib/core/result/result.dart`·`app_error.dart` | `Result<T>`·`AppError` |
 | `lib/core/firebase/backend_init.dart` | 백엔드 준비 자리 — 이 묶음에서는 아무것도 하지 않습니다. 4-0에서 Firebase 판으로 바뀝니다 |
 | `lib/dev/dev_flavor_banner.dart` | 「개발」 띠 |
+| `lib/dev/dev_open.dart` | 개발용 앱이 처음 여는 화면 — `--dart-define=KS_OPEN=<여는 주소>` |
 | `lib/core/dev_state/dev_state.dart` | 상태 흉내 — `devStateProvider`·`devGuestProvider`·`devViewProvider`와 저장·조회 함수 맨 앞에서 부르는 `devStateAnswer` |
 | `lib/dev/dev_route_state.dart` | 주소의 `?state=`·`?as=guest`를 상태 흉내(`devStateProvider`·`devGuestProvider`)에, `?state=` 값 그대로를 화면 모습 흉내(`devViewProvider` — 화면이 스스로 그리는 모습)에 넣는 덮어쓰기 |
 | `lib/l10n/app_ko.arb`, `l10n.yaml` | Flutter 공식 다국어 설정과 한국어 문구 파일. `lib/l10n/app_localizations.dart`의 `AppLocalizations`가 만들어집니다 |
@@ -184,7 +185,7 @@ ruby tool/ios_flavors.rb app.example 예시앱
 ⑩ **만들고 검사합니다**
 
 ```bash
-fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build
 fvm dart format --output=none --set-exit-if-changed .
 fvm flutter analyze
 fvm dart analyze          # Riverpod 린트(분석기 플러그인)는 이쪽에서만 돈다

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -12,17 +13,25 @@ import 'flavor.dart';
 /// 개발용 진입점만 넘기는 것 — 실서비스 진입점은 넘기지 않습니다.
 /// - [wrap]: 앱 위에 「개발」 띠를 씌웁니다.
 /// - [overrides]: 주소의 `?state=`로 상태 흉내를 켜는 덮어쓰기 등.
+/// - [initialLocation]: 처음 여는 화면의 주소.
 /// - [devRoutes]·[devBranchRoutes]: 라우터의 개발용 경로 주입 자리(`router.dart`).
 Future<void> bootstrap(
   AppFlavor flavor, {
   Widget Function(Widget app)? wrap,
   List<Override> overrides = const [],
+  String initialLocation = '/',
   List<RouteBase> devRoutes = const [],
   Map<String, List<RouteBase>> devBranchRoutes = const {},
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 화면을 폰 아래쪽 내비게이션 바 뒤까지 그립니다. 그 바의 색은 `app.dart`가 정합니다.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await initBackend(flavor);
-  final app = App(devRoutes: devRoutes, devBranchRoutes: devBranchRoutes);
+  final app = App(
+    devRoutes: devRoutes,
+    devBranchRoutes: devBranchRoutes,
+    initialLocation: initialLocation,
+  );
   runApp(
     ProviderScope(
       overrides: [appFlavorProvider.overrideWithValue(flavor), ...overrides],

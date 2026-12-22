@@ -82,7 +82,7 @@ jobs:
       - name: 생성 코드 최신 확인
         if: steps.app.outputs.present == 'true' && steps.app.outputs.codegen == 'true'
         run: |
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
           if [ -n "$(git status --porcelain)" ]; then
             git status --porcelain
             echo "::error::생성 코드가 최신이 아닙니다 — fvm dart run build_runner build 를 돌려 함께 올리세요"

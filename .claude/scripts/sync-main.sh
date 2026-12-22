@@ -216,7 +216,7 @@ cmd_check() {
       run "정적 분석(flutter analyze)" fvm flutter analyze
       run "정적 분석(dart analyze --fatal-infos)" fvm dart analyze --fatal-infos
       if grep -q build_runner pubspec.yaml; then
-        s1=$(shape); run "생성 코드 만들기" fvm dart run build_runner build --delete-conflicting-outputs
+        s1=$(shape); run "생성 코드 만들기" fvm dart run build_runner build
         if [ "$(shape)" = "$s1" ]; then pass "생성 코드 최신"; else say "실패: 생성 코드 — 다시 만든 파일이 작업 트리에 남음"; F=$((F + 1)); fi
       fi
       [ -d test ] && run "단위·위젯 테스트(골든 제외)" "$BL" fvm flutter test --exclude-tags golden

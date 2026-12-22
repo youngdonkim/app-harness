@@ -118,7 +118,7 @@ for my $f (@ARGV) {
       my $in = substr($body, 1, -1); my $top = $in;
       1 while $top =~ s/\([^()]*\)/_/g;
       next unless $top =~ /\bheight\s*:\s*$num/;
-      next unless $in =~ /(?<![\w.])Text(?:\.rich)?\s*\(/;
+      next unless $in =~ /(?<![\w.])(?:KsWord)?Text(?:\.rich)?\s*\(/;
       printf "%s:%d: 높이를 숫자로 고정한 %s 안에 Text\n", $f, $line->($pos), $name;
     }
   } elsif ($mode eq 'bottompos') {
@@ -129,7 +129,7 @@ for my $f (@ARGV) {
       printf "%s:%d: Positioned(bottom:) 가 셸 밖에 있음\n", $f, $line->($pos);
     }
   } elsif ($mode eq 'textliteral') {
-    while ($s =~ /(?<![\w.])Text\s*\(\s*r?(['"])/g) {
+    while ($s =~ /(?<![\w.])(?:KsWord)?Text\s*\(\s*r?(['"])/g) {
       my $pos = $-[0];
       my $l = $line->($pos);
       my @ls = split /\n/, $s, -1;

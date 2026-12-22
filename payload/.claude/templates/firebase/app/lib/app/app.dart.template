@@ -1,11 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import 'current_location.dart';
 import 'router.dart';
+
+/// 폰 위쪽 상태 표시줄과 아래쪽 내비게이션 바 — 둘 다 비치게 두고 그림은 어둡게(밝은 화면만 있습니다).
+///
+/// `MaterialApp`이 테마를 만들 때 내비게이션 바를 「검은 바탕·흰 그림」으로 되돌려서, 켤 때 한 번
+/// 정하는 것으로는 남지 않습니다. 화면을 감싼 [AnnotatedRegion]이 프레임마다 정합니다.
+final _systemBars = SystemUiOverlayStyle.dark.copyWith(
+  statusBarColor: const Color(0x00000000),
+  systemNavigationBarColor: const Color(0x00000000),
+  systemNavigationBarDividerColor: const Color(0x00000000),
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarContrastEnforced: false,
+);
 
 /// 앱 바깥 틀 — 라우터·문구 파일·테마를 잇습니다.
 ///
@@ -14,15 +27,18 @@ import 'router.dart';
 ///
 /// [devRoutes]·[devBranchRoutes]는 라우터의 개발용 경로 주입 자리로 그대로
 /// 넘깁니다(`router.dart`). 개발용 진입점만 채웁니다.
+/// [initialLocation]은 처음 여는 화면의 주소 — 개발용 진입점만 바꿉니다.
 class App extends ConsumerStatefulWidget {
   const App({
     super.key,
     this.devRoutes = const [],
     this.devBranchRoutes = const {},
+    this.initialLocation = '/',
   });
 
   final List<RouteBase> devRoutes;
   final Map<String, List<RouteBase>> devBranchRoutes;
+  final String initialLocation;
 
   @override
   ConsumerState<App> createState() => _AppState();
@@ -30,6 +46,7 @@ class App extends ConsumerStatefulWidget {
 
 class _AppState extends ConsumerState<App> {
   late final GoRouter _router = createAppRouter(
+    initialLocation: widget.initialLocation,
     devRoutes: widget.devRoutes,
     devBranchRoutes: widget.devBranchRoutes,
   );
@@ -69,6 +86,10 @@ class _AppState extends ConsumerState<App> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('ko'),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _systemBars,
+        child: child!,
+      ),
     );
   }
 }
