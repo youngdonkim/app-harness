@@ -182,7 +182,7 @@ ruby tool/ios_flavors.rb app.example 예시앱
 
 빌드 설정 여섯 개(`Debug-dev`·`Profile-dev`·`Release-dev`와 `-prod` 셋), scheme `dev`·`prod`, 번들 ID·홈 화면 이름, 「Firebase 설정 파일 복사」 빌드 단계를 만듭니다. 여러 번 돌려도 결과가 같습니다. `xcodeproj`(Xcode 프로젝트 파일을 고치는 Ruby 도구 — FlutterFire CLI도 씁니다)가 필요합니다. 없으면 `gem install xcodeproj`.
 
-⑩ **만들고 검사합니다**
+⑩ **만들고 검사합니다** — 아이폰 준비를 미룬 프로젝트는 끝의 `build ios` 두 줄을 뺍니다(Xcode가 있어야 돕니다).
 
 ```bash
 fvm dart run build_runner build
@@ -265,7 +265,7 @@ cd rules-test && fnm exec --using=../.nvmrc -- npm install -D @firebase/rules-un
 - **안드로이드 빌드 도구 최근 판은 `resValue`가 기본으로 꺼져 있습니다.** flavor 조각의 `buildFeatures { resValues = true }`가 없으면 「Product Flavor dev contains custom resource values, but the feature is disabled」로 빌드가 멈춥니다.
 - **Firebase CLI를 최상위 `node_modules`에 깔면 `flutter analyze`가 오류를 냅니다.** 그 안에 Dart 견본 파일이 들어 있어서입니다. 분석 제외 줄(§3 ⑥)이 막습니다. CI의 Flutter 검사는 `node_modules`를 깔지 않아 원래 안 걸립니다.
 - **iOS는 Swift Package Manager(Xcode의 패키지 관리 도구)로 플러그인을 받는 것이 Flutter 기본입니다.** 그래서 `ios/Podfile`이 없을 수 있습니다. `ios_flavors.rb`는 Podfile이 있을 때만 새 빌드 설정을 적어 넣고, 빌드 설정 파일의 CocoaPods 줄은 없으면 건너뛰는 include로 둡니다.
-- **Firebase iOS SDK 최신 판은 최신 Xcode가 필요합니다.** Xcode가 오래되면 iOS 빌드가 「firebase-ios-sdk … contains incompatible tools version」으로 멈춥니다. 4-0 전에 Xcode 판을 Firebase iOS SDK 요구 판과 맞춥니다.
+- **Firebase iOS SDK 최신 판은 최신 Xcode가 필요합니다(아이폰을 준비한 프로젝트만).** Xcode가 오래되면 iOS 빌드가 「firebase-ios-sdk … contains incompatible tools version」으로 멈춥니다. 4-0 전에 Xcode 판을 Firebase iOS SDK 요구 판과 맞춥니다.
 - **iOS 홈 화면 이름은 빌드 설정 값 `APP_DISPLAY_NAME`으로 갈립니다.** 스크립트가 `Info.plist`의 표시 이름을 그 값으로 바꿔 둡니다.
 - **「개발」 띠는 앱 바깥에 씌웁니다.** 실서비스 진입점이 `lib/dev/`를 부르지 않게 하려는 것이라, 글 방향을 띠에 직접 줍니다.
 - **지금 주소 기록은 첫 화면을 그리는 도중에는 할 수 없습니다.** provider는 화면을 그리는 도중에 바꿀 수 없어서, 앱이 처음 뜰 때만 그 프레임이 끝난 뒤에 넣습니다. 버튼으로 화면을 옮길 때는 새 화면을 그리기 전에 들어갑니다(테스트로 확인).

@@ -196,7 +196,7 @@ smoke() {   # 기기 스모크 — 이 프로젝트 이름의 시뮬레이터만
   else
     dev=$(fvm flutter devices --machine 2>/dev/null | jq -r --arg n "$name" '[.[]|select(.name==$n)][0].id // empty')
   fi
-  [ -n "$dev" ] || { skip "기기 스모크 — 기기 없음 ($([ "$PHONE" = 1 ] && echo "USB 안드로이드폰" || echo "「$name」 시뮬레이터가 꺼져 있음"))"; return 0; }
+  [ -n "$dev" ] || { skip "기기 스모크 — 기기 없음 ($([ "$PHONE" = 1 ] && echo "USB 안드로이드폰" || echo "「$name」 시뮬레이터가 없거나 꺼져 있음. 연결한 안드로이드폰으로 보려면 check --phone"))"; return 0; }
   for f in env/dev.json build/seed_login.json; do [ -f "$f" ] && defs+=("--dart-define-from-file=$f"); done
   run "기기 스모크 ($dev)" "$BL" fvm flutter test integration_test --flavor dev -d "$dev" ${defs[@]+"${defs[@]}"}
 }

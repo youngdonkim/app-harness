@@ -2,7 +2,7 @@
 
 혼자 AI로 며칠~몇 주 만에 작동하는 앱을 만들어 시장 반응으로 검증하는 사람(이 문서에서는 **AI 빌더**라고 부릅니다)을 위한 **Claude Code 하네스**입니다. 아이디어를 떠올린 순간부터 MVP(Minimum Viable Product — 가설을 검증할 수 있는 최소한의 작동하는 제품)를 구글 플레이에 내놓고 실제 사용자 반응을 보기까지를 **6단계 한 흐름**으로 안내합니다.
 
-만드는 앱은 한 가지 조합으로 고정돼 있습니다 — **Flutter(Dart) 앱 + Firebase 백엔드. Flutter로 웹·안드로이드·iOS·데스크톱 앱을 만들 수 있고, 지금 출시 절차가 갖춰진 것은 안드로이드(구글 플레이)입니다.** 개발은 맥에서 iOS 시뮬레이터(가상 아이폰·아이패드)와 USB로 연결한 안드로이드폰으로 합니다. 윈도우에서도 쓸 수 있습니다 — 안드로이드 앱만 만들 수 있고, 아이폰 앱은 맥이 있어야 합니다([윈도우에서 쓰기](#윈도우에서-쓰기)).
+만드는 앱은 한 가지 조합으로 고정돼 있습니다 — **Flutter(Dart) 앱 + Firebase 백엔드. Flutter로 웹·안드로이드·iOS·데스크톱 앱을 만들 수 있고, 지금 출시 절차가 갖춰진 것은 안드로이드(구글 플레이)입니다.** 만드는 동안 화면은 내장 브라우저로 빠르게 보고, 맥에서는 iOS 시뮬레이터(맥 안의 가상 아이폰)와 연결한 안드로이드폰·아이폰으로, 윈도우에서는 연결한 안드로이드폰으로 앱을 깔아 봅니다. 윈도우에서도 쓸 수 있습니다 — 안드로이드 앱만 만들 수 있고, 아이폰 앱은 맥이 있어야 합니다([윈도우에서 쓰기](#윈도우에서-쓰기)).
 
 > **AI에게** — 사용자가 이 저장소 주소를 주며 하네스를 적용해 달라고 했으면 이렇게 합니다. ① 이 저장소를 **프로젝트 폴더 안에 clone하지 않고** 아래 명령으로 임시 폴더에 받습니다. ② 명령이 출력한 폴더의 `payload/.claude/skills/project-init/SKILL.md`를 끝까지 읽고 그대로 합니다. fork 주소를 받았으면 주소만 그것으로 바꿉니다. **윈도우면** Git Bash에서 돌리고, 출력된 폴더를 `cygpath -m`으로 바꾼 경로로 파일을 읽습니다. 명령이 PowerShell로 돌면 Git Bash가 없는 것입니다. `winget install --id <이름> -e --source winget`으로 `Git.Git`·`GitHub.cli`·`jqlang.jq` 셋을 한꺼번에 깔고, **반드시** 사용자에게 「Claude 앱을 완전히 종료했다가 다시 켜고, 이 대화에 「계속」이라고 해 주세요」라고 안내한 뒤 멈춥니다. 다시 켜기 전에는 다음으로 넘어가지 않습니다.
 >
@@ -55,7 +55,7 @@
 | 스킬 부르기 | 채팅 입력창에 `/`를 치면 뜨는 목록에서 고릅니다. "인터뷰 시작하자"처럼 말로 해도 됩니다 |
 | 대화 비우기 | 새 대화를 열거나 `/clear`를 칩니다 |
 | git 같은 명령 실행하기 | 채팅창에 "~해줘"라고 시키면 Claude가 대신 실행합니다 |
-| 만들고 있는 앱 보기 | "앱 띄워줘"라고 시키면 Claude가 시뮬레이터나 연결한 폰에 띄웁니다 |
+| 만들고 있는 앱 보기 | "앱 띄워줘"라고 시키면 Claude가 연결한 폰이나 시뮬레이터에 띄웁니다. 폰이 없으면 "웹으로 띄워줘"라고 하면 브라우저로 볼 수 있습니다 |
 
 관리자 암호를 넣거나 약관에 동의하는 것처럼 사람이 직접 명령을 실행해야 하는 때가 몇 번 있습니다. 그때는 Claude가 실행할 한 줄과 하는 법을 알려 드립니다.
 
@@ -65,7 +65,7 @@
 
 아래 3단계는 **하네스를 프로젝트에 적용하는 사람**이 하는 일입니다. 하네스가 이미 들어 있는 프로젝트를 받아서 쓰기만 하는 팀원은 아무것도 안 해도 됩니다 — 이 저장소에 접근할 필요조차 없습니다([§5.4](#54-팀원은-무엇을-하나)).
 
-**준비물** — 맥 한 대(윈도우면 아래 [윈도우에서 쓰기](#윈도우에서-쓰기)를 먼저 봅니다). Flutter·Android Studio·Node 같은 개발 도구는 3단계 첫머리(바닥 깔기)에서 AI가 깔고, Xcode 설치와 약관 동의처럼 사람만 할 수 있는 일은 그때 한 단계씩 알려 드립니다. 하네스를 받아 오는 데 쓰는 git(코드 변경 이력을 저장하는 도구)만 먼저 필요한데, 없으면 아래 2번에서 맥이 설치 창을 띄웁니다.
+**준비물** — 맥 한 대(윈도우면 아래 [윈도우에서 쓰기](#윈도우에서-쓰기)를 먼저 봅니다). Flutter·Android Studio·Node 같은 개발 도구는 3단계 첫머리(바닥 깔기)에서 AI가 깔고, 약관 동의처럼 사람만 할 수 있는 일은 그때 한 단계씩 알려 드립니다. 화면은 Claude 앱의 내장 브라우저로 보고, 폰이 있으면 USB로 연결해 앱을 깔아 봅니다(안드로이드폰은 맥·윈도우 모두, 아이폰은 맥에서만). 아이폰 화면을 보는 데 필요한 Xcode는 용량이 커서 선택입니다 — 3단계를 시작할 때 지금 받을지 나중에 받을지 여쭙니다. 하네스를 받아 오는 데 쓰는 git(코드 변경 이력을 저장하는 도구)만 먼저 필요한데, 없으면 아래 2번에서 맥이 설치 창을 띄웁니다.
 
 **1. 프로젝트 폴더를 만들고 거기서 세션 열기**
 
@@ -107,7 +107,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 | Node | fnm | fnm |
 | fvm | Homebrew | 공식 압축 파일 |
 | fnm·Android Studio 등 | Homebrew | winget(윈도우에 들어 있는 설치 도구) |
-| Xcode(아이폰 앱) | App Store | 없음 — 아이폰 앱은 맥에서만 만듭니다 |
+| Xcode(아이폰 앱, 선택) | App Store | 없음 — 아이폰 앱은 맥에서만 만듭니다 |
 
 ### 적용한 다음
 
@@ -221,7 +221,7 @@ Claude가 다 끝났다고 하면 앱을 한 번 껐다 켭니다. 세션을 연
 `/project-init`이 프로젝트에 만드는 것들입니다. `.github/workflows/ci.yml`까지는 원본 `payload/`에서 같은 경로로 복사돼 오는 것이고, `AGENTS.md`부터는 스킬이 따로 만듭니다.
 
 - **`.claude/skills/`·`.claude/agents/`·`.claude/hooks/`** — 세션을 열 때 등록돼 스킬·서브에이전트·훅이 작동합니다. 스킬 본문은 부를 때마다 읽어서 고치면 다음 호출부터 바로 반영되고, 에이전트 정의는 응답을 한 번 끝낸 다음 턴부터, 훅은 바뀐 다음 명령부터 지금 세션에 잡힙니다([§6.3](#63-언제부터-적용되나)).
-- **`.claude/scripts/`** — 실행기 `with-owner.sh`(gh·Firebase CLI·fastlane처럼 키가 필요한 명령을 이 컴퓨터의 계정 장부 키로 돌립니다)와 3단계 내보내기 전 디자인 규칙 검사 `design-check.sh`, 빌드 잠금 `build-lock.sh`(한 맥에서 여러 프로젝트가 돌 때 안드로이드·iOS 빌드와 골든 테스트를 맥 전체에서 한 번에 하나만 돌립니다), 하네스 받기 `harness-fetch.sh`(적용·동기화할 때 GitHub main을 임시 폴더에 받아 검사하고, 다 쓰면 지웁니다), 그리고 단계 이름표 `stage-tag.sh`(idea-to-mvp 단계가 끝날 때와 판을 고르기 직전에 지금 모습을 커밋하고 `stage/<이름>` 태그를 붙여 GitHub에 올립니다 — 나중에 그때 모습으로 돌아가 볼 수 있습니다), 출시판 덮어 설치 `android-release-check.sh`(지난 APK를 `build/release-check/`에 남기고, 출시판을 빌드해 연결한 안드로이드폰에 덮어 설치한 뒤 켭니다 — 서명이 달라도 앱을 지우지 않고 멈춥니다), K-스타일 도구 `kstyle-run.mjs`(2단계 시안 준비·해제·가져오기)·`kstyle-tools-check.sh`(2단계 도구 확인)·`kstyle-sync.sh`(하네스 저장소 전용 — 플러그인 새 판 바꿔 끼우기).
+- **`.claude/scripts/`** — 실행기 `with-owner.sh`(gh·Firebase CLI·fastlane처럼 키가 필요한 명령을 이 컴퓨터의 계정 장부 키로 돌립니다)와 3단계 내보내기 전 디자인 규칙 검사 `design-check.sh`, 빌드 잠금 `build-lock.sh`(한 맥에서 여러 프로젝트가 돌 때 안드로이드·iOS 빌드와 골든 테스트를 맥 전체에서 한 번에 하나만 돌립니다), 하네스 받기 `harness-fetch.sh`(적용·동기화할 때 GitHub main을 임시 폴더에 받아 검사하고, 다 쓰면 지웁니다), 그리고 단계 이름표 `stage-tag.sh`(idea-to-mvp 단계가 끝날 때와 판을 고르기 직전에 지금 모습을 커밋하고 `stage/<이름>` 태그를 붙여 GitHub에 올립니다 — 나중에 그때 모습으로 돌아가 볼 수 있습니다), 출시판 덮어 설치 `android-release-check.sh`(지난 APK를 `build/release-check/`에 남기고, 출시판을 빌드해 연결한 안드로이드폰에 덮어 설치한 뒤 켭니다 — 서명이 달라도 앱을 지우지 않고 멈춥니다), 웹으로 보며 고치기 `web-preview.sh`(앱을 브라우저에 띄워 고친 것을 바로 반영합니다 — 같은 와이파이의 폰 브라우저로도 볼 수 있습니다), K-스타일 도구 `kstyle-run.mjs`(2단계 시안 준비·해제·가져오기)·`kstyle-tools-check.sh`(2단계 도구 확인)·`kstyle-sync.sh`(하네스 저장소 전용 — 플러그인 새 판 바꿔 끼우기).
 - **`.claude/rules/`** — 특정 종류의 파일을 다룰 때만 적용되는 세부 규칙 모음(문서 작성 규칙·보안 기본 규칙).
 - **`.claude/templates/`** — 단계마다 프로젝트에 펼쳐 넣는 틀입니다. 앱 뼈대와 Firebase 설정(`firebase/`), 안드로이드 서명(`android-signing/`), K-스타일 시안을 Flutter로 옮기는 틀(`kstyle-flutter/`), 개인정보처리방침·계정 삭제 요청 같은 Hosting 웹 페이지(`hosting-site/`), 플레이 올리기 도구(`fastlane/`), 스토어 등록정보 서식(`store-listing.md`).
 - **`docs/git-workflow.md`** — 훅과 `sync-main`이 따르는 git 작업 흐름, 작업 폴더·급한 고침, 되돌리기를 사람이 읽으라고 정리해 둔 문서.
@@ -354,7 +354,7 @@ payload/                              # 프로젝트 루트의 미러 — 이 �
 payload/.claude/skills/               # 단계 스킬·출시 스킬·공통 스킬
 payload/.claude/agents/               # 서브에이전트
 payload/.claude/hooks/                # 훅 스크립트
-payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·보내기 sync-main.sh·문서 정합성 doc-sync.sh·하네스 받기 harness-fetch.sh·출시판 덮어 설치 android-release-check.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
+payload/.claude/scripts/              # 실행기 with-owner.sh(계정 장부 키로 gh·Firebase CLI·fastlane을 돌림)·디자인 규칙 검사 design-check.sh·빌드 잠금 build-lock.sh·단계 이름표 stage-tag.sh·보내기 sync-main.sh·문서 정합성 doc-sync.sh·하네스 받기 harness-fetch.sh·출시판 덮어 설치 android-release-check.sh·웹으로 보며 고치기 web-preview.sh·K-스타일 도구 kstyle-run.mjs·kstyle-tools-check.sh·kstyle-sync.sh
 payload/.claude/rules/                # 특정 파일을 다룰 때만 적용되는 세부 규칙
 payload/.claude/templates/            # 앱 뼈대·Firebase·서명·K-스타일 이식(kstyle-flutter)·Hosting 웹 페이지·fastlane·스토어 등록정보 틀
 payload/docs/git-workflow.md          # 훅·sync-main이 따르는 작업 흐름·되돌리기 — 사람용
