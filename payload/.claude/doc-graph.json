@@ -272,13 +272,13 @@
       "id": "examples",
       "col": "s0",
       "kind": "harness",
-      "name": "정리 예시 카드",
+      "name": "인터뷰 예시 4개",
       "path": ".claude/skills/idea-to-mvp/references/intent-examples/",
       "files": [
         ".claude/skills/idea-to-mvp/references/intent-examples/"
       ],
       "by": "하네스",
-      "what": "다른 분야 서비스를 정리한 예시 넷입니다. 1단계 첫 턴에 함께 보여 주어, 무엇을 말하면 되는지 감을 잡게 합니다.",
+      "what": "다른 분야 서비스를 인터뷰로 정리한 예시 4개입니다. 1단계 첫 턴에 링크로 보여 주어, 무엇을 말하면 되는지 감을 잡게 합니다.",
       "until": "1단계 첫 턴에만 씁니다.",
       "from": []
     },

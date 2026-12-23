@@ -13,6 +13,17 @@
       "note": "단계 문서가 기획서 템플릿 제목·줄 머리·진행 표시·문서 이름·「어긋났을 때 무엇이 우선하나」 표를 바꾸면 doc-graph.json도 맞춘다. 관계가 그대로면 ack로 이유를 남긴다"
     },
     {
+      "from": "payload/.claude/skills/idea-to-mvp/references/1-intent.md",
+      "to": {
+        "name": "인터뷰 예시 4개(payload/.claude/skills/idea-to-mvp/references/intent-examples/)",
+        "files": [
+          "payload/.claude/skills/idea-to-mvp/references/intent-examples/"
+        ]
+      },
+      "type": "pair",
+      "note": "인터뷰 질문(§2.2)이나 intent.md 템플릿(§4.1)의 절·항목을 바꾸면 예시 4개도 같은 절·항목으로 맞춘다. 질문과 템플릿이 그대로면 ack로 이유를 남긴다"
+    },
+    {
       "from": "payload/AGENTS.md.template",
       "to": {
         "name": "관계 자료(payload/.claude/doc-graph.json)",
