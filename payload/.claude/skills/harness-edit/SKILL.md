@@ -38,7 +38,7 @@ done | sort -u
 
 - `<원본>/AGENTS.md`를 먼저 읽고 그 규칙대로 고친다. 이 프로젝트의 이름·값은 넣지 않는다 — 하네스는 모든 앱이 받아 간다.
 - 함께 고칠 곳을 직접 찾는다. 문서 관계 훅은 세션 폴더만 봐서 원본의 짝을 알려 주지 않는다.
-  - `<원본>/.claude/doc-graph.local.json`과 `payload/.claude/doc-graph.json`에서 고친 파일의 짝
+  - `cd <원본> && .claude/scripts/doc-sync.sh pairs`가 내는 짝. 함께 고치거나, 고칠 필요가 없는 것을 내용으로 확인했으면 `.claude/scripts/doc-sync.sh ack '<함께 볼 곳>' "<이유>"`로 남긴다. `아직`인 짝이 있으면 보낼 때 `send`가 「커밋 안 된 파일이 남음」으로 멈춘다.
   - 바꾼 이름·문구를 `grep`으로 찾은 다른 문서. 스킬을 더하거나 뺐으면 `README.md` 「들어 있는 것」 표
 - `<원본>/AGENTS.md` 「검증」 항목과 `cd <원본> && .claude/scripts/sync-main.sh check`를 돌린다. 사용자가 보는 화면이나 링크를 바꿨으면 열어 보고, AI가 누를 수 없는 것만 사용자에게 눌러 봐 달라고 한다.
 - 자동 임시 저장 훅도 세션 폴더만 커밋한다. 원본의 변경은 보낼 때까지 커밋 안 된 채로 있는 것이 정상이다.
