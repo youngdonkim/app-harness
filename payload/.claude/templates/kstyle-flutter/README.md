@@ -78,10 +78,10 @@ idea-to-mvp 3단계가 쓰는 템플릿과 스크립트입니다. 2단계가 `mv
 2. **표 검사** — `python3 .claude/templates/kstyle-flutter/ks_prepare.py --dry`. 걸리면 표를 고쳐 다시.
 3. **DATA** — 데이터 에이전트가 `DATA.md`와 저장·조회 코드를 만든다(③). 끝나면 ROUTES의 「데이터 흐름」 열.
 4. **준비** — `python3 .claude/templates/kstyle-flutter/ks_prepare.py --init` → 「살펴볼 것」대로 pubspec(assets 줄·`flutter_svg`·`cupertino_ui`·서체)을 맞추고 `fvm flutter pub get` → `app.dart`에 `theme: buildKsTheme(ksTokens)` → 다시 `ks_prepare.py`(「살펴볼 것」이 서체·assets로 남지 않을 때까지).
-5. **이식** — 주소 단위로 에이전트에 나눠 화면을 짓는다(④). 지시서에 `brief.md`의 그 화면 그룹과 「프로젝트 전용 CSS 규칙」·「탭바」를 포함한다.
+5. **이식** — 주소 단위로 에이전트에 나눠 화면을 짓는다(④). 지시서에 `brief.md`의 그 유저 플로우와 「프로젝트 전용 CSS 규칙」·「탭바」를 포함한다.
 6. **통과 검사** — `fvm flutter analyze` · `fvm dart analyze` · `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --exclude-tags golden`(구조 누락 검사·이동·오버플로·안전 영역·라우터 포함, 0건이어야 통과).
 7. **비교 이미지** — `.claude/scripts/build-lock.sh fvm flutter test --flavor dev --tags golden --update-goldens test/kstyle/ks_goldens_test.dart` → `python3 .claude/templates/kstyle-flutter/ks_side_by_side.py` → 메인이 `mvp/kstyle/compare/index.html`을 사람에게 연다.
-8. **화면을 고칠 때** — 앱 코드에서 고친다. 원본 HTML은 고치지 않는다. 정한 값으로 앱을 짓고, 그래서 앱에 없어지는 원본 글자는 `mvp/kstyle/port/allow.md`에, 달라지는 이동은 `links.md`에 이유와 함께 적는다(§3). 예시 데이터나 흐름을 바꿀 때는 캔버스의 그 화면과 앞뒤 화면을 먼저 열어 보고, 고친 뒤 이동 테스트를 다시 돌린다.
+8. **화면을 고칠 때** — 앱 코드에서 고친다. 원본 HTML은 고치지 않는다. 정한 값으로 앱을 짓고, 그래서 앱에 없어지는 원본 글자는 `mvp/kstyle/port/allow.md`에, 달라지는 이동은 `links.md`에 이유와 함께 적는다(§3). 예시 데이터나 흐름을 바꿀 때는 전체 사용자 플로우 시안의 그 화면과 앞뒤 화면을 먼저 열어 보고, 고친 뒤 이동 테스트를 다시 돌린다.
 
 ## 3. 자동 검사가 판정하는 것과 AI가 보는 것
 

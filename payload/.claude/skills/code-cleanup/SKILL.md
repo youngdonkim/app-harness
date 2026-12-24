@@ -99,7 +99,7 @@ not=$(git rev-parse -q --verify origin/main >/dev/null && echo ^origin/main)
 <4에서 남긴 항목>
 </data>
 <constraints>
-재위임 금지: 다른 에이전트를 실행하지 말고, 필요해 보이면 멈추고 보고하라. 커밋하지 마라(메인이 한다). 항목에 없는 정리를 추가하지 마라. 화면 코드 규칙을 지켜라 — 색·간격·글자는 `context.ks`의 토큰으로만 꺼내고(`Color(0x…)`·`Colors.*` 금지), 화면 너비에 따른 분기는 `MediaQuery`가 아니라 `LayoutBuilder`로, 주소는 라우트 상수 파일에서만 가져오고, 화면 코드에서 기기 저장소(`shared_preferences` 등)와 Firebase를 직접 부르지 말고 저장·조회 코드를 거친다. 화면에 보이는 문구를 코드 안에 직접 쓰지 말고 `.arb` 문구 파일을 거친다. 반영하다 화면 동작이 바뀔 것 같으면 그 항목은 건너뛰고 보고한다. 사용자가 실행한 시뮬레이터·연결한 폰·실행 중인 `flutter run`·캔버스 서버·`build_runner watch`를 끄지 마라.
+재위임 금지: 다른 에이전트를 실행하지 말고, 필요해 보이면 멈추고 보고하라. 커밋하지 마라(메인이 한다). 항목에 없는 정리를 추가하지 마라. 화면 코드 규칙을 지켜라 — 색·간격·글자는 `context.ks`의 토큰으로만 꺼내고(`Color(0x…)`·`Colors.*` 금지), 화면 너비에 따른 분기는 `MediaQuery`가 아니라 `LayoutBuilder`로, 주소는 라우트 상수 파일에서만 가져오고, 화면 코드에서 기기 저장소(`shared_preferences` 등)와 Firebase를 직접 부르지 말고 저장·조회 코드를 거친다. 화면에 보이는 문구를 코드 안에 직접 쓰지 말고 `.arb` 문구 파일을 거친다. 반영하다 화면 동작이 바뀔 것 같으면 그 항목은 건너뛰고 보고한다. 사용자가 실행한 시뮬레이터·연결한 폰·실행 중인 `flutter run`·전체 사용자 플로우 시안 서버·`build_runner watch`를 끄지 마라.
 </constraints>
 <done-when>
 반영한 항목·건너뛴 항목(이유)·검사 결과를 표로.
