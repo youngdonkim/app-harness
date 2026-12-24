@@ -6,7 +6,8 @@
 //   { "topics": {"login":"","pay":"","alert":"","delete":"","privacy":""},   // 답. 「해당 없음」도 답이다
 //     "links": [{"screen","policy":"<코멘트 원문>","quote":"<기획서 문장 일부>"} 또는 {"screen","policy","screen_only":"<이 화면만의 세부인 이유>"}],
 //     "intent_only": [{"quote":"<기획서 문장 일부>","why":"<화면이 없는 이유>"}],
-//     "seen": {"<화면 id 또는 공용 파일 경로>": {"hash","texts","links","policies",…,"kind","note","date"}} }
+//     "seen": {"<화면 id 또는 공용 파일 경로>": {"hash","texts","links","policies",…,"kind","note","date"}},
+//     "gaps": {"<기본 화면 id>": {"sig":"<답할 때의 모습>","empty","error","confirm","wait","denied","offline","leave","go":["<답할 때의 가는 곳>"]}} }
 //
 // 명령 (프로젝트 최상위에서; --project <폴더>로 다른 프로젝트를 가리킬 수 있음):
 //   check [--gate] [--all] [--counts]
@@ -29,6 +30,19 @@
 //   port-check [--all]
 //       점검표의 줄마다 「언제」가 지금·4단계·다음 버전·화면으로 확인 중 하나인지, 지금이면 확인 열의 테스트가 실제로 있는지,
 //       4단계면 이유가 있는지, 표와 기록본의 코멘트가 같은지 본다. 문제가 있으면 1로 끝난다.
+//
+//   빠진 화면 찾기 — 2-2(max)는 screens.json 의 traits 와 spec_inventory.json 의 규칙에 있는 상태 화면만 그린다. max 앞에서 기본 화면마다
+//   일곱 질문(empty·error·confirm·wait·denied·offline·leave)에 답하고, 끝에 그 답대로 그려졌는지 본다. 대상은 「--」 없는 화면(「다음 버전」 유저 플로우 제외).
+//   답은 셋 중 하나: 「그린다 <화면 id>」 · 「있음 <화면 id>」 · 「없음 — <이유>」 (id가 여럿이면 쉼표, 뒤에 「 — 설명」 가능)
+//   gaps [--group <유저 플로우 이름 일부>] [--all] [<id…>]
+//       빈 항목을 만들고(사라진 화면의 항목은 지운다, 있는 답은 그대로) 답이 덜 된 화면과 답한 뒤 모습이 바뀐 화면을 보인다.
+//   gaps-set <파일.json>
+//       {"<화면 id>": {"empty":"…", …}} 를 한꺼번에 넣는다. 일곱 답이 다 차면 지금 모습을 sig 로 적는다. 틀린 답이 하나라도 있으면 아무것도 쓰지 않는다.
+//   gaps-ok <id…> "<이유>"
+//       답은 그대로 두고 「바뀐 모습을 다시 봤음」만 적는다(일곱 답이 차 있어야 한다).
+//   gaps-check [--drawn] [--all] [--counts]
+//       빈 답 · 바뀐 모습 · 없는 화면을 가리키는 「있음」 · max가 안 그릴 「그린다」 · 답에 없는 파생 상태 · 화면당 상태 셋 이상을 본다.
+//       --drawn 이면 「그린다」의 화면이 실제로 있는지도 본다. 문제가 있으면 1. 통과하면 더 그릴 화면 목록을 보인다. --counts 는 개수 한 줄만(늘 0).
 //   --help · -h · 인자 없음 — 쓰는 법을 보인다.
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -68,7 +82,7 @@ for (let i = 0; i < argv.length; i++) {
     values.set(a, has ? v : "")
     if (KINDS.includes(a)) kinds.push(a)
     else if (!has) argError = `${a} 뒤에 값이 없습니다`
-  } else if (["--gate", "--all", "--counts"].includes(a)) flags.add(a)
+  } else if (["--gate", "--all", "--counts", "--drawn"].includes(a)) flags.add(a)
   else if (a.startsWith("--")) argError = `모르는 옵션: ${a}`
   else ids.push(a)
 }
@@ -110,7 +124,7 @@ function loadScreens() {
   }))
 }
 
-const emptyReview = () => ({ topics: Object.fromEntries(Object.keys(TOPICS).map((k) => [k, ""])), links: [], intent_only: [], seen: {} })
+const emptyReview = () => ({ topics: Object.fromEntries(Object.keys(TOPICS).map((k) => [k, ""])), links: [], intent_only: [], seen: {}, gaps: {} })
 function loadReview() {
   if (!fs.existsSync(REVIEW)) return emptyReview()
   let j
@@ -127,6 +141,7 @@ function loadReview() {
     links: Array.isArray(j.links) ? j.links : [],
     intent_only: Array.isArray(j.intent_only) ? j.intent_only : [],
     seen: j.seen && typeof j.seen === "object" ? j.seen : {},
+    gaps: j.gaps && typeof j.gaps === "object" ? j.gaps : {},
   }
 }
 function saveReview(review) {
@@ -192,7 +207,7 @@ function parseScreen(html) {
       if (i >= 0) {
         const o = open.splice(i, 1)[0]
         const label = o.words.join(" ") || "(글자 없음)"
-        for (const href of o.hrefs) links.push({ label, href })
+        for (const href of o.hrefs) links.push({ label, href, words: o.words })
       }
       continue
     }
@@ -212,7 +227,7 @@ function parseScreen(html) {
     if (tag === "input" && !/^(hidden|radio|checkbox)$/i.test(attrOf(attrs, "type"))) push(attrOf(attrs, "value"))
   }
   push(clean(src.slice(last)))
-  for (const o of open) for (const href of o.hrefs) links.push({ label: o.words.join(" ") || "(글자 없음)", href })
+  for (const o of open) for (const href of o.hrefs) links.push({ label: o.words.join(" ") || "(글자 없음)", href, words: o.words })
   return { visible, texts: [...visible, ...scriptTexts], links, files }
 }
 
@@ -741,11 +756,328 @@ function portCheck() {
   process.exitCode = 1
 }
 
+// ---- 빠진 화면 찾기 (gaps) ----
+const QUESTIONS = {
+  empty: "처음이라 비어 있으면",
+  error: "잘못 넣거나 실패하면",
+  confirm: "되돌릴 수 없는 일인가",
+  wait: "사용자가 지켜봐야 하는 긴 작업인가(잠깐 기다림은 아님)",
+  denied: "카메라·마이크·알림·위치 같은 권한을 거부하면",
+  offline: "인터넷이 끊기면",
+  leave: "하다가 중간에 나가면",
+}
+const STATES = "empty|error|confirm|done|progress"
+const STATE_ID = new RegExp(`^(.+?)--(${STATES})$`)
+const NEW_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const STATE_LINK = new RegExp(`--(${STATES})\\.html(?:[?#]|$)`)
+// vendor core/scripts/expand_states.py 와 같은 파생 규칙 — 플러그인을 갱신하면 함께 맞춘다
+const TRAIT_STATE = { list_first_use: "empty", form: "error", shares: "done", long_task: "progress" }
+const RULE_STATES = ["error", "confirm", "done"]
+const STATE_SOURCE = {
+  empty: "screens.json 의 traits.list_first_use",
+  error: "traits.form 또는 spec_inventory.json 의 규칙(kind rule, state error)",
+  done: "traits.shares 또는 spec_inventory.json 의 규칙(kind rule, state done)",
+  confirm: "spec_inventory.json 의 규칙(kind rule, state confirm)",
+  progress: "screens.json 의 traits.long_task",
+}
+
+const isBase = (s) => !s.id.includes("--")
+const nextVersion = (s) => (s.group || "").includes("다음 버전")
+const gapTargets = (screens) => screens.filter((s) => isBase(s) && !nextVersion(s))
+
+// 답 한 줄을 읽는다. 세 꼴이 아니면 { error }
+function parseAnswer(value) {
+  if (typeof value !== "string" || !value.trim()) return { error: "빈 답" }
+  const text = value.trim()
+  const cut = text.indexOf("—")
+  const head = (cut < 0 ? text : text.slice(0, cut)).trim()
+  const desc = cut < 0 ? "" : text.slice(cut + 1).trim()
+  if (head === "없음") return desc ? { kind: "없음", ids: [], desc } : { error: "「없음」에는 이유가 필요합니다(「없음 — <이유>」)" }
+  const m = /^(그린다|있음)\s+(.+)$/.exec(head)
+  if (!m) return { error: "「그린다 <화면 id>」·「있음 <화면 id>」·「없음 — <이유>」 중 하나가 아닙니다" }
+  const list = m[2].split(",").map((x) => x.trim())
+  if (list.some((x) => !x || /\s/.test(x))) return { error: "화면 id를 읽지 못했습니다(여럿이면 쉼표로 잇고, 설명은 「 — 」 뒤에 적습니다)" }
+  if (m[1] === "그린다") {
+    const bad = list.find((x) => !(x.includes("--") ? STATE_ID.test(x) : NEW_ID.test(x)))
+    if (bad) return { error: `「${bad}」는 쓸 수 없는 id입니다 — 상태 화면(<기본>--${STATES}) 또는 새 화면 id(영문 소문자·숫자·하이픈)` }
+  }
+  return { kind: m[1], ids: list, desc }
+}
+const missingAnswers = (entry) => Object.keys(QUESTIONS).filter((q) => parseAnswer(entry?.[q]).error)
+
+// 지금 모습의 지문. knownGo(답할 때의 가는 곳)에 없던 상태 화면 링크는 max가 더한 한 줄이라 그 글자를 빼고 만든다
+function gapSnapshot(screen, knownGo) {
+  const f = path.join(OUT, screen.file)
+  if (!fs.existsSync(f)) return null
+  const p = parseScreen(read(f))
+  const added = knownGo ? p.links.filter((l) => STATE_LINK.test(l.href) && !knownGo.includes(l.href)) : []
+  const texts = minus(p.texts, added.flatMap((l) => l.words || []))
+  return { sig: sha(JSON.stringify([[...texts].sort(), [...screen.policies].sort()])), go: uniq(p.links.map((l) => l.href)).sort() }
+}
+
+// 답한 뒤 모습이 바뀌었으면 그 설명, 아니면 ""
+function changedSince(screen, entry, review) {
+  if (!entry.sig) return "답할 때의 모습이 적혀 있지 않음"
+  const known = Array.isArray(entry.go) ? entry.go : []
+  const now = gapSnapshot(screen, known)
+  if (!now) return `화면 HTML 파일이 없습니다(mvp/kstyle/out/${screen.file})`
+  const gone = known.filter((h) => !now.go.includes(h))
+  if (now.sig === entry.sig && !gone.length) return ""
+  const parts = []
+  if (gone.length) parts.push(`없어진 가는 곳 ${gone.join(", ")}`)
+  if (now.sig !== entry.sig) {
+    const prev = review.seen[screen.id]
+    const d = prev && { ...diffScreen(prev, snapshot(screen)), go: [] }
+    parts.push(d && [d.textAdd, d.textDel, d.polAdd, d.polDel].some((a) => a.length) ? describe(d) : "바뀜")
+  }
+  return parts.join(" / ")
+}
+
+// 목록(traits·규칙)에서 파생되는 상태 — 기본 화면 id → 상태 이름들
+function derivedStates(screens) {
+  const f = path.join(OUT, "spec_inventory.json")
+  let inv = {}
+  if (fs.existsSync(f)) {
+    try {
+      inv = JSON.parse(read(f))
+    } catch (e) {
+      die(`mvp/kstyle/out/spec_inventory.json 을 읽지 못했습니다: ${e.message}`)
+    }
+  }
+  const base = screens.filter(isBase)
+  const states = new Map(base.map((s) => [s.id, Object.entries(TRAIT_STATE).filter(([k]) => s.traits?.[k]).map(([, v]) => v)]))
+  const notes = []
+  for (const it of Array.isArray(inv.items) ? inv.items : []) {
+    if (it.kind !== "rule" || !it.target) continue
+    const st = it.state || "error"
+    if (!RULE_STATES.includes(st)) notes.push(`규칙 ${it.id}: state ${st} 는 쓸 수 없습니다(${RULE_STATES.join("·")}) — max가 실패합니다`)
+    else if (!states.has(it.target)) notes.push(`규칙 ${it.id}: 없는 화면 ${it.target} 을 가리킵니다 — max가 실패합니다`)
+    else if (!states.get(it.target).includes(st)) states.get(it.target).push(st)
+  }
+  return { states, notes }
+}
+
+function gapsFill() {
+  const screens = loadScreens()
+  const review = loadReview()
+  const unknown = ids.filter((id) => !screens.some((s) => s.id === id))
+  if (unknown.length) die(`이런 화면 id가 없습니다: ${unknown.join(", ")}`)
+  const targets = gapTargets(screens)
+  let added = 0
+  for (const s of targets)
+    if (!review.gaps[s.id]) {
+      review.gaps[s.id] = { sig: "", ...Object.fromEntries(Object.keys(QUESTIONS).map((q) => [q, ""])) }
+      added++
+    }
+  const gone = Object.keys(review.gaps).filter((k) => !screens.some((s) => s.id === k && isBase(s)))
+  for (const k of gone) delete review.gaps[k]
+  saveReview(review)
+  console.log(`빠진 화면 찾기 — 대상 ${targets.length}장 (빈 항목 ${added}개 추가, 사라진 화면 ${gone.length}개 삭제)`)
+
+  const group = values.get("--group")
+  let list = ids.length ? targets.filter((s) => ids.includes(s.id)) : targets
+  if (group) list = list.filter((s) => (s.group || "").includes(group))
+  if (!list.length) die(`대상 화면이 없습니다(상태 화면과 「다음 버전」 화면은 대상이 아닙니다). 유저 플로우 이름: ${uniq(targets.map((s) => s.group)).join(" · ")}`)
+  const open = []
+  const changed = []
+  for (const s of list) {
+    const entry = review.gaps[s.id]
+    const miss = missingAnswers(entry)
+    const who = `${s.id} 「${s.title || ""}」`
+    if (miss.length) open.push(`${who}: ${miss.length === Object.keys(QUESTIONS).length ? "일곱 질문 모두" : miss.join("·")}`)
+    else {
+      const c = changedSince(s, entry, review)
+      if (c) changed.push(`${who}: ${c}`)
+    }
+  }
+  if (open.length) {
+    console.log(`\n■ 답이 덜 된 화면 ${open.length}개`)
+    printList(open)
+    console.log("  질문:")
+    for (const [q, text] of Object.entries(QUESTIONS)) console.log(`    ${q} — ${text}`)
+    console.log("  답: 「그린다 <화면 id>」·「있음 <화면 id>」·「없음 — <이유>」")
+    console.log(`  할 일: show <id>로 화면을 읽고 {"<화면 id>": {"empty": "…", …}} 파일을 만들어 ${SELF} gaps-set <파일.json>`)
+  }
+  if (changed.length) {
+    console.log(`\n■ 답한 뒤 모습이 바뀐 화면 ${changed.length}개 (답은 그대로 있습니다)`)
+    printList(changed)
+    console.log(`  할 일: 답이 그대로 맞으면 ${SELF} gaps-ok <id…> "<이유>", 아니면 gaps-set 으로 고칩니다`)
+  }
+  if (!open.length && !changed.length) console.log("답이 덜 되었거나 모습이 바뀐 화면이 없습니다")
+}
+
+// gaps-set · gaps-ok 가 답할 수 있는 화면인지 — 아니면 거절 이유
+function notTarget(screens, id) {
+  const s = screens.find((x) => x.id === id)
+  if (!s) return `${id}: 이런 화면 id가 없습니다`
+  if (!isBase(s)) return `${id}: 상태 화면은 대상이 아닙니다(기본 화면에 답합니다)`
+  if (nextVersion(s)) return `${id}: 「다음 버전」 화면은 대상이 아닙니다`
+  if (!fs.existsSync(path.join(OUT, s.file))) return `${id}: 화면 HTML 파일이 없습니다(mvp/kstyle/out/${s.file})`
+  return ""
+}
+
+function gapsSet() {
+  if (ids.length !== 1) die(`쓰는 법: ${SELF} gaps-set <파일.json>`)
+  if (!fs.existsSync(ids[0])) die(`파일이 없습니다: ${ids[0]}`)
+  let input
+  try {
+    input = JSON.parse(read(ids[0]))
+  } catch (e) {
+    die(`${ids[0]} 을 읽지 못했습니다(JSON 형식 오류): ${e.message}`)
+  }
+  const isObject = (x) => x && typeof x === "object" && !Array.isArray(x)
+  if (!isObject(input) || !Object.keys(input).length) die('파일은 {"<화면 id>": {"empty": "…", …}} 꼴이어야 합니다')
+  const screens = loadScreens()
+  const review = loadReview()
+  const refused = []
+  for (const [id, answers] of Object.entries(input)) {
+    const no = notTarget(screens, id)
+    if (no) refused.push(no)
+    else if (!isObject(answers) || !Object.keys(answers).length) refused.push(`${id}: 질문과 답이 없습니다`)
+    else
+      for (const [q, v] of Object.entries(answers)) {
+        if (!(q in QUESTIONS)) {
+          refused.push(`${id}: 모르는 질문 「${q}」 — ${Object.keys(QUESTIONS).join("·")}`)
+          continue
+        }
+        const a = parseAnswer(v)
+        if (a.error) {
+          refused.push(`${id}.${q}: ${a.error}`)
+          continue
+        }
+        for (const x of a.ids) {
+          if (a.kind === "있음" && !screens.some((s) => s.id === x))
+            refused.push(`${id}.${q}: 「있음」의 화면 ${x} 이(가) screens.json 에 없습니다 — 아직 없으면 「그린다 ${x}」`)
+          const st = a.kind === "그린다" && STATE_ID.exec(x)
+          if (st && !screens.some((s) => s.id === st[1] && isBase(s))) refused.push(`${id}.${q}: ${x} 의 기본 화면 ${st[1]} 이(가) screens.json 에 없습니다`)
+        }
+      }
+  }
+  if (refused.length) die(`적지 않았습니다 — 아래를 거절해 아무것도 쓰지 않았습니다\n  - ${refused.join("\n  - ")}`)
+  const partial = []
+  for (const [id, answers] of Object.entries(input)) {
+    const { ok_note, ok_date, ...old } = review.gaps[id] || {}
+    const entry = { sig: "", ...old }
+    for (const [q, v] of Object.entries(answers)) entry[q] = v.trim()
+    if (missingAnswers(entry).length) partial.push(id)
+    else Object.assign(entry, gapSnapshot(screens.find((s) => s.id === id)))
+    review.gaps[id] = entry
+  }
+  saveReview(review)
+  console.log(`답을 적었습니다: 화면 ${Object.keys(input).length}개`)
+  if (partial.length) console.log(`일곱 답이 다 차지 않은 화면 ${partial.length}개: ${partial.join(", ")}`)
+}
+
+function gapsOk() {
+  const reason = ids.length > 1 ? ids[ids.length - 1].replace(/\s+/g, " ").trim() : ""
+  const screens = loadScreens()
+  if (!reason || screens.some((s) => s.id === reason)) die(`이유가 필요합니다: ${SELF} gaps-ok <id…> "<한 줄 이유>"`)
+  const review = loadReview()
+  const list = uniq(ids.slice(0, -1))
+  const refused = []
+  for (const id of list) {
+    const no = notTarget(screens, id)
+    if (no) refused.push(no)
+    else if (missingAnswers(review.gaps[id]).length) refused.push(`${id}: 일곱 답이 다 차 있지 않습니다(${missingAnswers(review.gaps[id]).join("·")}) — gaps-set 으로 먼저 답합니다`)
+  }
+  if (refused.length) die(`적지 않았습니다 — 아래를 거절해 아무것도 쓰지 않았습니다\n  - ${refused.join("\n  - ")}`)
+  for (const id of list) Object.assign(review.gaps[id], gapSnapshot(screens.find((s) => s.id === id)), { ok_note: reason, ok_date: today() })
+  saveReview(review)
+  console.log(`다시 본 것으로 적었습니다: ${list.join(", ")}`)
+}
+
+function gapsCheck() {
+  const screens = loadScreens()
+  const review = loadReview()
+  const drawn = flags.has("--drawn")
+  const { states, notes } = derivedStates(screens)
+  const targets = gapTargets(screens)
+  const exists = (id) => screens.some((s) => s.id === id)
+  const open = []
+  const changed = []
+  const missingThere = []
+  const notDerived = []
+  const notDrawn = []
+  const named = new Set() // 「그린다」·「있음」에 나온 화면
+  const more = new Map() // 더 그릴 화면 id → {group, why[]}
+  for (const s of targets) {
+    const entry = review.gaps[s.id]
+    const miss = missingAnswers(entry)
+    if (miss.length) open.push(`${s.id} 「${s.title || ""}」: ${miss.length === Object.keys(QUESTIONS).length ? "일곱 질문 모두" : miss.join("·")}`)
+    else {
+      const c = changedSince(s, entry, review)
+      if (c) changed.push(`${s.id}: ${c}`)
+    }
+    for (const q of Object.keys(QUESTIONS)) {
+      const a = parseAnswer(entry?.[q])
+      if (a.error) continue
+      for (const x of a.ids) {
+        named.add(x)
+        const at = `${s.id}.${q}`
+        if (a.kind === "있음") {
+          if (!exists(x)) missingThere.push(`${at}: 「있음 ${x}」인데 screens.json 에 없음`)
+          continue
+        }
+        const st = STATE_ID.exec(x)
+        if (st && !states.has(st[1])) notDerived.push(`${at}: 「그린다 ${x}」의 기본 화면 ${st[1]} 이 없음`)
+        else if (st && !states.get(st[1]).includes(st[2])) notDerived.push(`${at}: 「그린다 ${x}」 — ${STATE_SOURCE[st[2]]} 에 표시가 없음`)
+        if (!more.has(x)) more.set(x, { group: s.group || "-", why: [] })
+        more.get(x).why.push(`${s.id} · ${QUESTIONS[q]}${a.desc ? ` — ${a.desc}` : ""}`)
+      }
+    }
+  }
+  if (drawn)
+    for (const x of more.keys()) {
+      const s = screens.find((y) => y.id === x)
+      if (!s) notDrawn.push(`${x}: screens.json 에 없음`)
+      else if (!fs.existsSync(path.join(OUT, s.file))) notDrawn.push(`${x}: 화면 HTML 파일이 없음(mvp/kstyle/out/${s.file})`)
+    }
+  const unasked = []
+  const tooMany = []
+  for (const s of screens.filter(isBase)) {
+    const list = states.get(s.id)
+    if (!nextVersion(s)) for (const st of list) if (!named.has(`${s.id}--${st}`)) unasked.push(`${s.id}--${st}: ${STATE_SOURCE[st]} 때문에 그려지는데 어느 답에도 없음`)
+    if (list.length > 2) tooMany.push(`${s.id}: 상태 ${list.length}개(${list.join("·")})`)
+  }
+  const groups = [
+    ["답이 빈 화면", open, `${SELF} gaps 로 확인하고 gaps-set 으로 답합니다`],
+    ["답한 뒤 모습이 바뀐 화면", changed, `답이 맞으면 ${SELF} gaps-ok <id…> "<이유>", 아니면 gaps-set 으로 고칩니다`],
+    ["「있음」의 화면이 없음", missingThere, "있는 화면 id로 고치거나 「그린다」·「없음 — <이유>」로 바꿉니다"],
+    ["max가 그리지 않을 「그린다」", notDerived, "루트 out/ 의 screens.json(traits)·spec_inventory.json(규칙)에 표시를 더하고 다시 import 합니다"],
+    ["답에 없는 상태 화면", unasked, "그 화면의 답에 「그린다 <id>」(이미 있으면 「있음 <id>」)를 적거나, 필요 없으면 traits·규칙에서 뺍니다"],
+    ["상태가 셋 이상인 화면", tooMany, "K-스타일은 화면마다 상태 2개까지입니다 — 일부를 별도 화면(새 화면 id로 「그린다」)으로 나누고 traits·규칙에서 뺍니다"],
+    ["답대로 그려지지 않은 화면", notDrawn, "루트 out/ 에 그 화면을 그려 screens.json 에 넣고 다시 import 합니다"],
+  ]
+  const total = groups.reduce((n, [, items]) => n + items.length, 0)
+  if (flags.has("--counts")) return console.log(`  빠진 화면 검사: 걸린 것 ${total}개 (목록: ${SELF} gaps-check${drawn ? " --drawn" : ""})`)
+  for (const [name, items, fix] of groups) {
+    if (!items.length) continue
+    console.log(`\n■ ${name} ${items.length}개`)
+    printList(items)
+    console.log(`  할 일: ${fix}`)
+  }
+  if (notes.length) console.log("")
+  notes.forEach((x) => console.log(`알림: ${x}`))
+  if (total) {
+    console.log(`\n빠진 화면 검사에서 걸린 것이 ${total}개 있습니다.`)
+    process.exitCode = 1
+    return
+  }
+  console.log(`더 그릴 화면 ${more.size}장${drawn && more.size ? " (모두 그려져 있음)" : ""}`)
+  for (const group of uniq(screens.map((s) => s.group || "-"))) {
+    const list = [...more].filter(([, v]) => v.group === group)
+    if (!list.length) continue
+    console.log(`\n[${group}]`)
+    for (const [id, v] of list) console.log(`  - ${id}: ${v.why.join(" / ")}`)
+  }
+}
+
 const USAGE =
   "쓰는 법: kstyle-rules.mjs check [--gate] [--all] [--counts] | ack <id…> --rule|--wording|--look|--audit \"<이유>\" | fill |\n" +
-  "        show [--group <유저 플로우 이름 일부>] [<id…>] | port | port-check [--all]   (공통: --project <폴더>)\n" +
+  "        show [--group <유저 플로우 이름 일부>] [<id…>] | port | port-check [--all] |\n" +
+  "        gaps [--group …] [<id…>] | gaps-set <파일.json> | gaps-ok <id…> \"<이유>\" | gaps-check [--drawn] [--all]   (공통: --project <폴더>)\n" +
   "명령마다 하는 일은 이 파일 상단 주석에 있습니다."
-const COMMANDS = { check, ack, fill, show, port, "port-check": portCheck }
+const COMMANDS = { check, ack, fill, show, port, "port-check": portCheck, gaps: gapsFill, "gaps-set": gapsSet, "gaps-ok": gapsOk, "gaps-check": gapsCheck }
 try {
   if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") console.log(USAGE)
   else if (!COMMANDS[cmd]) die(`모르는 명령: ${cmd}\n${USAGE}`)

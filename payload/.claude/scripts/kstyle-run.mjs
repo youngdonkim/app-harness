@@ -13,14 +13,15 @@
 //       이미 된 것은 건너뛴다(몇 번 불러도 같은 결과). --no-register 는 등록을 빼고(자동 테스트용) 나머지만 한다.
 //   teardown
 //       플러그인 해제(uninstall --scope local) + 마켓플레이스 해제. 「2단계 끝:」을 적을 때 부른다. 이미 해제됐으면 건너뛴다.
-//       로그인 버튼 검사(login-check)나 kstyle-rules.mjs check --gate(시안·코멘트·기획서가 맞는지)가 걸리면 해제하지 않고 멈춘다(--force 로만 넘김).
+//       로그인 버튼 검사(login-check)나 kstyle-rules.mjs check --gate(시안·코멘트·기획서가 맞는지)·gaps-check --drawn(빠진 화면이 없는지)이
+//       걸리면 해제하지 않고 멈춘다(--force 로만 넘김).
 //       이 검사가 생기기 전에 이미 3단계로 넘어간 프로젝트(pubspec.yaml 이나 ROUTES.md 가 있고 review.json 이 없음)는 결과를 알리기만 한다.
 //   reset
 //       루트 out/ 을 지운다(사람이 처음부터 다시 그리자고 할 때만).
 //   import
 //       루트 out/ 을 mvp/kstyle/out/ 으로 복사(교체)한다. .cands/ .shots/ __pycache__ 는 뺀다. 지문(mvp/kstyle/out.sha256)과
 //       mvp/kstyle/run-log.md 한 줄을 남긴다. out/screens.json 이 없으면 거부한다. stage 가 go 면 2-1 결과, max 면 2-2 결과라고 알리고, 둘 다 아니면 경고한다.
-//       끝에 kstyle-rules.mjs check 의 종류별 개수를 보인다(알림일 뿐 — 걸린 것이 있어도 import 는 성공).
+//       끝에 kstyle-rules.mjs check 의 종류별 개수를 보인다(stage 가 max 면 gaps-check --drawn 의 개수도). 알림일 뿐 — 걸린 것이 있어도 import 는 성공.
 //   verify
 //       mvp/kstyle/out/ 이 import 때 적어 둔 지문과 같은지 본다. 바뀌었으면 바뀐·더해진·사라진 파일을 보이고 1로 끝난다.
 //   login-check [--app]
@@ -297,13 +298,23 @@ function loginCheck() {
 
 // ---- 시안·코멘트·기획서 맞춤 — kstyle-rules.mjs ----
 const RULES_SCRIPT = path.join(HERE, "kstyle-rules.mjs")
-const runRules = (...a) => spawnSync(process.execPath, [RULES_SCRIPT, "check", ...a, "--project", PROJECT], { encoding: "utf8" })
+const runRules = (...a) => spawnSync(process.execPath, [RULES_SCRIPT, ...a, "--project", PROJECT], { encoding: "utf8" })
 
 // import 끝의 알림 — 검사를 못 돌려도 import 는 성공한다
 function showRuleCounts() {
-  const r = fs.existsSync(RULES_SCRIPT) ? runRules("--counts") : null
+  const r = fs.existsSync(RULES_SCRIPT) ? runRules("check", "--counts") : null
   if (!r || r.status !== 0) return console.log("알림: 시안·코멘트·기획서 맞춤 검사(kstyle-rules.mjs)를 돌리지 못했습니다" + (r?.stderr ? `\n${r.stderr.trim()}` : ""))
   console.log(`시안·코멘트·기획서 맞춤 — 걸린 것 (목록: node .claude/scripts/kstyle-rules.mjs check)\n${r.stdout.trimEnd()}`)
+  let stage = ""
+  try {
+    stage = JSON.parse(fs.readFileSync(path.join(KDIR, "out", "screens.json"), "utf8")).stage
+  } catch {
+    return
+  }
+  if (stage !== "max") return
+  const g = runRules("gaps-check", "--drawn", "--counts")
+  if (g.status === 0) console.log(g.stdout.trimEnd())
+  else console.log(`알림: 빠진 화면 검사(kstyle-rules.mjs gaps-check)를 돌리지 못했습니다${g.stderr ? `\n${g.stderr.trim()}` : ""}`)
 }
 
 // 2단계를 끝내기 전의 문 — 걸리면 멈춘다
@@ -315,11 +326,17 @@ function rulesGate() {
     console.log("알림: 확인 기록(mvp/kstyle/review.json) 없이 끝낸 프로젝트라 시안·코멘트·기획서 맞춤 검사는 알리기만 합니다")
     return showRuleCounts()
   }
-  const r = runRules("--gate")
-  if (r.status === 0) return
-  const out = `${r.stdout || ""}${r.stderr || ""}`.trim()
-  if (args.includes("--force")) return console.warn(`경고: 맞춤 검사에 걸렸지만 --force 로 넘어갑니다\n${out}`)
-  die(`${out}\n\n시안·코멘트·기획서가 어긋나 2단계를 끝내지 않습니다 — 목록: node .claude/scripts/kstyle-rules.mjs check --all`)
+  const gates = [
+    [["check", "--gate"], "맞춤 검사", "시안·코멘트·기획서가 어긋나", "check --all"],
+    [["gaps-check", "--drawn"], "빠진 화면 검사", "빠진 화면 검사에 걸려", "gaps-check --drawn --all"],
+  ]
+  for (const [cmdArgs, name, why, list] of gates) {
+    const r = runRules(...cmdArgs)
+    if (r.status === 0) continue
+    const out = `${r.stdout || ""}${r.stderr || ""}`.trim()
+    if (args.includes("--force")) console.warn(`경고: ${name}에 걸렸지만 --force 로 넘어갑니다\n${out}`)
+    else die(`${out}\n\n${why} 2단계를 끝내지 않습니다 — 목록: node .claude/scripts/kstyle-rules.mjs ${list}`)
+  }
 }
 
 function teardown() {

@@ -11,6 +11,7 @@
 #
 # 단계를 끝내는 태그는 먼저 검사한다(kstyle-rules.mjs) — 걸리면 커밋도 태그도 하지 않고 1로 끝난다. 우회 옵션은 없다.
 #   2-1 · 2   check --gate — 시안·화면 코멘트·기획서가 맞는지
+#   2         이어서 gaps-check --drawn — 빠진 화면이 없고 답대로 그려졌는지
 #   3-port    port-check — 점검표 mvp/kstyle/RULES.md. 확인 기록 mvp/kstyle/review.json 이 없는 프로젝트(이전 방식)는 알리기만 한다
 #   3         port-check — RULES.md 가 있을 때만
 #
@@ -93,10 +94,13 @@ run_node() {
   "$fnm" exec --using="$ver" -- node "$@"
 }
 
-if [ ${#gate[@]} -gt 0 ] && ! run_node "$rules" "${gate[@]}" --project "$top"; then
+run_gate() {
+  run_node "$rules" "$@" --project "$top" && return 0
   echo "검사에 걸려 커밋도 태그(stage/${name})도 하지 않았습니다 — 위 목록을 고친 뒤 다시 부르세요." >&2
   exit 1
-fi
+}
+[ ${#gate[@]} -gt 0 ] && run_gate "${gate[@]}"
+[ "$name" = 2 ] && run_gate gaps-check --drawn
 
 # ② 바뀐 것이 있으면 커밋, 없으면 지금 커밋에 붙인다
 git add -A || { echo "git add 가 실패해 태그를 붙이지 않았습니다." >&2; exit 1; }

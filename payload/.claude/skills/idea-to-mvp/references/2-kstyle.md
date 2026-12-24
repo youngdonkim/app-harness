@@ -52,8 +52,8 @@ description: 2단계(목업) — K-스타일 하네스(`.claude/vendor/k-style-u
 3. **재진입** — 위에서부터 처음 맞는 줄로 간다.
    - `mvp/kstyle/status.md`에 `2단계 끝:`이 있으면 이 단계는 지났다(SKILL.md §1.2).
    - 사람이 이 단계를 AI에 맡겼으면(SKILL.md §1.6) §2.6.
-   - `screens.json`의 `"stage"`가 `"max"`면 §2.5 2번(더한 화면 확인). `"stage"`는 max가 그리기 **시작할 때** 바뀐다 — 목록에는 있는데 `out/screens/`에 파일이 없는 화면이 있으면 그리다 끊긴 것이니, max를 다시 부르지 않고 그 스킬의 「2. 병렬 빌드」대로 남은 화면만 그리고 검사한 뒤 §2.3부터 간다.
-   - `2-1 끝:`이 있으면 §2.5 1번(max).
+   - `screens.json`의 `"stage"`가 `"max"`면 §2.5 3번(더한 화면 확인). `"stage"`는 max가 그리기 **시작할 때** 바뀐다 — 목록에는 있는데 `out/screens/`에 파일이 없는 화면이 있으면 그리다 끊긴 것이니, max를 다시 부르지 않고 그 스킬의 「2. 병렬 빌드」대로 남은 화면만 그리고 검사한 뒤 §2.3부터 간다.
+   - `2-1 끝:`이 있으면 §2.5 1번(빠진 화면 찾기 — `gaps-check`가 통과했으면 2번 max).
    - 루트 `out/screens.json`이나 `mvp/kstyle/out/screens.json`이 있으면 §2.4(가져오지 않았으면 §2.3부터).
    - 아무것도 없으면 §2.2.
 
@@ -158,13 +158,18 @@ node .claude/scripts/kstyle-run.mjs import
 
 ### 2.5 2-2 오류·빈 화면 더하기와 끝 표시
 
-1. **알리고 max를 직접 부른다** — 「확정한 화면에 오류 화면·빈 화면 같은 것을 N장 더하겠습니다. 10분쯤 걸립니다」처럼 한 줄로 알리고(N은 `screens.json`의 `pending_states`) Skill 도구로 `k-style-ui-ux:max`를 부른다. 목록에 없으면 `.claude/vendor/k-style-ui-ux/skills/max/SKILL.md`를 읽어 따른다(§2.2 3번과 같다). N이 0이어도 부른다 — `"stage"`가 `max`여야 3단계로 간다. 끝나면 §2.3으로 가져온다.
-2. **더한 화면만 확인받는다** — `screens.json`에서 `state_of`가 있고 이번에 생긴 화면만 이름과 함께 보여 준다. 나머지는 2-1에서 이미 봤다. AI가 먼저 찍어 보고 보고한 뒤 보기 창으로 묻는다: 「이대로 3단계로」 / 「고칠 게 있어요」. 저작권 사진 안내(§2.3)를 아직 하지 않았으면 여기서 한다.
-3. **고칠 게 있으면** §2.4 3번대로 고친다. 단 `expand_states.py`는 `--stage max`로 돌린다(`go`로 돌리면 더한 화면이 목록에서 빠진다).
+1. **빠진 화면을 먼저 찾는다** — max는 화면을 다시 살피지 않고 `screens.json`의 `traits`와 `spec_inventory.json`의 규칙에 적힌 것만 그린다. 2-1에서 화면이 늘어도 목록이 그대로면 말없이 빠지고, K-스타일 자체 실험에서도 네트워크·권한 실패를 다 덮지 못했다(`loop/RESULTS.md`). 2-1 끝 표시를 한 뒤에 한다 — 규칙이 정해져야 오류 화면이 나온다.
+   1. `node .claude/scripts/kstyle-rules.mjs gaps`로 빈 답을 만들고, `screen-gap-finder` 에이전트에 유저 플로우 두셋씩 나눠 동시에 맡긴다. 목록에 없으면 정의 파일을 읽힌 **opus** 읽기 전용 에이전트로 대신한다. 다음 버전 화면은 뺀다 — 그 버전을 만들 때 그린다.
+   2. 돌아온 답을 모아 같은 모습은 한 장으로 합치고 `gaps-set <파일>`로 넣는다.
+   3. **max가 읽는 목록에 옮긴다** — `그린다 <기본>--<상태>`마다 `traits`(목록 첫 사용 `list_first_use`, 입력 `form`, 긴 작업 `long_task`)를 켜거나 규칙을 `spec_inventory.json`에 더한다(`kind: "rule"`, `target`, `state`: `error`·`confirm`). `quote`는 기획서에 있는 문장이어야 하니, 없으면 규칙을 `intent.md` 「6」에 먼저 적는다. 사람이 정할 규칙이면 추천을 붙여 묻는다. 따로 그리는 화면은 max를 부르기 직전에 `screens.json`에 기본 화면으로 더한다.
+   4. `kstyle-rules.mjs gaps-check`가 통과하면 더 그릴 화면을 표(유저 플로우 / 화면 / 언제 나오나)로 사람에게 보이고 확인받는다. 그리지 않기로 한 것 가운데 사람이 궁금해할 것도 이유와 함께 한두 줄 적는다.
+2. **알리고 max를 직접 부른다** — 「확정한 화면에 오류 화면·빈 화면 같은 것을 N장 더하겠습니다. 10분쯤 걸립니다」처럼 한 줄로 알리고(N은 `screens.json`의 `pending_states`) Skill 도구로 `k-style-ui-ux:max`를 부른다. 목록에 없으면 `.claude/vendor/k-style-ui-ux/skills/max/SKILL.md`를 읽어 따른다(§2.2 3번과 같다). N이 0이어도 부른다 — `"stage"`가 `max`여야 3단계로 간다. 그리는 에이전트마다 맡은 화면의 코멘트와 이어진 기획서 문장(`kstyle-rules.mjs show <기본 화면 id>`), 1번에서 찾은 「언제 나오나 · 주 버튼」을 함께 준다 — max의 지시문에는 기획서를 주는 절차가 없다. 따로 그리는 화면도 같은 에이전트들에 나눠 맡긴다. 끝나면 §2.3으로 가져온다.
+3. **더한 화면만 확인받는다** — `screens.json`에서 `state_of`가 있고 이번에 생긴 화면만 이름과 함께 보여 준다. 나머지는 2-1에서 이미 봤다. AI가 먼저 찍어 보고 보고한 뒤 보기 창으로 묻는다: 「이대로 3단계로」 / 「고칠 게 있어요」. 저작권 사진 안내(§2.3)를 아직 하지 않았으면 여기서 한다.
+4. **고칠 게 있으면** §2.4 3번대로 고친다. 단 `expand_states.py`는 `--stage max`로 돌린다(`go`로 돌리면 더한 화면이 목록에서 빠진다).
    - 기본 화면을 고치면 그 화면에서 나온 상태 화면(`state_of`가 그 화면 id)도 같은 모습으로 함께 고친다.
-   - 기본 화면을 새로 더하면 새로 펼쳐진 상태 화면도 그린다. max를 다시 부르지 않는다 — `"stage"`가 `max`면 「이미 끝났다」로 끝난다.
+   - 기본 화면을 새로 더하면 새로 펼쳐진 상태 화면도 그린다. max를 다시 부르지 않는다 — `"stage"`가 `max`면 「이미 끝났다」로 끝난다. 더하거나 바꾼 기본 화면은 일곱 질문에 다시 답한다(`gaps`가 알려 준다).
 
-**끝 표시** — 사람이 「이대로 3단계로」라고 하면(자율 진행은 §2.6 5번 뒤). 먼저 `node .claude/scripts/kstyle-run.mjs login-check`가 통과해야 한다 — 다르면 `login-buttons.md` §2대로 고친다. 2-2에서 더하거나 고친 화면을 §2.4 5번처럼 다른 AI가 대조하고 `node .claude/scripts/kstyle-rules.mjs check --gate`도 통과해야 한다(`teardown`과 `stage-tag.sh 2`가 막는다):
+**끝 표시** — 사람이 「이대로 3단계로」라고 하면(자율 진행은 §2.6 5번 뒤). 먼저 `node .claude/scripts/kstyle-run.mjs login-check`가 통과해야 한다 — 다르면 `login-buttons.md` §2대로 고친다. 2-2에서 더하거나 고친 화면을 §2.4 5번처럼 다른 AI가 대조하고 `node .claude/scripts/kstyle-rules.mjs check --gate`와 `gaps-check --drawn`도 통과해야 한다(`teardown`과 `stage-tag.sh 2`가 막는다):
 
 1. `mvp/kstyle/status.md` 맨 위에 `2단계 끝: YYYY-MM-DD (K-스타일 <vendor VERSION의 버전>, 화면 N장)`을 적는다(파일이 없으면 만든다). 이 줄과 `mvp/kstyle/out/screens.json`의 `"stage": "max"`가 함께 있어야 2단계 끝이다(SKILL.md §1.2). 자율 진행이면 줄 끝에 `(위임 — 사람 확인 아직)`을 붙인다(SKILL.md §1.6 3번).
 2. `node .claude/scripts/kstyle-run.mjs teardown` — 플러그인을 내린다(등록한 적이 없으면 「이미 해제됨」으로 끝난다). 켜 두면 3단계의 「화면 만들어줘」에 K-스타일이 자동으로 불려 루트 `out/`을 다시 쓰고 `AGENTS.md`의 K-스타일 예외가 3단계로 샌다. 루트 `out/`은 지우지 않는다(2단계로 되돌아올 때 이어 쓴다 — 그때는 `setup`부터).
@@ -175,7 +180,7 @@ node .claude/scripts/kstyle-run.mjs import
 
 사람이 2단계까지 AI에 맡겼을 때만 이 방식으로 진행한다(SKILL.md §1.6 — 범위를 말하지 않은 위임이 1단계에서 왔으면 2단계에 들어가기 전에 이어 맡길지 한 번 묻는다). 맡기지 않았으면 §2.2 대화형이 기본이다. 2-1에서 화면을 보고 고칠 사람이 없으니 2-1과 2-2로 나누지 않는다 — 메인이 프로젝트 밖 격리 폴더에서 go → max를 사람 없이 이어 돌리고(headless), 사람 담당이던 세 질문을 AI가 근거를 대고 답해 기록한다. `2-1 끝:` 줄과 태그 `2-1`은 남기지 않는다.
 
-**들어가기 전에** — 루트 `out/screens.json`이나 `mvp/kstyle/out/screens.json`이 이미 있으면(앞서 그린 버전이 있다) headless를 돌리지 않는다. 새로 그리면 가져오기가 그 버전의 기록을 덮는다 — 있는 버전으로 §2.3(가져오기 — `mvp/kstyle/out/`만 있으면 건너뜀)부터 가서 5번(세 질문 대신 답하기)으로 넘어간다. 그 버전의 `"stage"`가 아직 `go`면(2-1까지만 그린 버전) 5번 앞에 §2.5 1번대로 오류·빈 화면을 더한다.
+**들어가기 전에** — 루트 `out/screens.json`이나 `mvp/kstyle/out/screens.json`이 이미 있으면(앞서 그린 버전이 있다) headless를 돌리지 않는다. 새로 그리면 가져오기가 그 버전의 기록을 덮는다 — 있는 버전으로 §2.3(가져오기 — `mvp/kstyle/out/`만 있으면 건너뜀)부터 가서 5번(세 질문 대신 답하기)으로 넘어간다. 그 버전의 `"stage"`가 아직 `go`면(2-1까지만 그린 버전) 5번 앞에 §2.5 1·2번대로 오류·빈 화면을 더한다.
 
 1. **준비** — 등록 없이 준비만 한다. `.gitignore` 세 줄(`/out/` 포함)·등록 파일·intent 헤더가 여기서 맞춰진다.
 
@@ -203,7 +208,7 @@ node .claude/scripts/kstyle-run.mjs import
    - **화면 순서가 맞나** — `journey.md`의 흐름이 플로우 표의 단계 순서와 같나.
    - **빠진 기능이 없나** — §2.4 2번 ④의 로그인 질문까지 본다. `decisions.json`의 `cut`·`later`가 「함께 정한 것」이나 핵심 이유에 닿는 기능을 뺐나.
 
-   세 질문 뒤에 `kstyle-rules.mjs fill` → 연결·`topics` 채우기 → `screen-rules-auditor` 대조 → `ack --audit`까지 한다. 화면에만 있는 규칙은 `intent.md`에 `가정 (위임)`으로 적고, 서로 다른 것은 아래 어긋난 항목에 올린다.
+   세 질문 뒤에 `kstyle-rules.mjs fill` → 연결·`topics` 채우기 → `screen-rules-auditor` 대조 → `ack --audit`까지 한다. 이어서 `gaps` → `screen-gap-finder` → `gaps-set`으로 빠진 상태 화면을 찾아 §2.5 4번대로 그 화면만 그리고 `gaps-check --drawn`을 통과시킨다(표 확인은 「사람이 직접 볼 곳」으로 미룬다). 화면에만 있는 규칙은 `intent.md`에 `가정 (위임)`으로 적고, 서로 다른 것은 아래 어긋난 항목에 올린다.
 
    셋 다 맞으면 「그대로 3단계로」라고 정한다. 어긋난 것이 있으면 고치는 길(§2.4 3번)은 사람이 보고 말해 줘야 하니, 그대로 3단계로 가되 어긋난 항목을 아래 기록에 남겨 사람이 볼 곳으로 올린다. 기록은 한 곳이다.
    - `mvp/kstyle/status.md` 상태 줄 아래에 「AI가 대신 정함」 항목 — 세 질문마다 한 줄(`화면이 다 있나: 예 — 근거 (YYYY-MM-DD, AI가 대신 정함)`), 어긋난 항목, 찍어 본 화면 수 한 줄.
@@ -218,7 +223,7 @@ node .claude/scripts/kstyle-run.mjs import
 - [ ] 화면·`journey.md`·`decisions.json`의 내용이 `intent.md`(와 사람이 화면을 보고 고쳐 달라고 한 말)에서 왔다 — 1단계 대화에만 있던 것(취소한 아이디어 등) 0.
 - [ ] `mvp/kstyle/out/screens.json`이 있고 `"stage": "max"`, `mvp/kstyle/out.sha256`이 있고 `kstyle-run.mjs verify` 통과. 사진 후보·찍은 그림 폴더 없음, 루트 `out/`은 커밋에 없음.
 - [ ] 2-1: 유저 플로우마다 의도 한 줄·화면별 표·「서비스 의도에 정확히 맞는지 꼼꼼히 살펴봐 주세요」 당부를 빠짐없이 안내해 사람이 하나씩 직접 보게 했고, AI가 찾은 것은 사람이 말한 뒤에 더했고, 빠진 로그인 화면을 지적했고, 사람이 로컬 서버로 실행한 전체 사용자 플로우 시안을 보고 「2-1 됐어」라고 했다. max는 그 뒤에 불렀다. 고친 것은 루트 `out/`에서 화면 목록(`screens.json` 등)까지 함께 맞춰 다시 가져왔다(`mvp/kstyle/out/` HTML을 손으로 고친 곳 0).
-- [ ] 2-2: 새로 더한 상태 화면만 보여 주고 「이대로 3단계로」를 받았다.
+- [ ] 2-2: max 앞에서 모든 기본 화면이 일곱 질문에 답했고(`gaps-check` 통과) 더 그릴 화면을 표로 확인받았다. 끝에 `gaps-check --drawn` 통과. 새로 더한 상태 화면만 보여 주고 「이대로 3단계로」를 받았다.
 - [ ] 자율 진행: 구동은 두 번 이하·비용 합 40달러 이하였고, 세 질문 답이 `status.md`의 「AI가 대신 정함」 항목에 있고, 「사람이 직접 볼 곳」을 보고했다(1단계도 AI가 답했으면 「근거 약함」 표시).
 - [ ] 화면·코멘트·기획서: `kstyle-rules.mjs check --gate` 통과(확인 안 된 화면·연결 없는 코멘트·화면 없는 기획서 문장·답 없는 주제 0), `screen-rules-auditor`가 2-1 끝에 모든 화면을, 2-2 끝에 더하거나 고친 화면을 대조했고 나온 다른 점을 모두 보고했다(자율 진행은 끝에 한 번).
 - [ ] `kstyle-run.mjs login-check` 통과 — 카카오·구글 로그인 버튼이 공식 로고·색·문구다(`login-buttons.md`).
