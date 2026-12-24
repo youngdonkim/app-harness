@@ -9,6 +9,11 @@
 #   .claude/scripts/stage-tag.sh <이름> "<한 줄 설명>"
 #   예: .claude/scripts/stage-tag.sh 3-moments-drafts "특별한 순간 두 버전을 고르기 직전"
 #
+# 단계를 끝내는 태그는 먼저 검사한다(kstyle-rules.mjs) — 걸리면 커밋도 태그도 하지 않고 1로 끝난다. 우회 옵션은 없다.
+#   2-1 · 2   check --gate — 시안·화면 코멘트·기획서가 맞는지
+#   3-port    port-check — 점검표 mvp/kstyle/RULES.md. 확인 기록 mvp/kstyle/review.json 이 없는 프로젝트(이전 방식)는 알리기만 한다
+#   3         port-check — RULES.md 가 있을 때만
+#
 # 하는 일:
 #   ① 브랜치 위인지 본다 — main에서도 붙인다. 브랜치가 없는 상태(detached)면 아무것도 하지 않고 1로 끝난다.
 #   ② 바뀐 파일이 있으면 전부 커밋한다(「chore: 단계 태그 — <이름> (<설명>)」).
@@ -54,6 +59,43 @@ fi
 if ! git check-ref-format "refs/tags/stage/${name}"; then
   echo "태그 이름으로 쓸 수 없는 이름입니다: ${name} (영문·숫자·-로 쓰세요. 예: 3-moments-drafts)" >&2
   exit 2
+fi
+
+# 단계를 끝내는 태그는 검사를 통과해야 붙인다(맨 위 주석)
+top="$(git rev-parse --show-toplevel)"
+rules="$(cd "$(dirname "$0")" && pwd)/kstyle-rules.mjs"
+gate=()
+case "$name" in
+  2 | 2-1) gate=(check --gate) ;;
+  3-port)
+    if [ -f "$top/mvp/kstyle/review.json" ]; then
+      gate=(port-check)
+    else
+      echo "알림: 확인 기록(mvp/kstyle/review.json)이 없는 프로젝트라 화면 규칙 점검표(port-check)는 검사하지 않습니다."
+    fi
+    ;;
+  3) [ -f "$top/mvp/kstyle/RULES.md" ] && gate=(port-check) ;;
+esac
+
+# node 가 PATH에 없으면 fnm 으로 부른다
+run_node() {
+  if command -v node >/dev/null 2>&1; then
+    node "$@"
+    return
+  fi
+  local fnm ver=22
+  fnm="$(command -v fnm || printf '%s' "$HOME/.local/share/fnm/fnm")"
+  if [ ! -x "$fnm" ]; then
+    echo "Node를 찾지 못했습니다 — Node 18 이상을 설치한 뒤 다시 부르세요." >&2
+    return 1
+  fi
+  [ -f "$top/.nvmrc" ] && ver="$(cat "$top/.nvmrc")"
+  "$fnm" exec --using="$ver" -- node "$@"
+}
+
+if [ ${#gate[@]} -gt 0 ] && ! run_node "$rules" "${gate[@]}" --project "$top"; then
+  echo "검사에 걸려 커밋도 태그(stage/${name})도 하지 않았습니다 — 위 목록을 고친 뒤 다시 부르세요." >&2
+  exit 1
 fi
 
 # ② 바뀐 것이 있으면 커밋, 없으면 지금 커밋에 붙인다

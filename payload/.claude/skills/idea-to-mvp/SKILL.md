@@ -156,7 +156,7 @@ description: 아이디어에서 MVP까지 6단계 (Intent · Mockup · FrontendB
 | 단계 | 이 단계가 확정하는 산출물 (= 그 영역의 SoT) | 다음 단계와의 관계 | references |
 |---|---|---|---|
 | 1 **Intent** (인터뷰) | `intent.md`(서비스 정의·쓰는 사람·원하는 것·지금 하는 일·유저 플로우·함께 정한 것·디자인 참고(사용자 말 그대로)·말투와 문구). 구성은 `1-intent.md` §1·§4 | 2단계가 이 한 장을 K-스타일의 기획서로 쓴다. 「8. 말투와 문구」는 3단계 문구 검사(`ux-writing-reviewer`)부터 문구를 쓰는 모든 곳이 읽는다. 5단계 MarketResearch가 intent의 「지금 하는 일」을 0번 경쟁자 단서로 쓴다 | `1-intent.md` |
-| 2 **Mockup** | ① `mvp/kstyle/out/` — K-스타일이 그린 모바일 웹 시안 HTML 화면 전부(max까지의 상태 화면 포함)·`tokens.css`·`components.css`·`assets/`·전체 사용자 플로우 시안 `index.html`·`screens.json`(`"stage": "max"`)·`decisions.json`(`items[]`의 `verdict` — 이번에 만들기·`cut`·`later`)·`journey.md` 등, 가져온 버전의 지문 `mvp/kstyle/out.sha256` ② `mvp/kstyle/status.md` 상태 줄 `2-1 끝:`·`2단계 끝:`. 앱 코드는 만들지 않는다 | 3단계가 초기 설정을 하고 이 HTML을 Flutter 앱으로 옮긴다(`mvp/kstyle/out/`은 동결한 기록). 전체 사용자 플로우 시안을 보다 플로우·의도 결함이 드러나면 1단계로 되돌아가 `intent.md`를 고치는 **1↔2 순환**을 돈다. **통과 기준 아님** — 기획자 자신이 보고 다듬는 자기 검증 단계다 | `2-kstyle.md` |
+| 2 **Mockup** | ① `mvp/kstyle/out/` — K-스타일이 그린 모바일 웹 시안 HTML 화면 전부(max까지의 상태 화면 포함)·`tokens.css`·`components.css`·`assets/`·전체 사용자 플로우 시안 `index.html`·`screens.json`(`"stage": "max"`)·`decisions.json`(`items[]`의 `verdict` — 이번에 만들기·`cut`·`later`)·`journey.md` 등, 가져온 버전의 지문 `mvp/kstyle/out.sha256`, 화면·코멘트·기획서를 맞춘 기록 `mvp/kstyle/review.json` ② `mvp/kstyle/status.md` 상태 줄 `2-1 끝:`·`2단계 끝:`. 앱 코드는 만들지 않는다 | 3단계가 초기 설정을 하고 이 HTML을 Flutter 앱으로 옮긴다(`mvp/kstyle/out/`은 동결한 기록). 전체 사용자 플로우 시안을 보다 플로우·의도 결함이 드러나면 1단계로 되돌아가 `intent.md`를 고치는 **1↔2 순환**을 돈다. **통과 기준 아님** — 기획자 자신이 보고 다듬는 자기 검증 단계다 | `2-kstyle.md` |
 | 3 **FrontendBuild** (프런트엔드 구현) | **프로젝트 루트의 앱 코드** — 초기 설정(`3-0-foundation.md`) 뒤 `mvp/kstyle/out/`의 HTML을 Flutter 화면으로 옮긴 워킹 프로토타입(백엔드 없이 기기 안 저장소) — 곁 파일 `mvp/kstyle/ROUTES.md`(화면 id → 앱 주소, 다른 모습은 `?state=` — 라우터·오버플로 테스트가 코드와 대조한다)·`status.md`(상태 줄 `데이터 끝:`·`이식 끝:`·`순간 끝:`·`3단계 끝:`), 작업 메모 `DATA.md`(데이터 모양·화면끼리 어긋나는 값 — 3단계 끝에 지운다, `3-kstyle-port.md` §2.9), 구조 누락 검사·이동·오버플로·라우터 테스트 통과, 실서비스 방식 앱 번들이 만들어짐(플레이에 올리기는 사람 계정이 필요해 `4-0-backend-prep.md` §3.7 담당) | 다음은 4단계 BackendBuild — 같은 코드에 백엔드를 얹는다. 완성된 워킹 프로토타입을 지인·팀 동료에게 보여주고 나온 수정거리를 반영할 수 있다(비의무, `3-kstyle-port.md` §3.1) | `3-0-foundation.md` → `3-kstyle-port.md` |
 | 4 **BackendBuild** (백엔드 구현) | `policy.md`(개인정보를 받고 다루는 방법·AI에게 보내는 것과 지킬 원칙 — 4단계 맨 앞에서 정한다) · `backend-build.md` **+ 백엔드가 붙은 앱 코드**(3단계 코드를 이어서 수정) — 정책을 정하고 기기 안 저장소를 제거하고 Firebase 실연동(Firestore 컬렉션·보안 규칙·로그인) → **(선택) 베타 공유**(실데이터가 붙은 테스트 트랙 링크를 3단계에서 워킹 프로토타입을 같이 본 지인·팀 동료에게 보내 치명 결함 확인, 판정 아닌 확인) → 퍼널 계측 → (화면에 결제 흐름이 있으면) 실결제 → 실서비스 출시(백엔드는 `backend-release`, 앱은 `store-release` — 보내기와 따로). 4단계에서 추가한 스택(결제 PG 등, ADR 링크)·배포 정보·빌드 중 발견을 `backend-build.md`에 기록 (계측 이벤트 정의는 코드에만 둔다) | 다음은 5단계 MarketResearch(건너뛸 수 있음)가 이 출시본을 들고 경쟁자와 비교한다. 6단계 launch-plan이 계측 이벤트를 **코드에서 직접** 읽어 간다 | `4-0`~`4-3` (순서·내용은 §1.3) |
 | 5 **MarketResearch (참고용)** | `market-research.md` — 비교 기준(스토어·테스트 트랙 링크·조사한 날) · 경쟁자 분석 · 경쟁 강도 참고 정리(등급만 표기, 판정 아님) · 차별화 축(axis)·카테고리 재정의 참고 · 조사 요약(사용자가 읽는 리포트) | **사용자가 읽는 참고 리포트로 끝난다 (통과 기준 아님)** — 4단계 완료 직후, 출시 바로 앞에서 실제 앱(코드에서 뽑은 지금 제품 요약)과 테스트 트랙에 올린 빌드를 경쟁자와 나란히 놓아 본다. 이 조사를 보고 출시 전에 접을지는 유저가 자율로 판단하는 go/no-go 참고 자료일 뿐, 6단계로 가는 통과 기준도 6단계의 입력도 아니다. 조사 결과로 이 단계에서 고치는 건 문구·작은 손질까지다 | `5-market-research.md` |
@@ -210,7 +210,8 @@ description: 아이디어에서 MVP까지 6단계 (Intent · Mockup · FrontendB
 | 화면 목록·구조 | `mvp/kstyle/out/screens.json` → `ROUTES.md`·라우터(코드) | 이식 통과 뒤 `screens.json`은 기록 |
 | 화면 디자인·플로우·상태 | `mvp/kstyle/out/` → 코드(이식 통과 뒤) | 비교 이미지는 비교하는 참고일 뿐 기준이 아니다 |
 | 문구(마이크로카피) | 코드(`.arb`). 말투와 그대로 쓰는 문구는 `intent.md` 「8」 | 어긋나면 `intent.md` 「8」이 우선한다(아래 「살아 있는 문서」의 「어긋났을 때 무엇이 우선하나」) |
-| 규칙·데이터 모델 | 기기 안 저장소(shared_preferences) 저장·조회 코드 → Firestore 데이터 모양·보안 규칙(코드) | 별도 문서를 두지 않는다(4단계 보호 필드 표만 예외 — `4-1-backend-db.md`). `DATA.md`는 3단계 작업 메모라 3단계 끝에 지운다 |
+| 동작 규칙(정책) | `intent.md` 「6. 함께 정한 것」. 화면 아래 코멘트(`screens.json`의 `policies`)는 그 요약 → 3단계 뒤 코드와 테스트 | 2단계에서 `kstyle-rules.mjs`가 화면·코멘트·기획서를 맞추고, 3단계는 `RULES.md` 점검표로 옮긴다 |
+| 규칙·데이터 모델 | 기기 안 저장소(shared_preferences) 저장·조회 코드 → Firestore 데이터 모양·보안 규칙(코드) | 별도 문서를 두지 않는다(4단계 보호 필드 표만 예외 — `4-1-backend-db.md`). `DATA.md`·`RULES.md`는 3단계 작업 메모라 3단계 끝에 지운다 |
 | 화면 밖 정책(개인정보·AI 요청) | 1~3단계는 `intent.md` 「추후 결정」에 안건만 → 4단계부터 `policy.md` | 규칙·서버 함수·동의 화면·AI 지시문은 `policy.md`를 따른다 |
 | 미감 | 값은 K-스타일 토큰·기본 컴포넌트(코드). K-스타일 값을 바꾼 이유는 `mvp/adr.md` 「디자인:」 줄(§3.1) | 값을 문서에 다시 적지 않는다 |
 | 정서·여정 | intent.md(원하는 것·유저 플로우) → 화면 흐름(코드) | 코드 |
@@ -285,7 +286,7 @@ description: 아이디어에서 MVP까지 6단계 (Intent · Mockup · FrontendB
 
 ## 3. 산출물 관리
 
-산출물 위치: 프로젝트 루트의 `mvp/` — 한 폴더에 문서 산출물 (`intent.md` · `adr.md` · `kstyle/`(2단계 결과 `out/`·`status.md`·`ROUTES.md`, 3단계 작업 메모 `DATA.md`는 3단계 끝에 삭제) · `policy.md` · `backend-build.md` · `market-research.md` · `launch-plan.md` · `launch-retro.md`). 앱 코드는 3단계 초기 설정부터 루트에 생긴다 — 아래 참조.
+산출물 위치: 프로젝트 루트의 `mvp/` — 한 폴더에 문서 산출물 (`intent.md` · `adr.md` · `kstyle/`(2단계 결과 `out/`·`status.md`·`review.json`·`ROUTES.md`, 3단계 작업 메모 `DATA.md`·`RULES.md`는 3단계 끝에 삭제) · `policy.md` · `backend-build.md` · `market-research.md` · `launch-plan.md` · `launch-retro.md`). 앱 코드는 3단계 초기 설정부터 루트에 생긴다 — 아래 참조.
 
 **버전 올리기(`-v2`)은 하지 않는다** — `intent.md`는 2단계에서 되돌아와 고칠 때(`1-intent.md` §2.5) 같은 파일을 직접 고친다. 무엇이 왜 바뀌었는지는 git이 보존한다. 같은 단계 안의 재위임도 같은 파일에 덮어쓴다 — 저장 경로는 위임 지시서에 적는다.
 
