@@ -195,7 +195,7 @@ description: 3단계 가이드. 2단계가 `mvp/kstyle/out/`에 들인 K-스타�
 
 ```bash
 fvm dart run build_runner build
-fvm dart format --output=none --set-exit-if-changed .
+fvm dart format --output=none --set-exit-if-changed $(git ls-files -co --exclude-standard '*.dart' ':!.claude')   # `.`로 돌리면 build/ios/의 남의 패키지까지 걸린다
 fvm flutter analyze
 fvm dart analyze
 .claude/scripts/build-lock.sh fvm flutter test --flavor dev --exclude-tags golden

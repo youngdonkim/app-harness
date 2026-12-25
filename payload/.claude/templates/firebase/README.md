@@ -186,7 +186,7 @@ ruby tool/ios_flavors.rb app.example 예시앱
 
 ```bash
 fvm dart run build_runner build
-fvm dart format --output=none --set-exit-if-changed .
+fvm dart format --output=none --set-exit-if-changed $(git ls-files -co --exclude-standard '*.dart' ':!.claude')   # `.`로 돌리면 build/ios/의 남의 패키지까지 걸린다
 fvm flutter analyze
 fvm dart analyze          # Riverpod 린트(분석기 플러그인)는 이쪽에서만 돈다
 fvm flutter test

@@ -187,6 +187,15 @@ run() {
   if "$@" >"$log" 2>&1; then pass "$name"; else say "실패: $name"; tail -n 20 "$log" | sed 's/^/  /'; F=$((F + 1)); fi
   rm -f "$log"
 }
+format_check() {   # git이 다루는 Dart 파일만 — `.`로 돌리면 pub get이 build/ios/에 다시 만드는 남의 패키지까지 검사해 늘 실패한다
+  local f files=()
+  while IFS= read -r -d '' f; do
+    case "$f" in .*) continue ;; esac   # .claude/ 템플릿 등 숨김 폴더는 dart format도 건너뛴다
+    [ -f "$f" ] && files+=("$f")
+  done < <(git ls-files -z -co --exclude-standard -- '*.dart')
+  [ "${#files[@]}" -gt 0 ] || return 0
+  fvm dart format --output=none --set-exit-if-changed "${files[@]}"
+}
 smoke() {   # 기기 스모크 — 이 프로젝트 이름의 시뮬레이터만. 꺼져 있으면 켜지 않는다. USB 폰은 --phone일 때만.
   [ -d integration_test ] || return 0
   local name dev defs=() f
@@ -212,7 +221,7 @@ cmd_check() {
     elif ! printf '%s\n' "$ch" | grep -qE "$FLUTTER_RE"; then skip "Flutter — 앱 코드 안 바뀜"
     else
       run "패키지 받기" fvm flutter pub get
-      run "형식" fvm dart format --output=none --set-exit-if-changed .
+      run "형식" format_check
       run "정적 분석(flutter analyze)" fvm flutter analyze
       run "정적 분석(dart analyze --fatal-infos)" fvm dart analyze --fatal-infos
       if grep -q build_runner pubspec.yaml; then
