@@ -265,12 +265,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # 에뮬레이터는 자바 위에서 돕니다.
+      # 에뮬레이터는 자바 위에서 돕니다. Firebase CLI 16은 자바 25보다 낮으면 켜지 않습니다.
+      # 안드로이드 빌드 작업의 자바(21)와는 따로입니다.
       - if: steps.rt.outputs.present == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: 보안 규칙 테스트(에뮬레이터)
         if: steps.rt.outputs.present == 'true'
