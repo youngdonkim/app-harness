@@ -129,6 +129,20 @@ msg_check() {
   bad=$(grep -inE 'co-authored-by|generated with|🤖' "$1" | head -1)
   [ -z "$bad" ] || stop 1 "메시지에 AI 표시 줄 — $bad"
 }
+# 새 화면·새 허용·새로 받는 정보 — 더한 줄이 뺀 줄보다 많을 때만(옮기거나 이름만 바꾼 것은 뺀다)
+exp_signals() {
+  local d; d() { git diff -U0 "$1" -- "$2" 2>/dev/null | awk -v p="$3" '/^(\+\+\+|---)/{next} $0 ~ "^\\+.*" p {n++} $0 ~ "^-.*" p {n--} END{exit !(n>0)}'; }
+  d "$1" lib 'GoRoute[(]' && echo "새 화면"
+  { d "$1" android/app/src/main/AndroidManifest.xml 'uses-permission' || d "$1" ios/Runner/Info.plist 'UsageDescription'; } && echo "새 허용"
+  [ -n "$(git diff -U0 --word-diff=porcelain "$1" -- mvp/policy.md 2>/dev/null | awk '/^@@/{t=0} /^[ +-]?\|/{t=1} /^\+[^+]/{if(t||/^\+\|/){print;exit}}')" ] && echo "새로 받는 정보"
+  return 0
+}
+# 3단계가 끝난 앱의 큰 변화면 메시지에 「경험:」 줄이 있어야 한다(core-experience.md §1·§2). 작은 변화에는 묻지 않는다
+exp_found() { grep -q '^3단계 끝:' mvp/kstyle/status.md 2>/dev/null && exp_signals origin/main | paste -sd, - | sed 's/,/, /g'; }
+exp_check() {
+  local s; s=$(exp_found); [ -n "$s" ] || return 0
+  grep -qE '^(- )?경험: *[^ ]' "$1" || stop 1 "메시지에 「경험:」 줄 없음 — 큰 변화($s)라 사용자 경험이 달라졌는지 판단해 적는다(해당 없으면 「경험: 해당 없음 — 이유」)"
+}
 body_of() { local f; f=$(mktemp "$ST/body.XXXXXX"); tail -n +2 "$1" | sed '1{/^$/d;}' >"$f"; say "$f"; }
 
 cmd_status() {
@@ -144,6 +158,7 @@ cmd_status() {
   s=$(printf '%s\n' "$d" | grep -iE "$SECRET_RE" | grep -ivE '\.(example|sample|template)$' | paste -sd, - || true)
   say "훅이 뺀 파일: ${s:-없음}"
   say "정리: $(cleanup_state)"
+  s=$(exp_found); [ -z "$s" ] || say "큰 변화: $s — 커밋 메시지에 「경험:」 줄이 필요함"
   if [ ! -f "$ST/checked" ]; then say "검사: 기록 없음"
   elif [ "$(cat "$ST/checked")" = "$(shape)" ]; then say "검사: 지난 통과 모습과 같음"; else say "검사: 지난 통과 모습과 다름"; fi
   s=$(changed | grep -E '^(firestore\.rules|firestore\.indexes\.json|storage\.rules|firebase\.json|functions/)' | paste -sd' ' - || true)
@@ -265,6 +280,7 @@ cmd_send() {
   msg=$(from_orig "$1"); msg_check "$msg"
   r=$(role); [ "$r" = none ] && stop 1 "쓰기 권한 없음 — 이 저장소에 올릴 수 없음"
   fetch_or_stop; has_origin || stop 1 "원격 main 없음 — 첫 push는 github-connect가 한다"
+  exp_check "$msg"
   if [ "$BR" != main ]; then   # main이 아니면 origin/main 기준 긴급 수정 폴더여야 한다(로컬 main의 보내지 않은 커밋이 섞이지 않게)
     git merge-base --is-ancestor "$(git merge-base HEAD refs/heads/main)" origin/main \
       || stop 1 "위치 — 로컬 main의 보내지 않은 커밋 위에 있음. worktree-done으로 합친 뒤 main에서 send"
