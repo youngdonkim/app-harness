@@ -55,6 +55,7 @@ BL="$TOP/.claude/scripts/build-lock.sh"; [ -x "$BL" ] || BL=env
 SECRET_RE='(^\.env$|/\.env$|^\.env\.|/\.env\.|\.key$|\.pem$|secret|credentials\.json$|id_rsa|id_ed25519|\.jks$|\.keystore$|(^|/)key\.properties$|service-?account[^/]*\.json$)'
 MARK_RE='^[0-9a-f]+ chore: 코드 검토 반영( |$)'
 CODE_RE='^(lib/|functions/src/|(android|ios)/.*\.(kt|java|swift)$)'   # 코드 검토 대상 — 안드로이드·iOS 전용 코드도 든다
+PHONE_RE='^(lib|android|ios)/'   # 폰에서 달라질 수 있는 변경 — 보내기 전에 폰 화면을 확인한다(sync-main 스킬 4번)
 FLUTTER_RE='^(lib/|test/|android/|ios/|pubspec\.|analysis_options\.yaml|tool/|integration_test/)'
 
 from_orig() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$ORIG" "$1" ;; esac; }
@@ -139,6 +140,10 @@ exp_signals() {
 }
 # 3단계가 끝난 앱의 큰 변화면 메시지에 「경험:」 줄이 있어야 한다(core-experience.md §1·§2). 작은 변화에는 묻지 않는다
 exp_found() { grep -q '^3단계 끝:' mvp/kstyle/status.md 2>/dev/null && exp_signals origin/main | paste -sd, - | sed 's/,/, /g'; }
+phone_check() {
+  changed | grep -qE "$PHONE_RE" || return 0
+  grep -qE '^(- )?폰 확인: *[^ ]' "$1" || stop 1 "메시지에 「폰 확인:」 줄 없음 — 앱 코드가 바뀌었으니 폰에서 화면을 보고 적는다(sync-main 스킬 4번)"
+}
 exp_check() {
   local s; s=$(exp_found); [ -n "$s" ] || return 0
   grep -qE '^(- )?경험: *[^ ]' "$1" || stop 1 "메시지에 「경험:」 줄 없음 — 큰 변화($s)라 사용자 경험이 달라졌는지 판단해 적는다(해당 없으면 「경험: 해당 없음 — 이유」)"
@@ -158,6 +163,7 @@ cmd_status() {
   s=$(printf '%s\n' "$d" | grep -iE "$SECRET_RE" | grep -ivE '\.(example|sample|template)$' | paste -sd, - || true)
   say "훅이 뺀 파일: ${s:-없음}"
   say "코드 검토: $(review_state)"
+  ! changed | grep -qE "$PHONE_RE" || say "폰 확인: 앱 코드가 바뀜 — 커밋 메시지에 「폰 확인:」 줄이 필요함"
   s=$(exp_found); [ -z "$s" ] || say "큰 변화: $s — 커밋 메시지에 「경험:」 줄이 필요함"
   if [ ! -f "$ST/checked" ]; then say "검사: 기록 없음"
   elif [ "$(cat "$ST/checked")" = "$(shape)" ]; then say "검사: 지난 통과 모습과 같음"; else say "검사: 지난 통과 모습과 다름"; fi
@@ -280,7 +286,7 @@ cmd_send() {
   msg=$(from_orig "$1"); msg_check "$msg"
   r=$(role); [ "$r" = none ] && stop 1 "쓰기 권한 없음 — 이 저장소에 올릴 수 없음"
   fetch_or_stop; has_origin || stop 1 "원격 main 없음 — 첫 push는 github-connect가 한다"
-  exp_check "$msg"
+  phone_check "$msg"; exp_check "$msg"
   if [ "$BR" != main ]; then   # main이 아니면 origin/main 기준 긴급 수정 폴더여야 한다(로컬 main의 보내지 않은 커밋이 섞이지 않게)
     git merge-base --is-ancestor "$(git merge-base HEAD refs/heads/main)" origin/main \
       || stop 1 "위치 — 로컬 main의 보내지 않은 커밋 위에 있음. worktree-done으로 합친 뒤 main에서 send"

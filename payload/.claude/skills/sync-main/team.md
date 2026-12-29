@@ -2,7 +2,7 @@
 
 - **테스트 안 됨** — 아래 길(역할 조회·PR·`merge-pr`)은 GitHub 계정 둘(오너·팀원)로 한 바퀴 돌리기 전에는 테스트되지 않았다. 처음 쓸 때는 출력을 한 줄씩 읽고, 예상과 다르면 멈춰 보고한다.
 - 읽는 때: `SKILL.md` 2번 `역할:`이 `팀원`(조회 실패 포함)일 때, 또는 사람이 「PR 합쳐줘」라고 할 때.
-- `SKILL.md`의 1~6번(테스트와 세션 확인·`status`·코드 검토·`catch-up`·검사·메시지 파일)은 그대로 한다. 메시지에 `Co-Authored-By`·「Generated with」 줄을 넣지 않는 것도 같다.
+- `SKILL.md`의 1~7번(테스트와 세션 확인·`status`·코드 검토·폰 화면 확인·`catch-up`·검사·메시지 파일)은 그대로 한다. 메시지에 `Co-Authored-By`·「Generated with」 줄을 넣지 않는 것도 같다.
 
 ## 1. 팀원 — 보내기
 
@@ -22,7 +22,7 @@
 1. `sync-main.sh status` — `역할: 오너`가 아니면 멈춘다(「합치기는 오너 담당입니다」).
 2. diff를 읽는다: `.claude/scripts/with-owner.sh gh pr view <N> --json title,body,headRefName,state`, `.claude/scripts/with-owner.sh gh pr diff <N>`.
    - 바뀐 파일이 300개가 넘는 PR은 GitHub이 그만큼 큰 차이를 반환하지 않아 `gh pr diff`가 실패한다(실제로 겪음). 같은 실패를 되풀이하지 말고 `git fetch origin pull/<N>/head` 뒤 `git diff origin/main...FETCH_HEAD`로 로컬에서 읽는다.
-3. 멈출 때: PR 본문 `확인:`에 화면 코드(`lib/`) 변경의 화면 확인이 없음 / 보안이 걸린 코드(로그인·보안 규칙·결제·업로드·서명·딥링크)인데 `/security-review` 흔적이 없음 / diff에서 버그가 보임. 이유를 보고하고 사람의 말을 기다린다. PR 댓글은 사람이 시킬 때만.
+3. 멈출 때: 화면 코드(`lib/`)가 바뀌었는데 PR 본문에 `폰 확인:` 줄이 없음 / 보안이 걸린 코드(로그인·보안 규칙·결제·업로드·서명·딥링크)인데 `/security-review` 흔적이 없음 / diff에서 버그가 보임. 이유를 보고하고 사람의 말을 기다린다. PR 댓글은 사람이 시킬 때만.
 4. 메시지 파일을 Write 도구로 쓴다(첫 줄 = 제목, 나머지 = 본문, AI 표시 줄 없음). 끝의 ` (#N)`은 스크립트가 붙인다. 파일을 안 주면 PR 제목·본문을 쓴다.
 5. `.claude/scripts/sync-main.sh merge-pr <N> .git/sync-main/message.txt`
    - `합침: #N → main <sha>` → 보고. 스크립트가 이어서 `catch-up`으로 로컬을 맞춘다.

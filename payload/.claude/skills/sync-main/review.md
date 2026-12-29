@@ -26,13 +26,13 @@
 
 ## 4. 끝내기
 
-1. 코드가 바뀌었으면 `fvm flutter analyze`·`fvm dart analyze`·`fvm flutter test --exclude-tags golden`을 통과시킨다(`functions/src/`면 그 폴더의 lint·build·test). `lib/`가 바뀌었으면 개발 버전으로 화면도 다시 본다(`AGENTS.md` 「검증」).
+1. 코드가 바뀌었으면 `fvm flutter analyze`·`fvm dart analyze`·`fvm flutter test --exclude-tags golden`을 통과시킨다(`functions/src/`면 그 폴더의 lint·build·test). `lib/`가 바뀌었으면 화면도 다시 본다 — 「보내줘」 뒤면 `SKILL.md` 4번에서 폰으로, 3단계 끝이면 개발 버전으로.
 2. 표시를 남긴다. 고칠 것이 없어도 남긴다. 두 스킬이 끝나기 전에는 만들지 않는다. `git status`에 `.env*`·키 파일이 보이면 멈춘다.
    ```bash
    git add -A && git commit --allow-empty -m "chore: 코드 검토 반영 — <한 줄 요약 또는 고칠 것 없음>"
    ```
    `sync-main.sh`가 이 제목을 찾는다. 제목을 바꾸면 스크립트의 `MARK_RE`도 바꾼다.
 3. 「보내줘」 뒤였다면 이어서 보낼지 정한다.
-   - 사용자가 보는 화면과 동작이 그대로 → `SKILL.md` 4번으로 이어 간다.
+   - 사용자가 보는 화면과 동작이 그대로 → `SKILL.md` 4번(폰 화면 확인)으로 이어 간다.
    - 달라졌거나 사람이 정할 버그가 나왔다 → 보내지 않는다. 무엇이 달라졌는지 보고하고 「보내줘」를 다시 받는다.
 4. 보고: `simplify`가 고친 것 · `code-review`가 찾은 것과 고친 것 · 남긴 것(전부터 있던 버그, 정할 것).

@@ -29,4 +29,4 @@
 > - **강제 push가 필요 없습니다.** rebase는 커밋 sha를 전부 새로 써서 이미 올린 브랜치면 강제 push가 필요해집니다.
 > - 깔끔한 기록은 잃는 것이 없습니다. GitHub main에는 어차피 커밋 1개로 묶여 올라갑니다.
 
-지금 규칙은 `payload/.claude/scripts/sync-main.sh`의 `catch-up`과 `sync-main` 스킬 3번(「리베이스는 쓰지 않는다」)으로 대신합니다.
+지금 규칙은 `payload/.claude/scripts/sync-main.sh`의 `catch-up`과 `sync-main` 스킬 5번(「리베이스는 쓰지 않는다」)으로 대신합니다.
