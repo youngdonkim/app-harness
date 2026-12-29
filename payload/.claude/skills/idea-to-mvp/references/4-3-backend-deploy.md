@@ -195,7 +195,7 @@ fvm flutter test integration_test --flavor dev -d <기기 ID> \
 
 1. **보안 리뷰 1회** — 클로드 코드 내장 `/security-review`로 이번에 보낼 변경(GitHub main 대비)을 리뷰하고, 나온 지적을 처리합니다. 4단계는 로그인·보안 규칙·보호 필드·업로드·결제가 전부 포함되는 단계라, 광고로 모르는 사람이 들어오기 전에 다른 눈을 한 번 거칩니다.
 2. **스모크 테스트 셋 통과**(§2.2) — ③과 ②는 보내기 전 이 맥에서(`sync-main.sh check`), ①은 보낸 뒤 GitHub main의 CI에서(`backend-release`가 출시 전에 확인).
-3. **보내기** — 코드 정리 → `sync-main.sh check` → 개발용 앱에서 AI가 본 결과를 최종 보고하고, 사람이 「보내줘」라고 하면 `/sync-main`(`AGENTS.md` 「작업 위치와 보내기」). 보내도 실서비스는 그대로입니다.
+3. **보내기** — `sync-main.sh check` → 개발용 앱에서 AI가 본 결과를 최종 보고하고, 사람이 「보내줘」라고 하면 `/sync-main`(코드 정리와 버그 찾기는 그 안에서 — `AGENTS.md` 「작업 위치와 보내기」). 보내도 실서비스는 그대로입니다.
 4. **백엔드 출시** — 사람이 「올려줘」라고 하면 메인이 보낸 커밋(HEAD = GitHub main)에서 **`backend-release` 스킬**로 직접 합니다. 처음 출시이므로 그 스킬의 「첫 출시에만 하는 일」까지 함께 합니다 — 실서비스 비밀값 넣기, 카카오 로그인 함수의 서명 권한 확인, 보안 규칙·색인·서버 함수·Hosting·Remote Config 첫 배포, 예약 백업 걸기(4-1 §13).
 5. **App Check 강제는 아직 켜지 않습니다** — 앱 쪽은 켜져 있어 토큰을 보내지만, 서버 쪽 강제는 콘솔의 「확인된 요청 비율」이 충분히 쌓인 뒤 `backend-release`로 켭니다(`security-baseline.md` 2부). 테스트 트랙에 사람이 거의 없는 지금은 비율 숫자가 의미가 없으니, `backend-build.md`에 `추후 결정: App Check 강제 — 비율 확인 뒤`로 남깁니다.
 

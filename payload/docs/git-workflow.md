@@ -30,20 +30,22 @@
 작업 중     클로드가 일을 나눠 서브 에이전트에 맡김
             답변이 끝날 때마다 auto-wip-commit 훅이 로컬 main에 wip 커밋
    ↓
-작업 끝     code-cleanup → (화면이 바뀌었으면) 개발 버전으로 화면 확인 → sync-main.sh check
+작업 끝     (화면이 바뀌었으면) 개발 버전으로 화면 확인 → sync-main.sh check
    ↓
 최종 보고   "보고를 확인하셨다면 보내도 되겠습니까?"
    ↓
 사람        "보내줘"
    ↓
-/sync-main  다른 세션이 일하는 중인지 확인 → status → catch-up → (필요하면) check
+/sync-main  돌고 있는 테스트와 다른 세션이 끝났는지 확인 → status
+            → 코드 검토(simplify로 정리 → code-review로 버그 찾기 → 고치기)
+            → catch-up → (코드가 바뀌었으면) check
             → 커밋 메시지 파일 → send → "같음: 로컬 main = GitHub main = <sha>"
 ```
 
 - **main에서 바로 일합니다.** 브랜치를 열고 닫는 절차가 없습니다.
 - **로컬 main**(이 맥의 main)에는 "보내줘" 전까지 wip 커밋이 쌓입니다. **GitHub main**에는 "보내줘" 한 번에 커밋 1개만 올라갑니다 — `send`가 쌓인 wip를 하나로 묶어 올립니다.
 - `send`는 GitHub에 올리는 데 성공한 뒤에만 로컬 main을 옮깁니다. 올리기가 거절되면 로컬은 그대로라 다시 맞추고 보내면 됩니다.
-- **"보내줘"가 사람이 보고를 봤다는 유일한 증거입니다.** 그래서 클로드는 이 말 없이 보내지 않습니다.
+- **"보내줘"가 사람이 보고를 봤다는 유일한 증거입니다.** 그래서 클로드는 이 말 없이 보내지 않습니다. 코드 검토에서 고친 것 때문에 화면이나 동작이 달라졌으면, 보내지 않고 다시 보고한 뒤 "보내줘"를 다시 받습니다.
 - 커밋 메시지와 PR 본문에는 AI 표시 줄(`Co-Authored-By`·"Generated with …")을 넣지 않습니다. `send`가 그런 메시지를 거절합니다.
 - GitHub의 CI(`.github/workflows/ci.yml` — 올라온 코드가 빌드·검사를 통과하는지 GitHub이 자동으로 돌려 보는 것)는 GitHub main에 올라온 커밋과 팀원 PR에서 돕니다. `sync-main.sh check`는 같은 검사를 보내기 전에 이 맥에서 먼저 돌리고, CI에서 못 도는 기기 스모크(`integration_test/`)도 여기서 돌립니다.
 

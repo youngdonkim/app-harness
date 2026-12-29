@@ -346,7 +346,7 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
 ### 2.8 코드 정리
 
 1. 태그 — `.claude/scripts/stage-tag.sh 3-before-cleanup "3단계 정리 직전"`.
-2. 메인이 Skill 도구로 `code-cleanup`을 부른다(절차는 그 스킬). 2·3단계를 통틀어 한 번뿐인 정리라 대상이 많다. 생성 파일(`*.g.dart`)·`mvp/kstyle/`·`assets/kstyle*/`는 대상에서 뺀다.
+2. 메인이 `sync-main` 스킬의 `review.md`대로 `simplify` → `code-review`를 돌리고 표시를 남긴다. 번들을 만들기 전에 고쳐야 해서 「보내줘」를 기다리지 않고 여기서 한다. 2·3단계를 통틀어 처음 하는 정리라 대상이 많으니 폴더로 나눈다. 여기서 남긴 표시가 있으면 `sync-main`은 다시 돌리지 않는다.
 3. 정리로 코드가 바뀌었으면 §2.5.4 통과 검사와 §2.7 화면 밖 검사를 다시 — 구조 누락 검사·이동·오버플로가 0으로 남아야 한다(정리가 화면을 깨뜨린 실사고가 있다).
 
 ### 2.9 실서비스 방식 앱 번들 빌드
@@ -406,7 +406,7 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
 - [ ] **앱 아이콘·시작 화면·앱 안 그림** — `app-images.py check` 걸린 것 0. 켜지는 순간을 녹화해 첫 장면부터 그림이 보이는 것을 확인했다. 임시 그림이면 보고에 적었다.
 - [ ] **⑤ 선택 단계** — 특별한 순간을 사람이 나란히 눌러 보고 골랐고 고르지 않은 버전을 지웠거나 `순간 끝: 건너뜀 — …`.
 - [ ] **⑥ 검사** — 화면 밖 검사 · 디자인 규칙(5·13·14·15·16·색 값) · 코드 품질 · 화면 문구. 원본에서 온 것(보고)과 이식이 만든 것(수정)을 구분해 사람에게 보임.
-- [ ] **코드 정리** — `3-before-cleanup` 뒤 `code-cleanup`, 정리 뒤 통과 검사 다시 0.
+- [ ] **코드 정리** — `3-before-cleanup` 뒤 `simplify`·`code-review`와 표시 커밋, 정리 뒤 통과 검사 다시 0.
 - [ ] **번들 빌드** — `--flavor prod` 앱 번들이 만들어졌고, 그 안의 `kstyle_dev` 0. `3단계 끝:` · `verify` · 태그 `stage/3`.
 - [ ] (자율 진행이면) **「사람이 볼 목록」** — `status.md`와 보고에 있음.
 
@@ -419,7 +419,7 @@ grep -rnE "Color\(0x|Colors\.[a-z]" lib/features lib/app | grep -v "Colors.trans
 1. `.claude/scripts/sync-main.sh status`로 위치와 GitHub main 대비 앞·뒤를 본다(뒤가 있으면 `catch-up`).
 2. 무엇을 왜 바꾸는지 **화면 id로** 정리해서 시작한다(예: 「`home`의 안내 카드를 빼고 바로 목록으로 — 이유: 본 사람 대부분이 그 카드에서 멈췄다」). 화면 구조가 전체가 뒤집히는 수준이어도 코드에서 고친다 — 다만 방향이 바뀌는 변경이면 기획서 방향 줄과 `mvp/adr.md`를 먼저 고친다(SKILL.md §2.2 「살아 있는 문서」).
 3. 고치는 순서는 §2.5.6. 화면을 더하거나 고치면 그 화면의 다른 모습(빈 상태·오류·로딩)이 `?state=`로 뜨는지도 코드에서 확인한다.
-4. §2.7 검사를 다시 → 코드 정리(§2.8) → 화면 확인(`AGENTS.md` 「검증」) → `sync-main.sh check` → 최종 보고 → 사람의 「보내줘」 뒤 `/sync-main`으로 보낸다. 플레이에 올린 앱이면 `store-release`로 더 높은 빌드 번호를 붙여 다시 올린다.
+4. §2.7 검사를 다시 → 화면 확인(`AGENTS.md` 「검증」) → `sync-main.sh check` → 최종 보고 → 사람의 「보내줘」 뒤 `/sync-main`으로 보낸다(코드 정리는 그 안에서 돈다). 플레이에 올린 앱이면 `store-release`로 더 높은 빌드 번호를 붙여 다시 올린다.
 
 ## 4. 산출물 스펙
 

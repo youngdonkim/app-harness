@@ -45,8 +45,8 @@
 # stage 상태와 무관하게 변경 전부를 담는다 — Claude가 도구로 실행한 git mv·git add도
 #   stage를 만들어서 사용자의 부분 stage와 구분이 안 된다. 어차피 git add -A로 전부 담는다.
 #
-# 코드 정리 표시 커밋(chore: 코드 정리 반영 …)은 이 훅이 만들지 않는다 — code-cleanup
-#   절차가 반영을 끝낸 뒤 직접 커밋한다. 훅이 만드는 wip 커밋은 표시로 인정받지 않는다.
+# 코드 검토 표시 커밋(chore: 코드 검토 반영 …)은 이 훅이 만들지 않는다 — sync-main
+#   스킬의 review.md 절차가 두 스킬을 끝낸 뒤 직접 커밋한다. 훅이 만드는 wip 커밋은 표시로 인정받지 않는다.
 
 set -uo pipefail
 

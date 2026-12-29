@@ -53,7 +53,8 @@ HOOK="$TOP/.claude/hooks/auto-wip-commit.sh"
 BL="$TOP/.claude/scripts/build-lock.sh"; [ -x "$BL" ] || BL=env
 # auto-wip-commit.sh 4번과 같은 무늬 — 훅이 커밋에서 빼는 비밀 이름 파일
 SECRET_RE='(^\.env$|/\.env$|^\.env\.|/\.env\.|\.key$|\.pem$|secret|credentials\.json$|id_rsa|id_ed25519|\.jks$|\.keystore$|(^|/)key\.properties$|service-?account[^/]*\.json$)'
-MARK_RE='^[0-9a-f]+ chore: 코드 정리 반영( |$)'
+MARK_RE='^[0-9a-f]+ chore: 코드 검토 반영( |$)'
+CODE_RE='^(lib/|functions/src/|(android|ios)/.*\.(kt|java|swift)$)'   # 코드 검토 대상 — 안드로이드·iOS 전용 코드도 든다
 FLUTTER_RE='^(lib/|test/|android/|ios/|pubspec\.|analysis_options\.yaml|tool/|integration_test/)'
 
 from_orig() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$ORIG" "$1" ;; esac; }
@@ -89,14 +90,13 @@ shape() {
   rm -f "$idx"
 }
 
-# 정리 표시: 대상 없음 | 됨 | 필요 — …  (셈에 ^origin/main — catch-up으로 들어온 남의 파일은 계산하지 않는다)
-cleanup_state() {
+# 코드 검토 표시(simplify·code-review를 마침): 대상 없음 | 됨 | 필요 — …  (셈에 ^origin/main — catch-up으로 들어온 남의 파일은 계산하지 않는다)
+review_state() {
   local mark after
-  changed | grep -qE '^(lib|functions/src)/' || { say "대상 없음"; return; }
+  changed | grep -qE "$CODE_RE" || { say "대상 없음"; return; }
   mark=$(git log origin/main..HEAD --no-merges --format='%H %s' 2>/dev/null | grep -E "$MARK_RE" | head -1 | cut -d' ' -f1)
-  [ -n "$mark" ] || { say "필요 — 표시 없음 (코드 $(git diff --shortstat "$(base)" -- lib functions/src | sed 's/^ //'))"; return; }
-  after=$({ git log --no-merges --format= --name-only "$mark"..HEAD ^origin/main -- lib functions/src
-            dirty_files | grep -E '^(lib|functions/src)/'; } | sed '/^$/d' | sort -u | wc -l | tr -d ' ')
+  [ -n "$mark" ] || { say "필요 — 표시 없음 (코드 파일 $(changed | grep -cE "$CODE_RE")개)"; return; }
+  after=$({ git log --no-merges --format= --name-only "$mark"..HEAD ^origin/main; dirty_files; } | grep -E "$CODE_RE" | sort -u | wc -l | tr -d ' ')
   [ "$after" = 0 ] && say "됨" || say "필요 — 표시 뒤 바뀐 파일 ${after}개"
 }
 
@@ -157,7 +157,7 @@ cmd_status() {
   say "커밋 안 된 파일: $(printf '%s' "$d" | grep -c . || true)"
   s=$(printf '%s\n' "$d" | grep -iE "$SECRET_RE" | grep -ivE '\.(example|sample|template)$' | paste -sd, - || true)
   say "훅이 뺀 파일: ${s:-없음}"
-  say "정리: $(cleanup_state)"
+  say "코드 검토: $(review_state)"
   s=$(exp_found); [ -z "$s" ] || say "큰 변화: $s — 커밋 메시지에 「경험:」 줄이 필요함"
   if [ ! -f "$ST/checked" ]; then say "검사: 기록 없음"
   elif [ "$(cat "$ST/checked")" = "$(shape)" ]; then say "검사: 지난 통과 모습과 같음"; else say "검사: 지난 통과 모습과 다름"; fi
@@ -289,7 +289,7 @@ cmd_send() {
   [ -z "$(dirty_files)" ] || stop 1 "커밋 안 된 파일이 남음 — $(dirty_files | paste -sd, -) (훅이 뺀 비밀 이름 파일이면 사람이 정한다)"
   b=$(git rev-list --count HEAD..origin/main)
   [ "$b" = 0 ] || stop 1 "GitHub main이 ${b}커밋 앞서 있음 — catch-up 먼저"
-  case "$(cleanup_state)" in "필요 — 표시 없음"*) stop 1 "정리 표시 없음 — lib/·functions/src/가 바뀌었는데 code-cleanup 표시 커밋이 없음" ;; esac
+  case "$(review_state)" in "필요 — 표시 없음"*) stop 1 "코드 검토 표시 없음 — 코드가 바뀌었는데 simplify·code-review를 마친 표시 커밋이 없음 (sync-main 스킬 review.md)" ;; esac
   tree=$(git rev-parse 'HEAD^{tree}')
   if [ "$(cat "$ST/checked" 2>/dev/null)" != "$tree" ]; then
     say "검사: 지난 통과 모습과 다름 — check를 돈다"
@@ -304,7 +304,7 @@ cmd_send() {
     new=$(git commit-tree "$tree" -p origin/main -F "$msg") || stop 1 "커밋을 만들지 못함"
     out=$(GIT_TERMINAL_PROMPT=0 git push -q origin "$new:refs/heads/main" 2>&1) \
       || { printf '  %s\n' "$out"; stop 1 "올리기 거절 — 그새 GitHub main이 앞섰으면 catch-up 먼저, 401·403이면 with-owner.sh --check"; }
-    # 올린 뒤에만 로컬을 옮긴다 — 거절되면 로컬 wip와 정리 표시가 그대로 남는다
+    # 올린 뒤에만 로컬을 옮긴다 — 거절되면 로컬 wip와 검토 표시가 그대로 남는다
     git update-ref -m "sync-main: send" HEAD "$new" "$old" \
       || stop 1 "GitHub main은 $(short "$new")로 올라갔지만 그새 로컬에 커밋이 생겨 로컬을 옮기지 못함 — catch-up으로 맞춘다"
     fetch_or_stop
@@ -312,7 +312,7 @@ cmd_send() {
     say "같음: 로컬 ${BR:-HEAD} = GitHub main = $(short HEAD)"
     return
   fi
-  # 팀원(조회 실패 포함): team/<로그인>에 force 없이 쌓는다. 로컬 main은 옮기지 않는다(정리 표시가 남게).
+  # 팀원(조회 실패 포함): team/<로그인>에 force 없이 쌓는다. 로컬 main은 옮기지 않는다(검토 표시가 남게).
   who=$(login); [ -n "$who" ] || stop 1 "GitHub 로그인을 읽지 못함 — with-owner.sh --check"
   tb="team/$who"; p1=origin/main; p2=""
   if git rev-parse -q --verify "refs/remotes/origin/$tb" >/dev/null; then
