@@ -18,10 +18,13 @@
 //       이 검사가 생기기 전에 이미 3단계로 넘어간 프로젝트(pubspec.yaml 이나 ROUTES.md 가 있고 review.json 이 없음)는 결과를 알리기만 한다.
 //   reset
 //       루트 out/ 을 지운다(사람이 처음부터 다시 그리자고 할 때만).
-//   import
+//   import [--same] [--also <id,…>]
 //       루트 out/ 을 mvp/kstyle/out/ 으로 복사(교체)한다. .cands/ .shots/ __pycache__ 는 뺀다. 지문(mvp/kstyle/out.sha256)과
 //       mvp/kstyle/run-log.md 한 줄을 남긴다. out/screens.json 이 없으면 거부한다. stage 가 go 면 2-1 결과, max 면 2-2 결과라고 알리고, 둘 다 아니면 경고한다.
 //       끝에 kstyle-rules.mjs check 의 종류별 개수를 보인다(stage 가 max 면 gaps-check --drawn 의 개수도). 알림일 뿐 — 걸린 것이 있어도 import 는 성공.
+//       out/ 을 지우기 전에 이전 화면과 비교해 mvp/kstyle/flow/ 에 고치기 전 모습을 쌓고(실패하면 지우지 않고 멈춤), 끝에 시안 페이지를 만든다(kstyle-flow.mjs).
+//       --same 은 사람에게 보이기 전 AI가 다듬은 것 — 새 수정안으로 세지 않고 마지막 버전을 바꾼다(새 화면·없어진 화면은 그대로 기록).
+//       --also 는 화면(HTML·사진)이 그대로여도 수정안으로 남길 화면 — 공통 CSS·JS만 바뀌었을 때 쓴다.
 //   verify
 //       mvp/kstyle/out/ 이 import 때 적어 둔 지문과 같은지 본다. 바뀌었으면 바뀐·더해진·사라진 파일을 보이고 1로 끝난다.
 //   login-check [--app]
@@ -44,6 +47,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { buildFlow, listFlow, recordFlow } from "./kstyle-flow.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PLUGIN_NAME = "k-style-ui-ux"
@@ -434,6 +438,12 @@ function importOut(src, extra = "") {
   else if (stage === "max") console.log("2-2 결과입니다(오류·빈 화면까지)")
   else console.warn(`경고: stage가 "${stage}"입니다 — go 나 max 가 끝까지 돌지 않았습니다. out/screens.json 을 확인하세요.`)
   const dst = path.join(KDIR, "out")
+  let says
+  try {
+    says = recordFlow(PROJECT, src, { same: args.includes("--same"), also: opt("--also", "").split(",").filter(Boolean) })
+  } catch (e) {
+    die(`시안 기록(mvp/kstyle/flow/)에 실패해 mvp/kstyle/out/ 을 지우지 않았습니다: ${e.message}`)
+  }
   fs.rmSync(dst, { recursive: true, force: true })
   copyOut(src, dst)
   const total = dirSize(dst)
@@ -451,6 +461,12 @@ function importOut(src, extra = "") {
   const date = new Date().toISOString().slice(0, 16).replace("T", " ")
   fs.appendFileSync(log, `- ${date} · 화면 ${screens}장 · stage ${stage} · 전체 ${mb(total)}${extra ? " · " + extra : ""}\n`)
   showRuleCounts()
+  try {
+    says.forEach((x) => console.log(`알림: ${x}`))
+    console.log(`시안 페이지: ${buildFlow(PROJECT)}\n${listFlow(PROJECT)}`)
+  } catch (e) {
+    console.warn(`경고: 시안 페이지를 만들지 못했습니다(다시: node .claude/scripts/kstyle-flow.mjs build): ${e.message}`)
+  }
 }
 
 // ---- --isolated: 비교 테스트용 이전 동작 (격리 폴더) — 비교 테스트가 끝나면 지운다 ----
@@ -594,7 +610,7 @@ function headless() {
 }
 
 const USAGE =
-  "쓰는 법: kstyle-run.mjs setup [--no-register] | teardown [--force] | reset | import [--isolated] | verify |\n" +
+  "쓰는 법: kstyle-run.mjs setup [--no-register] | teardown [--force] | reset | import [--isolated] [--same] [--also <id,…>] | verify |\n" +
   "        login-check [--app] | headless [--isolated] [--model <모델>] [--sim-model <모델>] [--max-cost <달러>]   (공통: --project <폴더>)\n" +
   "명령마다 하는 일은 이 파일 상단 주석에 있습니다."
 if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") console.log(USAGE)

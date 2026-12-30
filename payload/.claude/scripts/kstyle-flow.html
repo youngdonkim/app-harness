@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전체 사용자 플로우 시안</title>
+<link rel="icon" href="data:,">
+<!-- kstyle-flow.mjs 가 아래 data 스크립트에 데이터만 끼워 index.html 로 만든다. 외부 라이브러리 없음. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E9EC;color:#19191A;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;line-height:1.5;padding:28px;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}button{font:inherit;color:inherit;border:0;cursor:pointer}
+h1{font-size:24px}h2{font-size:20px;margin:48px 0 20px}
+.sub{font-size:14px;color:#55555B}
+.try{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin-top:20px}
+.live{position:relative;overflow:hidden;border-radius:32px;background:#fff;flex:none}
+.live iframe{display:block;width:375px;height:812px;border:0;transform-origin:0 0}
+.side{flex:1 1 280px;max-width:480px;min-width:0}
+.side .nm{font-size:20px;font-weight:700}
+.box{background:#fff;border-radius:16px;padding:16px;margin-top:16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:99px;background:#fff;font-size:14px;font-weight:600;text-decoration:none}
+.pill:hover{box-shadow:inset 0 0 0 1.5px #19191A}
+.box .pill{background:#F2F2F4}
+.pill i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--dot);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.pill[aria-pressed=true]{box-shadow:inset 0 0 0 2px #19191A}
+.n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:#19191A;color:#fff;font-size:13px;font-weight:700;margin-right:7px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;margin-right:7px;font-size:13px;font-weight:700}
+.tag.rev{background:#FFD96B}.tag.add{background:#17753F;color:#fff}.tag.gone{background:#B9B9C0}
+.cards{display:flex;flex-wrap:wrap;gap:40px 20px;align-items:flex-start}
+.card{display:flex;flex-wrap:wrap;gap:20px;max-width:100%;align-items:flex-start}
+.card.multi{background:#DCDCE1;border-radius:24px;padding:14px}
+.card.removed{opacity:.45}
+figure{width:285px;scroll-margin-top:16px}
+figcaption{min-height:88px;padding-bottom:10px}
+figcaption b{font-size:16px}figcaption p{font-size:14px;color:#55555B;margin-top:4px}
+.thumb{position:relative;width:285px;height:617px;overflow:hidden;border-radius:24px;background:#fff}
+.thumb iframe{width:375px;height:812px;border:0;transform:scale(.76);transform-origin:0 0;pointer-events:none}
+.thumb a{position:absolute;inset:0}
+figure:target .thumb{box-shadow:0 0 0 4px #19191A}
+figure ul{font-size:13px;color:#44444A;padding:10px 0 0 18px}
+summary{cursor:pointer;font-weight:600}
+figure summary{font-size:13px;padding-top:6px}
+.br{font-size:13px;margin-top:8px}
+details.more{background:#fff;border-radius:16px;padding:14px 16px;margin-top:12px;max-width:860px}
+details.more>div{font-size:14px;padding-top:10px}
+details.more ul{padding-left:18px}
+.person{border-top:1px solid #E6E6E6;padding:12px 0}
+.foot{margin-top:48px}
+@media (max-width:600px){body{padding:16px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>전체 사용자 플로우 시안</h1>
+  <p class="sub">폰은 직접 눌러 볼 수 있어요. 아래 그림을 누르면 크게 봐요. 고친 화면은 「2-1 수정안」처럼 옆에 쌓여요.</p>
+  <div class="btns" id="pal"></div>
+</header>
+<section class="try">
+  <div class="live" id="live"><iframe id="phone" title="눌러 보는 폰"></iframe></div>
+  <div class="side">
+    <p class="nm" id="nm"></p>
+    <p class="sub" id="pp"></p>
+    <div class="btns"><a class="pill" id="big">이 화면 크게 보기</a></div>
+    <div class="box"><b>여기서부터 보기</b><div class="btns" id="jump"></div></div>
+    <div class="box" id="changes"></div>
+  </div>
+</section>
+<main id="flows"></main>
+<footer class="foot" id="foot"></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+;(() => {
+const raw = document.getElementById('data').textContent
+// 파일로 바로 열었거나 자료를 끼우기 전의 틀 — 빈 화면 대신 안내만
+if (location.protocol === 'file:' || raw.startsWith('_')) return void (document.body.textContent = '이 파일은 바로 열면 보이지 않아요. AI에게 「시안 열어 줘」라고 말해 주세요.')
+const D = JSON.parse(raw)
+const $ = (id) => document.getElementById(id)
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+const byId = Object.fromEntries(D.screens.map((s) => [s.id, s]))
+const view = (s, k) => `view.html?s=${encodeURIComponent(s.versions[k].file)}`
+const last = (s) => s.versions.length - 1
+const groups = [...new Set(D.screens.map((s) => s.group))]
+const live = (g) => D.screens.find((s) => !s.removed && (!g || s.group === g))
+
+/* 색 */
+const KEY = 'hd-palette'
+const options = D.palettes?.options || []
+let stored = null
+try { stored = localStorage.getItem(KEY) } catch {}
+const paint = (f) => stored && f.contentWindow?.postMessage({ type: KEY, slug: stored }, '*')
+function pressed() {
+  const cur = options.some((o) => o.slug === stored) ? stored : D.palettes?.default
+  document.querySelectorAll('#pal button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.slug === cur))
+}
+$('pal').innerHTML = options.map((o) => `<button class="pill" data-slug="${esc(o.slug)}" style="--dot:${esc(o.brand)}"><i></i>${esc(o.name)}</button>`).join('')
+$('pal').addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  stored = b.dataset.slug
+  try { localStorage.setItem(KEY, stored) } catch {}
+  document.querySelectorAll('iframe').forEach(paint)
+  pressed()
+})
+
+/* 눌러 보는 폰 */
+const phone = $('phone')
+function show(s) {
+  const v = s.versions[last(s)]
+  $('nm').innerHTML = `<span class="n">${s.no}</span>${esc(v.title)}`
+  $('pp').textContent = v.purpose || ''
+  $('big').href = view(s, last(s))
+}
+function go(s) { show(s); phone.src = s.versions[last(s)].file }
+phone.addEventListener('load', () => {
+  const at = decodeURIComponent(phone.contentWindow.location.pathname)
+  const s = D.screens.find((s) => !s.removed && at.endsWith(s.versions[last(s)].file.slice(2)))
+  if (s) show(s)
+  phone.contentDocument.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
+  paint(phone)
+})
+$('jump').innerHTML = groups.filter(live).map((g) => `<button class="pill" data-g="${esc(g)}">${esc(g)}</button>`).join('')
+$('jump').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(live(b.dataset.g)) })
+function fit() {
+  const z = Math.min(1, (document.documentElement.clientWidth - (innerWidth <= 600 ? 24 : 56)) / 375)
+  $('live').style.cssText = `width:${375 * z}px;height:${812 * z}px`
+  phone.style.transform = z < 1 ? `scale(${z})` : ''
+}
+addEventListener('resize', fit)
+fit()
+if (live()) go(live())
+
+/* 이번에 바뀐 화면 */
+const TAG = { '수정안': 'rev', '추가안': 'add', '되살린 화면': 'add', '뺀 화면': 'gone' }
+$('changes').innerHTML = '<b>이번에 바뀐 화면</b>' +
+  (D.cssChanged ? '<p class="sub">모든 화면의 공통 모양(색·글자·부품)이 함께 바뀌었어요.</p>' : '') +
+  (D.changes.length
+    ? '<div class="btns">' + D.changes.map((c) => `<a class="pill" href="#v-${esc(c.id)}-${c.k}"><span class="tag ${TAG[c.type]}">${c.label} ${c.type}</span>${esc(c.title)}</a>`).join('') + '</div>'
+    : '<p class="sub">바뀐 화면이 없어요.</p>')
+
+/* 유저 플로우 */
+function figure(s, v, k) {
+  const tail = k === last(s)
+  const tag = (s.removed && tail ? '<span class="tag gone">뺌</span>' : '') +
+    (k ? `<span class="tag rev">${s.no}-${k} 수정안</span>` : s.kind === 'add' ? `<span class="tag add">${s.no} 추가안</span>` : `<span class="n">${s.no}</span>`)
+  const li = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+  let notes = ''
+  if (tail) {
+    const p = s.policies
+    if (p.length) notes += li(p.slice(0, 3))
+    if (p.length > 3) notes += `<details><summary>${p.length - 3}개 더 보기</summary>${li(p.slice(3))}</details>`
+    notes += s.branches.filter((b) => byId[b.to]).map((b) => {
+      const t = byId[b.to]
+      return `<p class="br">${esc(b.label)} → <a href="#v-${esc(t.id)}-${last(t)}">${t.no} ${esc(t.versions[last(t)].title)}</a></p>`
+    }).join('')
+  }
+  return `<figure id="v-${esc(s.id)}-${k}"><figcaption>${tag}<b>${esc(v.title)}</b><p>${esc(v.note || v.purpose)}</p></figcaption>` +
+    `<div class="thumb"><iframe loading="lazy" scrolling="no" tabindex="-1" title="${esc(v.title)}" src="${esc(v.file)}"></iframe>` +
+    `<a href="${view(s, k)}" aria-label="${esc(v.title)} 크게 보기"></a></div>${notes}</figure>`
+}
+$('flows').innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><div class="cards">` + D.screens.filter((s) => s.group === g).map((s) =>
+  `<div class="card${last(s) ? ' multi' : ''}${s.removed ? ' removed' : ''}">${s.versions.map((v, k) => figure(s, v, k)).join('')}</div>`).join('') + '</div>').join('')
+document.querySelectorAll('.thumb iframe').forEach((f) => f.addEventListener('load', () => paint(f)))
+pressed()
+
+/* 접어 둔 것 */
+const more = (title, body) => (body ? `<details class="more"><summary>${title}</summary><div>${body}</div></details>` : '')
+const em = (s) => esc(s).replace(/&#60;(\/?)em&#62;/g, '<$1em>')
+const st = D.story
+const story = st ? `<p><b>${em(st.headline)}</b></p><p>${esc(st.summary)}</p><ul>${(st.ideas || []).map((i) => `<li><b>${esc(i.title)}</b> — ${esc(i.desc)}</li>`).join('')}</ul>` : ''
+const people = D.people.map((p) => `<div class="person"><b>${esc(p.name)}</b><p class="sub">${esc(p.who)}</p><p>${esc(p.why)} ${esc(p.feels)}</p>` +
+  `<ul>${(p.wants || []).map((w) => `<li>${esc(w.q)}</li>`).join('')}</ul>${p.win ? `<p>좋아지는 순간: ${esc(p.win)}</p>` : ''}</div>`).join('')
+const decided = [['keep', '넣은 것'], ['lighten', '작게 줄여 넣은 것'], ['later', '나중에 할 것'], ['cut', '뺀 것']].map(([v, title]) => {
+  const items = D.decisions.filter((i) => i.verdict === v)
+  return items.length ? `<p><b>${title}</b></p><ul>${items.map((i) => `<li>${esc(i.name)}${i.why ? ` — ${esc(i.why)}` : ''}</li>`).join('')}</ul>` : ''
+}).join('')
+$('foot').innerHTML = more('서비스 소개', story) + more('사람 카드', people) + more('정한 것 · 뺀 것', decided) +
+  '<p class="btns"><a class="pill" href="../out/index.html#foundation">색·글자·부품 보기</a></p>'
+
+if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+})()
+</script>
+</body>
+</html>
