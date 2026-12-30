@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // kstyle-flow.mjs — 2단계 시안(mvp/kstyle/out/)으로 「전체 사용자 플로우 시안」 페이지를 만들고, 고치기 전 화면을 쌓는다.
-// Node 18 이상, 의존 없음. 틀은 옆의 kstyle-flow.html(시안 페이지) · kstyle-flow-view.html(크게 보기).
+// Node 18 이상, 의존 없음. 틀은 옆의 kstyle-flow.html.
 //
 // 저장 위치는 모두 mvp/kstyle/flow/ 다(out/ 에는 아무것도 더하지 않는다 — 지문과 3단계가 out/ 만 본다).
 //   flow.json           기록 — 화면마다 번호(한 번 정하면 안 바뀜)·설명·이전 버전
 //   old/<id>.<n>.html   이전 버전. old/css-<8자>/ 에 그때의 CSS·JS, old/assets/<8자>.<확장자> 에 그 화면이 쓰던 사진
-//   index.html·view.html 만들어지는 페이지. 보기: python3 -m http.server -d mvp/kstyle <포트> → http://localhost:<포트>/flow/
+//   index.html          만들어지는 페이지. 보기: python3 -m http.server -d mvp/kstyle <포트> → http://localhost:<포트>/flow/
 //
 // 기록은 kstyle-run.mjs import 가 out/ 을 바꾸기 직전에 한다(--same · --also 는 거기 상단 주석).
 //
@@ -230,6 +230,8 @@ function model(project) {
   }
   return {
     screens, round: flow.round, cssChanged: flow.cssRound === flow.round, changes: roundChanges(flow, screens),
+    guides: [["색 · 글자 · 여백", "foundation.html"], ["버튼 · 입력칸 같은 부품", "components.html"]]
+      .filter(([, f]) => fs.existsSync(path.join(p.out, f))).map(([title, f]) => [title, `../out/${f}`]),
     story: meta.story, people: meta.people || [], decisions: extra("decisions.json")?.items || [], palettes: extra("palettes.json"),
   }
 }
@@ -249,9 +251,9 @@ function roundChanges(flow, screens) {
 export function buildFlow(project) {
   const p = paths(project)
   const data = JSON.stringify(model(project)).replace(/</g, "\\u003c")
-  for (const [to, from] of [["index.html", "kstyle-flow.html"], ["view.html", "kstyle-flow-view.html"]])
-    fs.writeFileSync(path.join(p.flow, to), fs.readFileSync(path.join(HERE, from), "utf8").replace("__DATA__", () => data))
-  return path.join(p.flow, "index.html")
+  const page = path.join(p.flow, "index.html")
+  fs.writeFileSync(page, fs.readFileSync(path.join(HERE, "kstyle-flow.html"), "utf8").replace("__DATA__", () => data))
+  return page
 }
 
 export function listFlow(project) {

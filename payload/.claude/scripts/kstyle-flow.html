@@ -36,7 +36,16 @@ figcaption{min-height:88px;padding-bottom:10px}
 figcaption b{font-size:16px}figcaption p{font-size:14px;color:#55555B;margin-top:4px}
 .thumb{position:relative;width:285px;height:617px;overflow:hidden;border-radius:24px;background:#fff}
 .thumb iframe{width:375px;height:812px;border:0;transform:scale(.76);transform-origin:0 0;pointer-events:none}
-.thumb a{position:absolute;inset:0}
+.thumb button{position:absolute;inset:0;width:100%;background:none}
+#modal{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(25,25,26,.62);overflow:hidden}
+#modal[hidden]{display:none}
+.mbar{position:absolute;top:0;left:0;right:0;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;color:#fff}
+.mbar b{padding:0 6px}
+.mbar button{min-width:44px;min-height:44px;padding:0 14px;border-radius:99px;background:#fff;color:#19191A;font-size:14px;font-weight:600}
+.mbar button:disabled{opacity:.35;cursor:default}
+.mbar button[aria-pressed=true]{background:#FFD96B}
+.mbox{flex:none;overflow:hidden;border-radius:32px;background:#fff}
+.mbox iframe{display:block;width:375px;height:812px;border:0;transform-origin:0 0}
 figure:target .thumb{box-shadow:0 0 0 4px #19191A}
 figure ul{font-size:13px;color:#44444A;padding:10px 0 0 18px}
 summary{cursor:pointer;font-weight:600}
@@ -45,6 +54,7 @@ figure summary{font-size:13px;padding-top:6px}
 details.more{background:#fff;border-radius:16px;padding:14px 16px;margin-top:12px;max-width:860px}
 details.more>div{font-size:14px;padding-top:10px}
 details.more ul{padding-left:18px}
+details.wide{max-width:1232px}.wide iframe{display:block;width:100%;height:600px;margin-top:12px;border:0;border-radius:12px}
 .person{border-top:1px solid #E6E6E6;padding:12px 0}
 .foot{margin-top:48px}
 @media (max-width:600px){body{padding:16px 12px}}
@@ -61,13 +71,17 @@ details.more ul{padding-left:18px}
   <div class="side">
     <p class="nm" id="nm"></p>
     <p class="sub" id="pp"></p>
-    <div class="btns"><a class="pill" id="big">이 화면 크게 보기</a></div>
+    <div class="btns"><button class="pill" id="big">이 화면 크게 보기</button></div>
     <div class="box"><b>여기서부터 보기</b><div class="btns" id="jump"></div></div>
     <div class="box" id="changes"></div>
   </div>
 </section>
 <main id="flows"></main>
 <footer class="foot" id="foot"></footer>
+<div id="modal" role="dialog" aria-label="화면 크게 보기" hidden>
+  <div class="mbar" id="mbar"></div>
+  <div class="mbox" id="mbox"><iframe id="zoom" title="크게 보기"></iframe></div>
+</div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 ;(() => {
@@ -78,7 +92,6 @@ const D = JSON.parse(raw)
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 const byId = Object.fromEntries(D.screens.map((s) => [s.id, s]))
-const view = (s, k) => `view.html?s=${encodeURIComponent(s.versions[k].file)}`
 const last = (s) => s.versions.length - 1
 const groups = [...new Set(D.screens.map((s) => s.group))]
 const live = (g) => D.screens.find((s) => !s.removed && (!g || s.group === g))
@@ -109,18 +122,72 @@ function show(s) {
   const v = s.versions[last(s)]
   $('nm').innerHTML = `<span class="n">${s.no}</span>${esc(v.title)}`
   $('pp').textContent = v.purpose || ''
-  $('big').href = view(s, last(s))
+  $('big').onclick = () => open(s, last(s))
 }
 function go(s) { show(s); phone.src = s.versions[last(s)].file }
-phone.addEventListener('load', () => {
-  const at = decodeURIComponent(phone.contentWindow.location.pathname)
-  const s = D.screens.find((s) => !s.removed && at.endsWith(s.versions[last(s)].file.slice(2)))
-  if (s) show(s)
-  phone.contentDocument.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
-  paint(phone)
-})
+// 폰 안에서 화면이 바뀔 때마다 어느 화면의 몇 번째 버전인지 찾아 알린다
+function follow(frame, tell) {
+  frame.addEventListener('load', () => {
+    const at = frame.contentWindow.location.pathname
+    for (const s of D.screens) {
+      const k = s.versions.findIndex((v) => new URL(v.file, location.href).pathname === at)
+      if (k >= 0) { tell(s, k); break }
+    }
+    frame.contentDocument.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
+    paint(frame)
+  })
+}
+follow(phone, show)
 $('jump').innerHTML = groups.filter(live).map((g) => `<button class="pill" data-g="${esc(g)}">${esc(g)}</button>`).join('')
 $('jump').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(live(b.dataset.g)) })
+
+/* 크게 보기 — 이 페이지 위에 뜬다 */
+const modal = $('modal'), zoom = $('zoom')
+const name = (s, k) => (k ? `${s.no}-${k} 수정안` : s.kind === 'add' ? `${s.no} 추가안` : `${s.no}`) + (s.removed && k === last(s) ? ' · 뺌' : '')
+let from = null
+function open(s, k) {
+  if (modal.hidden) from = document.activeElement
+  modal.hidden = false
+  document.body.style.overflow = 'hidden'
+  bar(s, k)
+  zoom.contentWindow.location.replace(new URL(s.versions[k].file, location.href))
+  $('close').focus()
+}
+function close() {
+  modal.hidden = true
+  document.body.style.overflow = ''
+  zoom.contentWindow.location.replace('about:blank')
+  from?.focus({ preventScroll: true })
+}
+function bar(s, k) {
+  const i = D.screens.indexOf(s)
+  const btn = (text, label, t, n) => `<button ${t ? `data-i="${D.screens.indexOf(t)}" data-k="${n}"` : 'disabled'} aria-label="${label}"${t === s ? ` aria-pressed="${n === k}"` : ''}>${text}</button>`
+  const [prev, next] = [D.screens[i - 1], D.screens[i + 1]]
+  $('mbar').innerHTML = btn('‹', '이전 화면', prev, prev && last(prev)) + `<b>${name(s, k)} · ${esc(s.versions[k].title)}</b>` + btn('›', '다음 화면', next, next && last(next)) +
+    (last(s) ? s.versions.map((_, n) => btn(n ? `${s.no}-${n}` : s.no, `${name(s, n)} 보기`, s, n)).join('') : '') + '<button id="close">닫기</button>'
+  fitZoom()
+}
+function fitZoom() {
+  // 폰은 창의 정중앙 — 위 막대와 겹치지 않게 위아래를 똑같이 비운다
+  const z = Math.min(1, (modal.clientWidth - 16) / 375, (modal.clientHeight - 2 * $('mbar').offsetHeight) / 812)
+  $('mbox').style.cssText = `width:${375 * z}px;height:${812 * z}px`
+  $('mbar').style.top = `${(modal.clientHeight - 812 * z) / 2 - $('mbar').offsetHeight}px` // 큰 창에서도 폰 바로 위
+  zoom.style.transform = z < 1 ? `scale(${z})` : ''
+}
+follow(zoom, (s, k) => {
+  if (modal.hidden) return
+  bar(s, k)
+  // 사람이 집은 요소의 위치가 이 id 에서 시작해 어느 화면인지 알 수 있다
+  zoom.contentDocument.body.id ||= `screen-${s.no}${k ? `-${k}` : ''}-${s.id}`
+})
+modal.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (b?.dataset.i) open(D.screens[b.dataset.i], +b.dataset.k)
+  else if (b?.id === 'close' || e.target === modal || e.target.id === 'mbar') close()
+})
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close() })
+new ResizeObserver(() => { if (!modal.hidden) fitZoom() }).observe(modal)
+
 function fit() {
   const z = Math.min(1, (document.documentElement.clientWidth - (innerWidth <= 600 ? 24 : 56)) / 375)
   $('live').style.cssText = `width:${375 * z}px;height:${812 * z}px`
@@ -156,10 +223,11 @@ function figure(s, v, k) {
   }
   return `<figure id="v-${esc(s.id)}-${k}"><figcaption>${tag}<b>${esc(v.title)}</b><p>${esc(v.note || v.purpose)}</p></figcaption>` +
     `<div class="thumb"><iframe loading="lazy" scrolling="no" tabindex="-1" title="${esc(v.title)}" src="${esc(v.file)}"></iframe>` +
-    `<a href="${view(s, k)}" aria-label="${esc(v.title)} 크게 보기"></a></div>${notes}</figure>`
+    `<button data-id="${esc(s.id)}" data-k="${k}" aria-label="${esc(v.title)} 크게 보기"></button></div>${notes}</figure>`
 }
 $('flows').innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><div class="cards">` + D.screens.filter((s) => s.group === g).map((s) =>
   `<div class="card${last(s) ? ' multi' : ''}${s.removed ? ' removed' : ''}">${s.versions.map((v, k) => figure(s, v, k)).join('')}</div>`).join('') + '</div>').join('')
+$('flows').addEventListener('click', (e) => { const b = e.target.closest('.thumb button'); if (b) open(byId[b.dataset.id], +b.dataset.k) })
 document.querySelectorAll('.thumb iframe').forEach((f) => f.addEventListener('load', () => paint(f)))
 pressed()
 
@@ -175,7 +243,18 @@ const decided = [['keep', '넣은 것'], ['lighten', '작게 줄여 넣은 것']
   return items.length ? `<p><b>${title}</b></p><ul>${items.map((i) => `<li>${esc(i.name)}${i.why ? ` — ${esc(i.why)}` : ''}</li>`).join('')}</ul>` : ''
 }).join('')
 $('foot').innerHTML = more('서비스 소개', story) + more('사람 카드', people) + more('정한 것 · 뺀 것', decided) +
-  '<p class="btns"><a class="pill" href="../out/index.html#foundation">색·글자·부품 보기</a></p>'
+  D.guides.map(([title, file]) => `<details class="more wide"><summary>${title}</summary><iframe title="${title}" data-src="${file}"></iframe></details>`).join('')
+// 펼칠 때 불러와 내용 높이만큼 늘린다
+document.querySelectorAll('.wide').forEach((d) => d.addEventListener('toggle', () => {
+  const f = d.querySelector('iframe')
+  if (!d.open || f.src) return
+  f.addEventListener('load', () => {
+    paint(f)
+    f.contentDocument.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault() }) // 견본이라 눌러도 옮겨 가지 않는다
+    f.style.height = `${f.contentDocument.documentElement.scrollHeight}px`
+  })
+  f.src = f.dataset.src
+}))
 
 if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
 })()
