@@ -24,7 +24,7 @@ jobs:
   flutter:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Flutter 앱 여부 확인
         id: app
@@ -112,7 +112,7 @@ jobs:
       # 디버그 빌드는 개발용 flavor로 합니다. 업로드 키가 없으면 Gradle 설정이 debug 서명으로
       # 빌드하므로 CI에서도 됩니다. 안드로이드 빌드 도구(Gradle)가 쓰는 자바를 먼저 설치합니다.
       - if: steps.app.outputs.present == 'true' && steps.app.outputs.has_dev == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -124,7 +124,7 @@ jobs:
   functions:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 서버 함수 여부 확인
         id: fn
@@ -138,7 +138,7 @@ jobs:
 
       # Node 버전은 저장소 최상위 .nvmrc가 기준입니다.
       - if: steps.fn.outputs.present == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -156,7 +156,7 @@ jobs:
   rules:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # 보안 규칙 테스트만은 CI 안에서 Firestore·Storage 에뮬레이터를 잠깐 실행해 돌립니다.
       # 공식 규칙 테스트 도구(@firebase/rules-unit-testing)가 에뮬레이터 위에서만 돌고,
@@ -182,14 +182,14 @@ jobs:
           echo "only=$only" >> "$GITHUB_OUTPUT"
 
       - if: steps.rt.outputs.present == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
 
       # 에뮬레이터는 자바 위에서 돕니다.
       - if: steps.rt.outputs.present == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
