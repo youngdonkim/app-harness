@@ -565,6 +565,23 @@
       ]
     },
     {
+      "id": "drafts",
+      "col": "s3",
+      "kind": "human",
+      "name": "앱을 만든 뒤의 시안",
+      "path": "mvp/kstyle/drafts/<주제>/",
+      "files": [
+        "mvp/kstyle/drafts/"
+      ],
+      "by": "AI가 work/를 고치고, 하네스 스크립트 kstyle-flow.mjs가 페이지를 만듦",
+      "what": "앱 화면을 바꾸기 전에 2단계와 같은 형식으로 먼저 보는 시안입니다. 지금 앱의 모습에서 시작해 수정안과 추가안이 쌓입니다.",
+      "until": "앱에 옮기고 확인받을 때까지. 그 뒤에는 지웁니다(git에 남습니다).",
+      "from": [
+        "screenshtml",
+        "screensjson"
+      ]
+    },
+    {
       "id": "shots",
       "col": "s2",
       "kind": "tool",

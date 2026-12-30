@@ -9,9 +9,14 @@
 //
 // 기록은 kstyle-run.mjs import 가 out/ 을 바꾸기 직전에 한다(--same · --also 는 거기 상단 주석).
 //
+// 앱을 만든 뒤의 시안 — 화면을 바꾸기 전에 같은 형식의 시안으로 먼저 볼 때 쓴다(3-kstyle-port.md §2.5.6).
+//   mvp/kstyle/drafts/<주제>/ 아래에 work/(고치는 곳) · out/(마지막으로 저장한 것) · flow/(위와 같음)를 둔다. 2단계 기록은 건드리지 않는다.
+//
 // 명령 (프로젝트 최상위에서; --project <폴더>로 다른 프로젝트를 가리킬 수 있음):
 //   build                       페이지를 다시 만든다. 기록이 없으면 지금 out/ 을 처음 상태로 적는다.
 //   note <id> "<한 줄>"         화면의 지금 버전(뺀 화면이면 뺀 이유)에 무엇을 왜 바꿨는지 적고 다시 만든다.
+//   draft <주제> [<id,…>]        2단계 화면(또는 고른 화면만)을 work/ 에 복사한다. 지금 앱과 같게 고친 뒤 save 한 것이 처음 상태다.
+//   save <주제> [--same] [--also <id,…>]   work/ 를 저장한다 — 바뀐 화면이 수정안·추가안으로 쌓인다.
 //   list                        이번에 바뀐 화면(수정안·추가안·되살린 화면·뺀 화면)과 설명 없는 것.
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -20,10 +25,10 @@ import { fileURLToPath } from "node:url"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 
-function paths(project) {
-  const k = path.join(project, "mvp", "kstyle")
-  const flow = path.join(k, "flow")
-  return { out: path.join(k, "out"), flow, json: path.join(flow, "flow.json") }
+// root — out/ 과 flow/ 가 들어 있는 폴더(mvp/kstyle 또는 mvp/kstyle/drafts/<주제>)
+function paths(root) {
+  const flow = path.join(root, "flow")
+  return { out: path.join(root, "out"), flow, json: path.join(flow, "flow.json") }
 }
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex")
 function readJson(file) {
@@ -117,8 +122,8 @@ function snapshot(flowDir, out, screen, cssDir) {
 // ---- 기록 ----
 
 // src(새 out)와 지금 mvp/kstyle/out 을 비교해 flow.json 과 old/ 에 적는다. out 을 바꾸기 전에 부른다. 반환: 알릴 말
-export function recordFlow(project, src, { same = false, also = [] } = {}) {
-  const p = paths(project)
+export function recordFlow(root, src, { same = false, also = [] } = {}) {
+  const p = paths(root)
   const next = readScreens(src)
   const hasPrev = fs.existsSync(path.join(p.out, "screens.json"))
   const prev = hasPrev ? readScreens(p.out) : next
@@ -194,8 +199,8 @@ export function recordFlow(project, src, { same = false, also = [] } = {}) {
 // ---- 페이지 ----
 
 // 화면 순서대로, 뺀 화면은 있던 자리에 — 화면마다 versions(맨 처음 → 지금)
-function model(project) {
-  const p = paths(project)
+function model(root) {
+  const p = paths(root)
   const flow = readJson(p.json)
   const { meta, list } = readScreens(p.out)
   const version = ({ file, title, purpose, note }) => ({ file, title, purpose, note })
@@ -229,7 +234,7 @@ function model(project) {
     return fs.existsSync(file) ? readJson(file) : null
   }
   return {
-    screens, round: flow.round, cssChanged: flow.cssRound === flow.round, changes: roundChanges(flow, screens),
+    title: root.includes(`${path.sep}drafts${path.sep}`) ? meta.title : "", screens, round: flow.round, cssChanged: flow.cssRound === flow.round, changes: roundChanges(flow, screens),
     guides: [["색 · 글자 · 여백", "foundation.html"], ["버튼 · 입력칸 같은 부품", "components.html"]]
       .filter(([, f]) => fs.existsSync(path.join(p.out, f))).map(([title, f]) => [title, `../out/${f}`]),
     story: meta.story, people: meta.people || [], decisions: extra("decisions.json")?.items || [], palettes: extra("palettes.json"),
@@ -248,20 +253,20 @@ function roundChanges(flow, screens) {
   })
 }
 
-export function buildFlow(project) {
-  const p = paths(project)
-  const data = JSON.stringify(model(project)).replace(/</g, "\\u003c")
+export function buildFlow(root) {
+  const p = paths(root)
+  const data = JSON.stringify(model(root)).replace(/</g, "\\u003c")
   const page = path.join(p.flow, "index.html")
   fs.writeFileSync(page, fs.readFileSync(path.join(HERE, "kstyle-flow.html"), "utf8").replace("__DATA__", () => data))
   return page
 }
 
-export function listFlow(project) {
-  const m = model(project)
+export function listFlow(root) {
+  const m = model(root)
   const lines = [m.changes.length ? `이번에 바뀐 화면 ${m.changes.length}개` : "이번에 바뀐 화면: 없음"]
   for (const c of m.changes) lines.push(`  ${c.type}  ${c.label}  ${c.title} (${c.id}) — ${c.note || "설명 없음"}`)
   if (m.cssChanged) lines.push("  모든 화면의 공통 모양(CSS·JS)이 함께 바뀜")
-  if (m.changes.some((c) => !c.note)) lines.push('설명 적기: node .claude/scripts/kstyle-flow.mjs note <id> "무엇을 왜 바꿨는지 한 줄"')
+  if (m.changes.some((c) => !c.note)) lines.push(`설명 적기: node .claude/scripts/kstyle-flow.mjs note <id> "무엇을 왜 바꿨는지 한 줄"${m.title ? ` --draft ${path.basename(root)}` : ""}`)
   return lines.join("\n")
 }
 
@@ -279,30 +284,81 @@ function unknownId(id, ids) {
   return `「${id}」 화면이 없습니다. 비슷한 id: ${best.join(", ")}`
 }
 
-function note(project, id, text) {
+function note(root, id, text) {
   if (!id || !text) throw new Error('쓰는 법: kstyle-flow.mjs note <id> "<한 줄>"')
-  const p = paths(project)
-  recordFlow(project, p.out)
+  const p = paths(root)
+  recordFlow(root, p.out)
   const flow = readJson(p.json)
   const r = flow.screens[id]
   if (!r) throw new Error(unknownId(id, Object.keys(flow.screens)))
   ;(r.removed || r).note = text
   fs.writeFileSync(p.json, JSON.stringify(flow, null, 2) + "\n")
-  buildFlow(project)
+  buildFlow(root)
   console.log(`설명 저장: ${id} — ${text}`)
 }
 
+// 2단계 화면을 시안의 work/ 로. 화면을 골랐으면 그 화면과 거기 쓰인 사진만
+function startDraft(from, root, ids) {
+  if (fs.existsSync(root)) throw new Error(`이미 있는 시안입니다: ${root} — 이어서 고치려면 work/ 를 고치고 save 하세요`)
+  const { meta, list } = readScreens(from)
+  for (const id of ids) if (!list.some((s) => s.id === id)) throw new Error(unknownId(id, list.map((s) => s.id)))
+  const picked = list.filter((s) => !ids.length || ids.includes(s.id))
+  const copy = (f) => {
+    const to = path.join(root, "work", f)
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.copyFileSync(path.join(from, f), to)
+  }
+  const css = assetNames(from).filter((f) => f.endsWith(".css")).map((f) => fs.readFileSync(path.join(from, f), "utf8")).join("\n")
+  const shared = assetFiles(from).filter((f) => css.includes(`assets/${f}`))
+  const files = [...assetNames(from), ...picked.map((s) => s.file), ...[...new Set([...shared, ...picked.flatMap((s) => s.assets)])].map((f) => `assets/${f}`)]
+  if (fs.existsSync(path.join(from, "palettes.json"))) files.push("palettes.json")
+  files.forEach(copy)
+  const keep = new Set(picked.map((s) => s.id))
+  const screens = meta.screens.filter((s) => keep.has(s.id))
+  const groups = (meta.groups || []).filter((g) => picked.some((s) => s.group === g))
+  fs.writeFileSync(path.join(root, "work", "screens.json"), JSON.stringify({ title: `${path.basename(root)} 시안`, groups, screens }, null, 2) + "\n")
+  console.log(`시안 준비: ${path.join(root, "work")} (화면 ${screens.length}장)\n다음: 지금 앱과 같은 모습으로 고친 뒤 kstyle-flow.mjs save ${path.basename(root)}`)
+}
+
+function saveDraft(root, options) {
+  const work = path.join(root, "work")
+  if (!fs.existsSync(path.join(work, "screens.json"))) throw new Error(`${work}/screens.json 이 없습니다 — 먼저 kstyle-flow.mjs draft <주제>`)
+  const p = paths(root)
+  const says = recordFlow(root, work, options) // 실패하면 out/ 을 지우지 않는다
+  fs.rmSync(p.out, { recursive: true, force: true })
+  fs.cpSync(work, p.out, { recursive: true })
+  says.forEach((x) => console.log(`알림: ${x.replace("kstyle-run.mjs import", `kstyle-flow.mjs save ${path.basename(root)}`)}`))
+  console.log(`시안 페이지: ${buildFlow(root)}\n${listFlow(root)}`)
+}
+
+const USAGE = `쓰는 법: kstyle-flow.mjs build | note <id> "<한 줄>" | list   (앱을 만든 뒤의 시안이면 뒤에 --draft <주제>)
+        kstyle-flow.mjs draft <주제> [<id,…>] | save <주제> [--same] [--also <id,…>]   (공통: --project <폴더>)`
+
 function main(args) {
-  const i = args.indexOf("--project")
-  const project = path.resolve(i >= 0 ? args.splice(i, 2)[1] : path.join(HERE, "..", ".."))
+  const take = (name) => {
+    const i = args.indexOf(name)
+    return i >= 0 ? args.splice(i, 2)[1] || "" : ""
+  }
+  const kstyle = path.join(path.resolve(take("--project") || path.join(HERE, "..", "..")), "mvp", "kstyle")
+  const also = take("--also").split(",").filter(Boolean)
+  let topic = take("--draft")
   const [cmd, ...rest] = args
-  const p = paths(project)
-  if (!["build", "note", "list"].includes(cmd)) throw new Error('쓰는 법: kstyle-flow.mjs build | note <id> "<한 줄>" | list   (공통: --project <폴더>)')
-  if (!fs.existsSync(path.join(p.out, "screens.json"))) throw new Error("mvp/kstyle/out/screens.json 이 없습니다 — 먼저 kstyle-run.mjs import 로 시안을 가져오세요.")
-  if (cmd === "note") return note(project, rest[0], rest[1])
-  recordFlow(project, p.out) // out 끼리 비교 — 기록이 없으면 처음 상태를 적는다
-  if (cmd === "list") return console.log(listFlow(project))
-  console.log(`시안 페이지: ${buildFlow(project)}`)
+  if (!["build", "note", "list", "draft", "save"].includes(cmd)) throw new Error(USAGE)
+  if (cmd === "draft" || cmd === "save") {
+    topic = rest[0]
+    if (!topic) throw new Error(USAGE)
+  }
+  if (topic && (/[\\/\s]/.test(topic) || /^[.-]/.test(topic))) throw new Error("주제는 폴더 이름으로 씁니다 — 띄어쓰기와 / 없이, . 이나 - 로 시작하지 않게 적습니다")
+  const root = topic ? path.join(kstyle, "drafts", topic) : kstyle
+  const missing = (dir) => !fs.existsSync(path.join(dir, "out", "screens.json"))
+  if (cmd !== "save" && missing(cmd === "draft" ? kstyle : root))
+    throw new Error(topic && cmd !== "draft" ? `저장한 시안이 없습니다: ${root} — 먼저 kstyle-flow.mjs save ${topic}` : "mvp/kstyle/out/screens.json 이 없습니다 — 먼저 kstyle-run.mjs import 로 시안을 가져오세요.")
+  if (cmd === "draft") return startDraft(path.join(kstyle, "out"), root, (rest[1] || "").split(",").filter(Boolean))
+  if (cmd === "save") return saveDraft(root, { same: args.includes("--same"), also })
+  if (cmd === "note") return note(root, rest[0], rest[1])
+  recordFlow(root, paths(root).out) // out 끼리 비교 — 기록이 없으면 처음 상태를 적는다
+  if (cmd === "list") return console.log(listFlow(root))
+  console.log(`시안 페이지: ${buildFlow(root)}`)
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {

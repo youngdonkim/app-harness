@@ -440,7 +440,7 @@ function importOut(src, extra = "") {
   const dst = path.join(KDIR, "out")
   let says
   try {
-    says = recordFlow(PROJECT, src, { same: args.includes("--same"), also: opt("--also", "").split(",").filter(Boolean) })
+    says = recordFlow(KDIR, src, { same: args.includes("--same"), also: opt("--also", "").split(",").filter(Boolean) })
   } catch (e) {
     die(`시안 기록(mvp/kstyle/flow/)에 실패해 mvp/kstyle/out/ 을 지우지 않았습니다: ${e.message}`)
   }
@@ -463,7 +463,7 @@ function importOut(src, extra = "") {
   showRuleCounts()
   try {
     says.forEach((x) => console.log(`알림: ${x}`))
-    console.log(`시안 페이지: ${buildFlow(PROJECT)}\n${listFlow(PROJECT)}`)
+    console.log(`시안 페이지: ${buildFlow(KDIR)}\n${listFlow(KDIR)}`)
   } catch (e) {
     console.warn(`경고: 시안 페이지를 만들지 못했습니다(다시: node .claude/scripts/kstyle-flow.mjs build): ${e.message}`)
   }

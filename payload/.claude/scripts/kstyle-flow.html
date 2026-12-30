@@ -62,7 +62,7 @@ details.wide{max-width:1232px}.wide iframe{display:block;width:100%;height:600px
 </head>
 <body>
 <header>
-  <h1>전체 사용자 플로우 시안</h1>
+  <h1 id="title">전체 사용자 플로우 시안</h1>
   <p class="sub">폰은 직접 눌러 볼 수 있어요. 아래 그림을 누르면 크게 봐요. 고친 화면은 「2-1 수정안」처럼 옆에 쌓여요.</p>
   <div class="btns" id="pal"></div>
 </header>
@@ -91,6 +91,7 @@ if (location.protocol === 'file:' || raw.startsWith('_')) return void (document.
 const D = JSON.parse(raw)
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+if (D.title) document.title = $('title').textContent = D.title
 const byId = Object.fromEntries(D.screens.map((s) => [s.id, s]))
 const last = (s) => s.versions.length - 1
 const groups = [...new Set(D.screens.map((s) => s.group))]
@@ -133,7 +134,12 @@ function follow(frame, tell) {
       const k = s.versions.findIndex((v) => new URL(v.file, location.href).pathname === at)
       if (k >= 0) { tell(s, k); break }
     }
-    frame.contentDocument.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
+    frame.contentDocument.querySelectorAll('a[href]').forEach((a) => {
+      const to = new URL(a.href, frame.contentDocument.baseURI)
+      if (to.origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener' }
+      // 이 시안에 그리지 않은 화면으로는 옮겨 가지 않는다
+      else if (to.pathname !== at && !D.screens.some((s) => s.versions.some((v) => new URL(v.file, location.href).pathname === to.pathname))) a.addEventListener('click', (e) => e.preventDefault())
+    })
     paint(frame)
   })
 }
