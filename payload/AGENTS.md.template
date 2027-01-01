@@ -23,7 +23,7 @@
 | 개인정보를 받거나 AI에게 보내는 코드 | `mvp/policy.md`. 정책을 바꿔야 하면 코드보다 이 문서를 먼저 고치고 사람에게 확인받는다. 4단계 전이라 없으면 `mvp/intent.md`에 `추후 결정:`으로 적는다 |
 | 왜 그렇게 정했나 | `mvp/adr.md` |
 | 어떤 사실의 기준 문서가 어디인지 | `.claude/doc-graph.json`의 `facts` |
-| 폰·시뮬레이터·빌드 쓰기, 화면 확인, 작업 완료 알리기 | `docs/device-check.md` |
+| 폰·시뮬레이터·빌드 쓰기, 화면 확인, 가상 사용자로 시험하기(폰에서만), 작업 완료 알리기 | `docs/device-check.md` |
 | 서브에이전트에 맡기기 | `docs/delegation.md` |
 | 사용자가 읽을 문서나 긴 보고 쓰기 | `docs/writing.md` |
 | 외부 서비스 연결, 콘솔 작업, 로그인·권한 오류 | `docs/account-check.md` |
