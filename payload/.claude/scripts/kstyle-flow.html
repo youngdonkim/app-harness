@@ -31,6 +31,7 @@ h1{font-size:24px}h2{font-size:20px;margin:48px 0 20px}
 .card{display:flex;flex-wrap:wrap;gap:20px;max-width:100%;align-items:flex-start}
 .card.multi{background:#DCDCE1;border-radius:24px;padding:14px}
 .card.removed{opacity:.45}
+.cards.off{opacity:.38;filter:grayscale(1)}.cards.off .removed{opacity:1}h2.off{color:#85858C}h2 .tag{margin-left:10px;background:#85858C;color:#fff;vertical-align:middle}
 figure{width:285px;scroll-margin-top:16px}
 figcaption{min-height:88px;padding-bottom:10px}
 figcaption b{font-size:16px}figcaption p{font-size:14px;color:#55555B;margin-top:4px}
@@ -231,7 +232,8 @@ function figure(s, v, k) {
     `<div class="thumb"><iframe loading="lazy" scrolling="no" tabindex="-1" title="${esc(v.title)}" src="${esc(v.file)}"></iframe>` +
     `<button data-id="${esc(s.id)}" data-k="${k}" aria-label="${esc(v.title)} 크게 보기"></button></div>${notes}</figure>`
 }
-$('flows').innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><div class="cards">` + D.screens.filter((s) => s.group === g).map((s) =>
+const off = (g) => D.screens.every((s) => s.group !== g || s.removed) ? '뺀 화면만 있음' : D.done.includes(g) ? '검토 끝' : ''
+$('flows').innerHTML = groups.map((g) => `<h2${off(g) ? ' class="off"' : ''}>${esc(g)}${off(g) && `<span class="tag">${off(g)}</span>`}</h2><div class="cards${off(g) && ' off'}">` + D.screens.filter((s) => s.group === g).map((s) =>
   `<div class="card${last(s) ? ' multi' : ''}${s.removed ? ' removed' : ''}">${s.versions.map((v, k) => figure(s, v, k)).join('')}</div>`).join('') + '</div>').join('')
 $('flows').addEventListener('click', (e) => { const b = e.target.closest('.thumb button'); if (b) open(byId[b.dataset.id], +b.dataset.k) })
 document.querySelectorAll('.thumb iframe').forEach((f) => f.addEventListener('load', () => paint(f)))

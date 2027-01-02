@@ -17,6 +17,7 @@
 //   note <id> "<한 줄>"         화면의 지금 버전(뺀 화면이면 뺀 이유)에 무엇을 왜 바꿨는지 적고 다시 만든다.
 //   draft <주제> [<id,…>]        2단계 화면(또는 고른 화면만)을 work/ 에 복사한다. 지금 앱과 같게 고친 뒤 save 한 것이 처음 상태다.
 //   save <주제> [--same] [--also <id,…>]   work/ 를 저장한다 — 바뀐 화면이 수정안·추가안으로 쌓인다.
+//   done <주제> "<묶음 이름의 앞부분>" [--undo]   검토와 구현이 끝난 묶음을 흐리게 한다. 그 묶음의 화면을 다시 고쳐 저장하면 저절로 풀린다.
 //   list                        이번에 바뀐 화면(수정안·추가안·되살린 화면·뺀 화면)과 설명 없는 것.
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -190,6 +191,11 @@ export function recordFlow(root, src, { same = false, also = [] } = {}) {
     delete r.removed
   }
   next.list.forEach((s) => register(s, "add"))
+  if (!same && flow.done) {
+    const reopened = flow.done.filter((g) => [...changed, ...added, ...also.map((id) => after.get(id))].some((s) => s.group === g))
+    flow.done = flow.done.filter((g) => !reopened.includes(g))
+    reopened.forEach((g) => says.push(`「${g}」에 다시 볼 화면이 생겨 「검토 끝」 표시를 풀었습니다`))
+  }
 
   fs.writeFileSync(p.json + ".tmp", JSON.stringify(flow, null, 2) + "\n")
   fs.renameSync(p.json + ".tmp", p.json)
@@ -234,7 +240,7 @@ function model(root) {
     return fs.existsSync(file) ? readJson(file) : null
   }
   return {
-    title: root.includes(`${path.sep}drafts${path.sep}`) ? meta.title : "", screens, round: flow.round, cssChanged: flow.cssRound === flow.round, changes: roundChanges(flow, screens),
+    title: root.includes(`${path.sep}drafts${path.sep}`) ? meta.title : "", screens, done: flow.done || [], round: flow.round, cssChanged: flow.cssRound === flow.round, changes: roundChanges(flow, screens),
     guides: [["색 · 글자 · 여백", "foundation.html"], ["버튼 · 입력칸 같은 부품", "components.html"]]
       .filter(([, f]) => fs.existsSync(path.join(p.out, f))).map(([title, f]) => [title, `../out/${f}`]),
     story: meta.story, people: meta.people || [], decisions: extra("decisions.json")?.items || [], palettes: extra("palettes.json"),
@@ -297,6 +303,20 @@ function note(root, id, text) {
   console.log(`설명 저장: ${id} — ${text}`)
 }
 
+function done(root, prefix, undo) {
+  if (!prefix) throw new Error('쓰는 법: kstyle-flow.mjs done <주제> "<묶음 이름의 앞부분>" [--undo]')
+  const p = paths(root)
+  const groups = [...new Set(readScreens(p.out).list.map((s) => s.group))]
+  const hit = groups.filter((g) => g.startsWith(prefix))
+  if (hit.length !== 1) throw new Error(`「${prefix}」(으)로 시작하는 묶음이 ${hit.length}개입니다. 지금 묶음: ${groups.join(" / ")}`)
+  const flow = readJson(p.json)
+  const rest = (flow.done || []).filter((g) => groups.includes(g) && g !== hit[0])
+  flow.done = undo ? rest : [...rest, hit[0]]
+  fs.writeFileSync(p.json, JSON.stringify(flow, null, 2) + "\n")
+  buildFlow(root)
+  console.log(`${undo ? "다시 엶" : "검토 끝"}: ${hit[0]}`)
+}
+
 // 2단계 화면을 시안의 work/ 로. 화면을 골랐으면 그 화면과 거기 쓰인 사진만
 function startDraft(from, root, ids) {
   if (fs.existsSync(root)) throw new Error(`이미 있는 시안입니다: ${root} — 이어서 고치려면 work/ 를 고치고 save 하세요`)
@@ -332,7 +352,7 @@ function saveDraft(root, options) {
 }
 
 const USAGE = `쓰는 법: kstyle-flow.mjs build | note <id> "<한 줄>" | list   (앱을 만든 뒤의 시안이면 뒤에 --draft <주제>)
-        kstyle-flow.mjs draft <주제> [<id,…>] | save <주제> [--same] [--also <id,…>]   (공통: --project <폴더>)`
+        kstyle-flow.mjs draft <주제> [<id,…>] | save <주제> [--same] [--also <id,…>] | done <주제> "<묶음>" [--undo]   (공통: --project <폴더>)`
 
 function main(args) {
   const take = (name) => {
@@ -343,8 +363,8 @@ function main(args) {
   const also = take("--also").split(",").filter(Boolean)
   let topic = take("--draft")
   const [cmd, ...rest] = args
-  if (!["build", "note", "list", "draft", "save"].includes(cmd)) throw new Error(USAGE)
-  if (cmd === "draft" || cmd === "save") {
+  if (!["build", "note", "list", "draft", "save", "done"].includes(cmd)) throw new Error(USAGE)
+  if (["draft", "save", "done"].includes(cmd)) {
     topic = rest[0]
     if (!topic) throw new Error(USAGE)
   }
@@ -356,6 +376,7 @@ function main(args) {
   if (cmd === "draft") return startDraft(path.join(kstyle, "out"), root, (rest[1] || "").split(",").filter(Boolean))
   if (cmd === "save") return saveDraft(root, { same: args.includes("--same"), also })
   if (cmd === "note") return note(root, rest[0], rest[1])
+  if (cmd === "done") return done(root, rest[1], args.includes("--undo"))
   recordFlow(root, paths(root).out) // out 끼리 비교 — 기록이 없으면 처음 상태를 적는다
   if (cmd === "list") return console.log(listFlow(root))
   console.log(`시안 페이지: ${buildFlow(root)}`)

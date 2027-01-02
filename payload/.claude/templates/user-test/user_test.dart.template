@@ -1,0 +1,67 @@
+// 복사할 곳: lib/dev/user_test.dart
+//
+// 가상 사용자 시험(.claude/scripts/user-test.mjs)에서만 쓰는 것 — 시각 옮기기·한글 입력·글자 크기.
+// lib/main_user_test.dart 만 가져다 씁니다. main_prod.dart 에서 닿으면 안 됩니다.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+
+String _prop(String name) =>
+    Process.runSync('getprop', [name]).stdout.toString().trim();
+
+/// 시험용 앱의 시각 = 폰의 시각 + 이만큼. `scene` 명령이 정합니다(값은 `s3600`·`s-60` 모양).
+final Duration userTestOffset = Duration(
+  seconds:
+      int.tryParse(_prop('debug.usertest.offset').replaceFirst('s', '')) ?? 0,
+);
+
+DateTime userTestNow() => DateTime.now().add(userTestOffset);
+
+/// adb로는 한글을 칠 수 없어, 커서가 있는 입력란에 글을 넣는 서버를 앱 안에 띄웁니다.
+/// 포트는 phone.mjs 의 TYPING_PORT 와 같아야 합니다.
+void startUserTestTyping() => unawaited(_serveTyping());
+
+Future<void> _serveTyping() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 18765);
+  await for (final request in server) {
+    final text = await utf8.decodeStream(request);
+    final field = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    if (field != null) {
+      final old = request.uri.path == '/set' ? '' : field.textEditingValue.text;
+      final all = old + text;
+      field.userUpdateTextEditingValue(
+        TextEditingValue(
+          text: all,
+          selection: TextSelection.collapsed(offset: all.length),
+        ),
+        SelectionChangedCause.keyboard,
+      );
+    }
+    request.response.write(field == null ? 'no field' : 'ok');
+    await request.response.close();
+  }
+}
+
+final double? _textScale = double.tryParse(_prop('debug.usertest.font'));
+
+/// `scene --font`로 정한 글자 크기를 앱 전체에 씌웁니다.
+Widget userTestWrap(Widget app) {
+  final scale = _textScale;
+  if (scale == null) return app;
+  return Builder(
+    builder: (context) => MediaQuery.fromView(
+      view: View.of(context),
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
+          child: app,
+        ),
+      ),
+    ),
+  );
+}
